@@ -1,0 +1,447 @@
+<template>
+  <div class="uk-offcanvas-bar scroller">
+    <button class="uk-offcanvas-close" type="button" uk-close></button>
+    <form class="uk-form-stacked uk-margin-medium">
+      <legend class="uk-legend">Export Settings</legend>
+      <hr>
+      <!-- ACCORDIAN -->
+      <ul uk-accordion="multiple: true">
+        <!-- RENAME -->
+        <li>
+          <a class="uk-accordion-title uk-text-muted" v-bind:style="{ color: activeColor}" href="#">Rename</a>
+          <div class="uk-accordion-content">
+            <toggle-button class="uk-float-right " v-model="renameSlider" color="#2dde98" :disabled="true" :height="16" :width="40" :sync="true" :labels="true"/>
+            <label class="uk-form-label uk-text-muted" for="form-stacked-text">File Name:</label>                  
+            <div class="uk-form-controls">
+                <input class="uk-input uk-form-small" id="form-horizontal-text" ref="fileNameTextBox" autocomplete="off" v-model="choosenFileName" type="text" placeholder="File Name...">
+            </div>
+            <label class="uk-form-label uk-margin-left uk-margin-small-top uk-margin-bottom" for="form-horizontal-text"><i><span class="uk-text-muted">Ex:</span> {{ formattedFileNameExample }}</i></label>
+            <label class="uk-form-label uk-text-muted" for="form-stacked-text">Snippets (click to add)</label>
+            <table class="uk-table uk-table-small uk-table-hover uk-width-3-3 uk-text-small uk-text-muted uk-margin-remove" style="border: 1px solid rgba(255,255,255,.2);">
+                <tbody>                        
+                    <tr @click="addSnippet('{{filename}}')">
+                        <td><span v-pre>{{filename}}</span></td>
+                        <td>File Name</td>
+                    </tr>
+                    <tr @click="addSnippet('{{date}}')">
+                        <td><span v-pre>{{date}}</span></td>
+                        <td>Current Date</td>
+                    </tr>
+                    <tr @click="addSnippet('{{n}}')">
+                        <td><span v-pre>{{n}}</span></td>
+                        <td>File Number</td>
+                    </tr>
+                    <tr @click="addSnippet('{{totaln}}')">
+                        <td><span v-pre>{{totaln}}</span></td>
+                        <td>Total Num Files</td>
+                    </tr>                          
+                </tbody>
+            </table>
+            <label class="uk-form-label uk-text-muted uk-margin-top" for="form-stacked-text">Folder Name:</label>                  
+            <div class="uk-form-controls">
+                <input class="uk-input uk-form-small" id="form-horizontal-text" autocomplete="off" v-model="choosenFolderName" type="text" placeholder="Watermark Photos">
+            </div>            
+          </div>
+          <hr>
+        </li>        
+        <li>
+          <a class="uk-accordion-title uk-text-muted" href="#">Resize</a>
+          <div class="uk-accordion-content">
+            <!-- DISABLE RESIZE -->
+            <label v-if="globalSessionInfo.compressOnImport == true" class="uk-form-label uk-text-muted">Images have already been resized on import.</label>
+            <div v-else class="resizeAccordian"> 
+              <!-- SIZE -->
+              <div class="uk-margin">
+                <label class="uk-form-label" for="form-horizontal-text">Size:</label>
+                <div class="uk-flex">
+                  <div class="uk-form-controls">
+                    <input class="uk-input uk-form-small" id="form-horizontal-text" type="text" placeholder="... px">
+                  </div>
+                  <div class="uk-form-controls uk-margin-small-left uk-margin-auto-vertical">
+                    <a href="" uk-icon="lock"></a>
+                  </div>
+                  <div class="uk-form-controls uk-margin-small-left">
+                    <input class="uk-input uk-form-small" id="form-horizontal-text" type="text" placeholder="... px">
+                  </div>
+                </div>
+              </div>
+              <!-- PRESET -->
+              <div class="uk-margin">
+                <label class="uk-form-label" for="form-horizontal-text">Preset:</label>
+                <div uk-form-custom="target: true" class="uk-form-custom">
+                  <select>
+                    <option value="">Select...</option>
+                    <option value="1">Option 01</option>
+                    <option value="2">Option 02</option>
+                    <option value="3">Option 03</option>
+                    <option value="4">Option 04</option>
+                  </select>
+                  <span class="uk-select uk-form-small uk-form-width-medium">Original Photo Quality</span>
+                </div>
+              </div>
+              <!-- QUALITY -->
+              <div class="uk-margin">
+                <label class="uk-form-label" for="form-horizontal-text">Quality:</label>
+                <div class="uk-flex">
+                  <div class="uk-width-2-3 uk-margin-auto-vertical">
+                    <vue-slider ref="vueSlider" v-model="qualityValueSlider" :tooltip="'none'"></vue-slider>
+                  </div>
+                  <div class="uk-width-1-3 uk-margin-left">
+                    <input class="uk-input uk-form-width-xsmall uk-form-small" type="text" v-model="qualityValueSlider"><span>%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr>
+        </li>        
+        <!-- FILE TYPE -->
+        <li>
+          <a class="uk-accordion-title uk-text-muted" href="#">File Type</a>
+          <div class="uk-accordion-content">
+            <div class="uk-flex uk-flex-center">
+              <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'jpg'}]" @click="choosenFileType = 'jpg'">
+                <div class="uk-padding-small">
+                  <img src="/static/icons/jpg_icon.png" width="50px">
+                </div>
+              </a>
+              <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'png'}]" @click="choosenFileType = 'png'">
+                <div class="uk-padding-small">
+                  <img src="/static/icons/png_icon.png" width="50px">
+                </div>
+              </a>
+              <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'bmp'}]" @click="choosenFileType = 'bmp'">
+                <div class="uk-padding-small">
+                  <img src="/static/icons/bmp_icon.png" width="50px">
+                </div>
+              </a>              
+            </div>
+          </div>
+          <hr>
+        </li>
+      </ul>
+      <!-- Export Multi -->
+      <a v-if="globalImages.uploadedImages.length > 1" @click.prevent="exportImagesStart" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;" :disabled="exportText === 'Exporting'">
+        <b>{{ exportText }} &nbsp; <span v-if="exportText === 'Exporting'" uk-spinner="ratio: 0.6"></span></b>
+      </a>
+      <!-- Export Single -->
+      <a v-else @click="singleImageDownload" id="single-image"  class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;">
+        <b>{{ exportText }}</b>
+      </a>       
+
+      <p class="uk-margin-remove uk-padding-remove uk-text-small uk-text-muted uk-text-center">
+        <i>Queue: {{globalImages.uploadedImages.length}} images in {{choosenFileType}}.</i>
+      </p>
+    </form>
+  </div>
+</template>
+
+<script>
+
+  // NPM Modules 
+  import JSZip from 'jszip'
+  
+  import vueSlider from 'vue-slider-component'  
+  import UIkit from 'uikit'
+  
+  var FileSaver = require('file-saver');
+
+  export default {
+    name: 'export-apply',
+    data() {
+      return {   
+        exportText: 'Export',
+        choosenFileName: '',
+        choosenFolderName: '',
+        renameSlider: false,
+        activeColor: null,
+        choosenFileType: 'jpg',
+        qualityValueSlider: 100
+      }
+    },
+    methods: {
+      exportImagesStart() {
+        // Effectively using this as "status" and also for button control
+        this.exportText = 'Exporting'
+
+        // Progress Bar Start
+        this.startProgress()
+        // delaying export process to give vue time to change DOM
+        setTimeout(() => {
+          return this.exportImagesProcess()
+        }, 100)
+      },
+      exportImagesProcess() {
+        //. NOTE: this is for download of multiple files
+        var me;
+        var me = this;
+        let fn = '';
+
+        var zip = new JSZip();    
+
+        /* BASE 64
+        // image must be pure Base64, not dataURL representation 
+        for (let i = 0; i <  this.globalImages.uploadedImages.length; i++) {
+          // user selected watermark if dataURL is populated:
+          if (this.globalImages.uploadedImages[i].dataURL) {
+            zip.file(this.formattedFileName(i), this.globalImages.uploadedImages[i].dataURL.replace(/^data:image\/[a-z]+;base64,/, ""), {base64: true});
+          } else {
+            zip.file(this.formattedFileName(i), this.globalImages.uploadedImages[i].thumbnailURL.replace(/^data:image\/[a-z]+;base64,/, ""), {base64: true});
+          }
+          
+        }
+        */
+
+        // blob
+        for (let i = 0; i <  this.globalImages.uploadedImages.length; i++) {
+          // user selected watermark if dataURL is populated:
+          if (this.globalImages.uploadedImages[i].dataURL) {
+            var exportImage = this.globalImages.uploadedImages[i].dataURL
+          } else {
+            var exportImage = this.globalImages.uploadedImages[i].thumbnailURL
+          }
+
+          function urlToPromise(url) {
+          return new Promise(function(resolve, reject) {
+              JSZipUtils.getBinaryContent(url, function (err, data) {
+                  if(err) {
+                      reject(err);
+                  } else {
+                      resolve(data);
+                  }
+              });
+            });
+          }
+          zip.file(me.formattedFileName(i), urlToPromise(exportImage), {binary:true});
+        }
+
+   
+
+        // set default folder name if not set by user
+        if (this.choosenFolderName === '' || this.choosenFolderName === null) {
+          this.choosenFolderName = 'Watermark Photos'
+        }
+
+        zip.generateAsync({type:"blob"})
+        .then(function(content) {
+            // see FileSaver.js
+            FileSaver.saveAs(content, me.choosenFolderName + ".zip");
+            return me.exportImagesFinished()
+        });        
+              
+      },
+      singleImageDownload() {
+        /* little obfuscated here.. but Chrome has a limit on href length in an anchor tag so putting dataURL in it causes
+        chrome to throw a "Failed - Network Error".. way around this is to swap out the href to an ObjectURL (which is much shorter)
+        Below loads the image into a canvas, exports as blob, when blob is loaded, sets href = blob then programatically click link to download
+        */
+
+        var me;
+        me = this;
+
+        if (me.globalImages.uploadedImages[0].properties.isScaled || me.globalImages.uploadedImages[0].dataURL) {
+          var canvas = document.createElement("canvas");
+          var ctx = canvas.getContext('2d');
+
+          // create a new image object
+          var img = new Image();
+
+          // once image loads draw it to canvas
+          img.onload = function () {
+            //draw background image
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+
+
+            canvas.toBlob(function(blob) {
+              var newImg = document.createElement('img'),
+              url = URL.createObjectURL(blob);
+
+              // when object url is exported and avail in new image, save it
+              newImg.onload = function() {                
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = me.formattedFileName(0);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                me.exportImagesFinished()
+                // no longer need to read the blob so it's revoked
+                console.log('should have downloaded')
+                URL.revokeObjectURL(url);
+              };
+              newImg.src = url;
+
+            }, 'image/jpeg', me.qualityValueSlider);
+          };
+
+          if (me.globalImages.uploadedImages[0].dataURL) {
+            img.src = me.globalImages.uploadedImages[0].dataURL;  
+          } else {
+            img.src = me.globalImages.uploadedImages[0].thumbnailURL;
+          }
+        } else {              
+          var link = document.createElement('a');
+          link.href = me.globalImages.uploadedImages[0].thumbnailURL;;
+          link.download = me.formattedFileName(0);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          this.exportImagesFinished()
+        }
+      },
+      exportImagesFinished() {
+        // export complete notification
+        this.$notify({
+          title: 'Export Complete <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>',
+          text: 'Successfully Exported',
+          group: 'loaded',
+          type: 'success',
+          duration: 1000
+        });  
+        // set export status back
+        this.exportText = 'Export'
+        // progress bar finish
+        this.finishProgress()
+      },
+      startProgress () {
+          this.$Progress.start()
+      },
+      setProgress (num) {
+          this.$Progress.set(num)
+      },
+      increaseProgress (num) {
+          this.$Progress.increase(num)
+      },
+      decreaseProgress (num) {
+          this.$Progress.decrease(num)
+      },
+      finishProgress () {
+          this.$Progress.finish()
+      },
+      failProgress () {
+          this.$Progress.fail()
+      },
+      addSnippet(value) {
+        this.choosenFileName = this.choosenFileName + value
+      },
+      formattedFileName: function(i) {
+        if (this.choosenFileName) {
+          var funcVar;
+          funcVar = this.choosenFileName 
+
+          if (funcVar.includes('{{filename}}')) {
+            let strSwap = this.globalImages.uploadedImages[i].fileName.replace(/\.[^/.]+$/, "")
+            funcVar = funcVar.replace('{{filename}}', strSwap)
+          } 
+          
+          if (funcVar.indexOf('{{n}}') === -1 && funcVar.indexOf('{{filename}}') === -1) {
+            // If no uniqueness in filename, add enumerator
+            funcVar = funcVar + '-' + '{{n}}'
+          }
+
+          if (funcVar.includes('{{date}}')) {
+            let today = new Date();
+            today = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+            funcVar = funcVar.replace('{{date}}', today)
+          } 
+
+          if (funcVar.includes('{{n}}')) {
+            funcVar = funcVar.replace('{{n}}', i+1)
+          }
+
+          if (funcVar.includes('{{totaln}}')) {
+            funcVar = funcVar.replace('{{totaln}}', this.globalImages.uploadedImages.length)
+          }
+          
+          if (funcVar) {
+            return funcVar + '.' + this.choosenFileType
+          }
+        } else {
+            return this.globalImages.uploadedImages[i].fileName 
+          }
+
+      }      
+    },
+    filters: {  
+      addExtension: function (value) {
+        if (!value) return ''
+        value = value.toString()
+        return value + '.jpg'
+      }
+    },    
+    computed: {
+      formattedFileNameExample: function() {
+        var funcVar;
+        funcVar = this.choosenFileName
+
+        if (funcVar.includes('{{filename}}')) {
+          let strSwap = this.globalImages.uploadedImages[0].fileName.replace(/\.[^/.]+$/, "")
+          funcVar = funcVar.replace('{{filename}}', strSwap)
+        } 
+        
+        if (funcVar.includes('{{date}}')) {
+          let today = new Date();
+          today = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+          funcVar = funcVar.replace('{{date}}', today)
+        } 
+
+        if (funcVar.includes('{{n}}')) {
+          funcVar = funcVar.replace('{{n}}', '1')
+        }
+
+        if (funcVar.includes('{{totaln}}')) {
+          funcVar = funcVar.replace('{{totaln}}', this.globalImages.uploadedImages.length)
+        }
+        
+        if (funcVar) {
+          return funcVar + '.' + this.choosenFileType
+        }
+      }
+    },
+    watch: {
+      'choosenFileName': function() {
+          if (this.choosenFileName) {
+            this.renameSlider = true;
+            this.activeColor = '#11BB77 !important';
+          }
+
+          if (this.choosenFileName === "") {
+            this.renameSlider = false;
+            this.activeColor = ''
+          }
+
+          this.$refs.fileNameTextBox.focus();
+      }      
+    },
+    mounted() {
+      var me;
+      var me = this;
+
+      UIkit.util.on('#offcanvas-flip', 'shown', function () {
+          // ps in the case that user already resized images... this el is not avil on dom
+          // and throws and exception because it DNE ... but w.e
+          me.$refs.vueSlider.refresh()          
+      });
+    }
+  }
+</script>
+
+<style scoped>
+  .file-type-export {
+    background: rgba(146, 146, 146, 0.6);
+    border-bottom: 2px solid transparent;
+  }
+
+  .file-type-export:hover {
+    background: rgba(146, 146, 146, 0.8);
+    border-bottom: 2px solid #EAB126;
+  }
+
+  .file-type-active {
+    transition: background-color 0.4s ease;
+    background-color: #11bb77;
+    pointer-events: none;
+  }
+</style>

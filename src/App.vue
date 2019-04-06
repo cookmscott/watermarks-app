@@ -1,0 +1,470 @@
+<template>
+  <div id="app">
+    <div class="uk-offcanvas-content" style="height: 100%">
+      <!-- GLOBAL PROGRESS BAR -->
+      <vue-progress-bar></vue-progress-bar>
+      <!-- GLOBAL NOTIFICATIONS -->  
+      <!-- used in UploadHandler to display x of total being loaded to user -->
+      <notifications group="loading" width="215px" position="bottom left">
+        <template slot="body" slot-scope="props">
+          <div class="notification-card">
+            <div class="uk-grid">
+              <div class="uk-width-3-4"> 
+                <a class="title">
+                  {{props.item.title}}
+                  <span v-html="globalImages.uploadedImages.length"></span>
+                  <span> of {{props.item.data.length}} </span>
+                </a>
+                <a class="close" @click="props.close">
+                </a>              
+                <div class="notification-body" v-html="globalImages.uploadedImages[globalImages.uploadedImages.length - 1].fileName">
+                </div>
+              </div>
+              <div class="uk-width-1-4 uk-padding-remove uk-text-center">
+                <div uk-spinner class="wm-green2"></div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </notifications>
+      <notifications group="loaded" width="215px" position="bottom left">
+      </notifications>  
+      <!-- used in sideBarTemplate apply to display x of total being loaded to user -->
+      <notifications group="applying" width="215px" position="bottom left">
+        <template slot="body" slot-scope="props">
+          <div class="notification-card">
+            <div> 
+              <a class="title">
+                {{props.item.title}}
+                <span v-html="globalSessionInfo.applyingToWatermarkIndex + 1"></span>
+                <span> of {{props.item.data.length}} </span>
+                <div uk-spinner class="wm-green2" style="float: right"></div>
+              </a>
+              <a class="close" @click="props.close">
+              </a>              
+              <div class="notification-body" v-html="globalImages.uploadedImages[globalSessionInfo.applyingToWatermarkIndex].fileName">
+              </div>
+            </div>
+          </div>
+        </template>
+      </notifications>       
+      
+      <!-- NAVBAR -->
+      <navbar></navbar>
+      
+      <!-- BODY COMPONENTS -->
+      <router-view></router-view>
+      <!-- BODY COMPONENTS -->
+
+
+    </div>
+  </div>
+</template>
+
+<script>
+import Navbar from './components/Navbar.vue'
+
+export default {
+  name: 'App',
+  components: {
+    'navbar': Navbar
+  },  
+}
+</script>
+
+<style>
+  h1, .uk-h1, h2, .uk-h2, h3, .uk-h3, h4, .uk-h4, h5, .uk-h5, h6, .uk-h6, legend {
+    font-weight: 300;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  body { 
+    overflow: hidden; 
+    font-family: 'Work Sans', sans-serif;
+  }
+
+  button, .uk-button, body, .uk-navbar-item {
+    font-family: 'Work Sans', -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  } 
+
+  html { 
+    overflow-y: scroll; 
+    background: #E4E4E4;
+  }
+
+  /* for lightgallery.js */
+  @font-face {
+      font-family: 'lg';
+      src: url("https://cdn.jsdelivr.net/npm/lightgallery.js@1.1.3/dist/fonts/lg.woff") /* EOT file for IE */
+  }
+
+  /* Navbar */
+  .navbar-text {
+    font-family: 'Poppins', sans-serif !important;
+  } 
+
+  .main-navbar { 
+    background: linear-gradient(to left, #00aeff, #1e87f0);
+    border-bottom: 1px #e5e5e5 solid;
+  }
+
+  .uk-navbar-item {
+    height: 55px;
+  }
+
+  .uk-navbar-item, .uk-navbar-nav>li>a, .uk-navbar-toggle {
+    height: 55px;
+    font-size: 18px;
+  }  
+
+  /* Misc */
+  .uk-modal .uk-button {
+    border-radius: 100px;
+  }
+
+  .uk-modal-footer {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+  }
+  
+  .uk-float-right {
+    margin-top: 3px;
+  }
+
+  .uk-float-left {
+    margin-top: 3px;
+  }
+
+  li.uk-active {
+    font-weight: 500;
+  }
+
+
+  .uk-modal-dialog {
+    /* 5 */
+    opacity: 0;
+    transform: translateY(-15px);
+    transition: 0.08s linear;
+    transition-property: opacity, transform;
+    border-radius: 5px;
+  }
+  
+  .uk-modal .uk-button {
+      border-radius: 100px;
+  }
+
+  
+  .uk-float-right {
+      margin-top: 3px;
+  }
+  
+  .uk-float-left {
+      margin-top: 3px;
+  }
+  
+  /* EXPORT OFF-CANVAS */
+  .uk-offcanvas-bar {
+      width: 350px;
+      padding: 30px 30px;
+  }
+
+  .uk-button-danger {
+      background-color: #1e87f0;
+      text-transform: none;
+  }
+  .uk-button-danger:focus, .uk-button-danger:hover {
+      background-color: #0f7ae5;
+      color: #fff;
+  }
+
+  .uk-notification-message {
+    border-radius: 4px;
+    /*hero patterns*/
+    background: rgba(80, 80, 80, 0.95);
+    color: #ebebeb;
+    text-align: center;
+    box-shadow: 0px 9px 30px -6px rgba(236, 236, 236, 0.463) !important;
+    font-size: 16px;
+  }
+
+  .uk-notification-message-success {
+    color: #11bb77;
+  }
+
+  .profile-dropdown {
+    background: linear-gradient(to bottom, rgba(255,255,255,0.15) 0%, rgba(0,0,0,0.15) 100%), radial-gradient(at top center, rgba(255,255,255,0.40) 0%, rgba(0,0,0,0.40) 120%) #989898; 
+    background-blend-mode: multiply,multiply;
+  }
+
+  .li-lo {
+    width: auto !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    background-color: rgba(255, 255, 255, 0) !important;
+    border: 2px solid rgba(255, 255, 255, 0.8) !important;
+    text-decoration: none !important;
+    transition: 0.4s;
+  }
+
+  .li-lo:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: rgba(255, 255, 255, 1) !important;
+    border: 2px solid rgba(255, 255, 255, 1) !important;
+    text-decoration: bold;
+  }
+
+  .li-lo-text {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+
+  .router-link-active {
+    font-weight: 500;
+    color: #fff !important;
+  }
+
+  .uk-open {
+    z-index: 1000;
+  }
+
+  .uk-button-white {
+    background: white;
+    box-shadow: 0 0 0 1px rgba(50,50,93,.08), 0 2px 5px 0 rgba(50,50,93,.06), 0 1px 1.5px 0 rgba(0,0,0,.05), 0 1px 2px 0 rgba(0,0,0,.06);                
+  }
+
+  .uk-button-white:hover {
+    background: white;
+    box-shadow: 0 0 0 1px rgba(50,50,93,.1), 0 2px 5px 0 rgba(50,50,93,.1), 0 3px 9px 0 rgba(50,50,93,.08), 0 1px 1.5px 0 rgba(0,0,0,.08), 0 1px 2px 0 rgba(0,0,0,.08); 
+  }
+  
+  div[id^="font-picker"] ul.expanded {
+      max-height: 400px;
+  }
+
+  .dropdown-button {
+        box-shadow: 0 0 0 1px rgba(50,50,93,.08), 0 2px 5px 0 rgba(50,50,93,.06), 0 1px 1.5px 0 rgba(0,0,0,.05), 0 1px 2px 0 rgba(0,0,0,.06);                
+        background-color: white !important;
+        border-radius: 4px; 
+  }
+
+  .dropdown-button:hover {
+        box-shadow: 0 0 0 1px rgba(50,50,93,.1), 0 2px 5px 0 rgba(50,50,93,.1), 0 3px 9px 0 rgba(50,50,93,.08), 0 1px 1.5px 0 rgba(0,0,0,.08), 0 1px 2px 0 rgba(0,0,0,.08);         
+        border-radius: 4px; 
+  }  
+
+  .notification-card {
+    padding: 10px;
+    margin: 0 5px 5px;
+    font-size: 12px;
+    color: #ffffff;
+    background: rgb(243, 243, 243);
+    border-left: 5px solid #11BB77;
+    box-shadow: 0 2px 2px 0 rgba(150, 150, 150, 0.14), 0 3px 1px -2px rgba(150, 150, 150, 0.14), 0 1px 5px 0 rgba(150, 150, 150, 0.14);
+  }
+    .notification-card.warn {
+      background: #ffb648;
+      border-left-color: #f48a06;
+    }
+    .notification-card.error {
+      background: #E54D42;
+      border-left-color: #B82E24;
+    }
+    .notification-card.success {
+      background: #68CD86;
+      border-left-color: #42A85F;
+    }
+    .info {
+      background: rgb(255, 255, 255);
+      border-left-color: rgb(109, 109, 109);
+      color: rgb(153, 153, 153);
+      box-shadow: 0 2px 2px 0 rgba(150, 150, 150, 0.14), 0 3px 1px -2px rgba(150, 150, 150, 0.14), 0 1px 5px 0 rgba(150, 150, 150, 0.14);
+    }    
+    .notification-card.close {
+      display: none;
+    }    
+  
+  .notification-card .title {
+    font-size: 14px;
+    color: black;
+    font-weight: bold;
+  }
+
+  .notification-title {
+    font-size: 16px;
+    margin: auto;
+  }
+
+  .notification-card .notification-body {
+    font-size: 10px;
+    color: gray;
+  }
+
+  /* Colors */
+  .wm-blue {
+    color: #28a5f5 !important;
+  }
+  .wm-green1 {
+    color: #1fb58f !important;
+  }
+  .wm-green2 {
+    color: #11bb77 !important;
+  }
+  .wm-red {
+    color: #f24c4e !important;
+  }
+  .wm-yellow {
+    color: #f4c20d !important;  
+  }
+
+  /* SCROLLER */
+  .scroller::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroller::-webkit-scrollbar-track {
+      opacity: 0;
+  }
+  .scroller::-webkit-scrollbar-thumb {
+      background: rgba(139, 139, 139, 0.466);
+      visibility:hidden;
+      border-radius: 5px;
+  }
+  .scroller:hover::-webkit-scrollbar-thumb {
+      visibility:visible;
+  }
+
+  /* SIDEBAR (used on all pages) */
+  .tm-sidebar-left {
+    position: fixed;
+    top: 55px;
+    bottom: 0;
+    box-sizing: border-box;
+    width: 220px !important;
+    padding: 0 10px 0 20px; /* add extra pad to left to match scrollbar pad */
+    border-right: 1px #e5e5e5 solid;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    background: #F5F5F5;
+  }  
+
+  /* COOL CHECKMARK */
+  .checkmark {    
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: block;
+    float: right;
+    stroke-width: 2;
+    stroke: #1fb58f;
+    stroke-miterlimit: 10;
+    box-shadow: inset 0px 0px 0px white;
+    animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+  }
+
+  .checkmark__circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-width: 2;
+    stroke-miterlimit: 10;
+    stroke: white;
+    fill: none;
+    animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+  }
+
+  .checkmark__check {
+    transform-origin: 50% 50%;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+  }
+
+  @keyframes stroke {
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes scale {
+    0%, 100% {
+      transform: none;
+    }
+    50% {
+      transform: scale3d(1.1, 1.1, 1);
+    }
+  }
+  @keyframes fill {
+    100% {
+      box-shadow: inset 0px 0px 0px 30px white;
+    }
+  }
+
+  /* SPINNY LOADER <div class="loader">Loading...</div>*/
+  .loader,
+  .loader:before,
+  .loader:after {
+    border-radius: 50%;
+  }
+  .loader {
+    color: #ffffff;
+    font-size: 11px;
+    text-indent: -99999em;
+    margin: 55px auto;
+    position: relative;
+    width: 10em;
+    height: 10em;
+    box-shadow: inset 0 0 0 1em;
+    -webkit-transform: translateZ(0);
+    -ms-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+  .loader:before,
+  .loader:after {
+    position: absolute;
+    content: '';
+  }
+  .loader:before {
+    width: 5.2em;
+    height: 10.2em;
+    background: #0dc5c1;
+    border-radius: 10.2em 0 0 10.2em;
+    top: -0.1em;
+    left: -0.1em;
+    -webkit-transform-origin: 5.2em 5.1em;
+    transform-origin: 5.2em 5.1em;
+    -webkit-animation: load2 2s infinite ease 1.5s;
+    animation: load2 2s infinite ease 1.5s;
+  }
+  .loader:after {
+    width: 5.2em;
+    height: 10.2em;
+    background: #0dc5c1;
+    border-radius: 0 10.2em 10.2em 0;
+    top: -0.1em;
+    left: 5.1em;
+    -webkit-transform-origin: 0px 5.1em;
+    transform-origin: 0px 5.1em;
+    -webkit-animation: load2 2s infinite ease;
+    animation: load2 2s infinite ease;
+  }
+  @-webkit-keyframes load2 {
+    0% {
+      -webkit-transform: rotate(0deg);
+      transform: rotate(0deg);
+    }
+    100% {
+      -webkit-transform: rotate(360deg);
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes load2 {
+    0% {
+      -webkit-transform: rotate(0deg);
+      transform: rotate(0deg);
+    }
+    100% {
+      -webkit-transform: rotate(360deg);
+      transform: rotate(360deg);
+    }
+  }
+
+
+
+</style>
