@@ -267,9 +267,9 @@
     import { Grayscale } from 'vue-color'
     import { FontPicker } from 'font-picker'
     import UIkit from 'uikit'
-    import FastAverageColor from 'fast-average-color/dist/index.es6';
-    // import opentype from 'opentype.js'
-
+    import FastAverageColor from 'fast-average-color/dist/index.es6'    
+    import firebase from 'firebase'
+    
     // Import JS Helpers
     import {fit} from '../../assets/js/fitters/fit.js'
     import '../../assets/js/fabricExtensions.js'
@@ -680,6 +680,10 @@
             },
             // Save
             saveSVG() {
+
+                var me;
+                me = this;
+
                 // (I dont think this needs to be in mounted() or created() because DOM has already been
                 // registered and by creating design and clicking "save" elements should already be loaded)
 
@@ -715,39 +719,71 @@
 
 
                 // save to global variable, globalMarks
-                this.globalMarks.savedMarks.push({
-                    "name": this.markName,
-                    "origHeight": document.getElementById('cwrap').offsetHeight,
-                    "origWidth": document.getElementById('cwrap').offsetWidth,
-                    "fontProperties": [], // array
-                    "isLightOrDark": {"isDark": false,
-                                      "isLight": false},
-                    "json": myJSON, // object
-                    "svg": mySVG, // string
-                    "png": myPNG,
-                    "favorite": false,
-                    "watermarkType": this.watermarkType,
-                    "tiledProperties": {
-                        markForTile: this.markForTile,
-                        patternScaleToWidth: this.patternScaleToWidth,
-                        patternAngle: this.patternAngle,
-                        patternOffsetX: this.patternOffsetX,
-                        patternOffsetY: this.patternOffsetY,
-                        patternPadding: this.patternPadding,
-                        patternOpacity: this.patternOpacity,
-                    },
-                    "borderProperties": {
-                        borderOpacity: this.borderOpacity,
-                        borderColor: this.borderColor.hex,
-                        borderType: this.borderType,
-                        borderSize: this.borderSize(),
-                        borderFontSize: this.borderFontSizeSlider.value,
-                        borderOpacity: this.borderOpacitySlider.value/100,
-                        borderTextTop: this.borderTextTop,
-                        borderTextBottom: this.borderTextBottom,
-                        borderTextPosition: this.borderTextPosition,                        
-                    }
-                });
+                if (this.watermarkType === 'full') {
+                    this.globalMarks.savedMarks.push({
+                        "name": this.markName,
+                        "origHeight": document.getElementById('cwrap').offsetHeight,
+                        "origWidth": document.getElementById('cwrap').offsetWidth,
+                        "fontProperties": [], // array
+                        "isLightOrDark": {"isDark": false,
+                                        "isLight": false},
+                        "json": myJSON, // object
+                        "svg": mySVG, // string
+                        "png": myPNG,
+                        "favorite": false,
+                        "watermarkType": this.watermarkType
+                    });                    
+                } else if (this.watermarkType === 'tiled') {
+                    this.globalMarks.savedMarks.push({
+                        "name": this.markName,
+                        "origHeight": document.getElementById('cwrap').offsetHeight,
+                        "origWidth": document.getElementById('cwrap').offsetWidth,
+                        "fontProperties": [], // array
+                        "isLightOrDark": {"isDark": false,
+                                        "isLight": false},
+                        "json": myJSON, // object
+                        "svg": mySVG, // string
+                        "png": myPNG,
+                        "favorite": false,
+                        "watermarkType": this.watermarkType,
+                        "tiledProperties": {
+                            markForTile: this.markForTile,
+                            patternScaleToWidth: this.patternScaleToWidth,
+                            patternAngle: this.patternAngle,
+                            patternOffsetX: this.patternOffsetX,
+                            patternOffsetY: this.patternOffsetY,
+                            patternPadding: this.patternPadding,
+                            patternOpacity: this.patternOpacity,
+                        }
+                    });                    
+                } else if (this.watermarkType === 'border') {
+                    this.globalMarks.savedMarks.push({
+                        "name": this.markName,
+                        "origHeight": document.getElementById('cwrap').offsetHeight,
+                        "origWidth": document.getElementById('cwrap').offsetWidth,
+                        "fontProperties": [], // array
+                        "isLightOrDark": {"isDark": false,
+                                        "isLight": false},
+                        "json": myJSON, // object
+                        "svg": mySVG, // string
+                        "png": myPNG,
+                        "favorite": false,
+                        "watermarkType": this.watermarkType,
+                        "borderProperties": {
+                            borderOpacity: this.borderOpacity,
+                            borderColor: this.borderColor.hex,
+                            borderType: this.borderType,
+                            borderSize: this.borderSize(),
+                            borderFontSize: this.borderFontSizeSlider.value,
+                            borderOpacity: this.borderOpacitySlider.value/100,
+                            borderTextTop: this.borderTextTop,
+                            borderTextBottom: this.borderTextBottom,
+                            borderTextPosition: this.borderTextPosition,                        
+                        }
+                    });                    
+                }
+            
+
 
                 const pos = this.globalMarks.savedMarks.length - 1
                 
@@ -794,6 +830,40 @@
                     }
                 }
 
+                //
+                // Firebase|Firestore
+                // 
+
+                /* k, so here's the skinny.. if a user is logged in, firebase is the source of record. I write straight to it
+                and whenever sidetemplates loads (w/ user logged in), it erases all local marks and replaces with cloud marks
+                ps. it already saves locally above but w.e... for logged in it'll just get erased when sidebar loads with cloud marks
+                ... if user is not logged in... business as usual and its all local
+                */
+
+                // is user logged in
+                if (firebase.auth().currentUser) {
+                    // Save mark to firebase                
+                    var userId = firebase.auth().currentUser.uid;   
+                    var watermarksCollection = firebase.firestore().collection('watermarks');            
+
+                    watermarksCollection.doc(userId).collection('marks').add(this.globalMarks.savedMarks[pos])
+                    .then(function() {
+                        console.log("Document successfully written!");
+                    })
+                    .catch(function(error) {
+                        console.error("Error writing document: ", error);
+                    });
+                } else {
+                    // popup saying you should create account
+                    UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">person_add</i> <b>Create an account?</b><br><br> With an account you can save this watermark for future use.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')
+                    .then(function () {
+                        me.$router.push('register')
+                    }, function () {
+                    });                     
+                }
+
+
+
                 // If successful, display success                
                 let saveText = '<b>' + this.globalMarks.savedMarks[this.globalMarks.savedMarks.length - 1].name + '</b> added to <b>My Marks</b> in the Apply mode.'
                 
@@ -813,7 +883,6 @@
                 UIkit.offcanvas('#offcanvas-flip-2').hide().then(function () {UIkit.offcanvas('#offcanvas-flip-2').$destroy(true)});
                 // document.getElementById("offcanvas-flip").outerHTML = ""; << causes weird sizing issues after save probz cause html is broken after
                 this.$router.push('/apply')
-                
 
             },
             pickedFontFamily(fontFamily) {

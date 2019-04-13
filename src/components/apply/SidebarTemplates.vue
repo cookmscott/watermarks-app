@@ -4,7 +4,7 @@
             My Marks
       </h4>
 
-      <ul class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
+      <ul v-if="templatesSynced" class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
         <!-- OK OMG YOUR DONE -->
         <!-- ADD NEW MARK BUTTON -->   
         <li v-if="globalMarks.savedMarks.length === 0" class="uk-text-small uk-text-muted"><i>Design a new watermark.</i></li>     
@@ -65,18 +65,23 @@
               </div> 
             </div>
           </a>
-        </li>
-                      
+        </li>                    
         <li>
           <a @click="$router.push('/design');" class="uk-margin-top" uk-icon="icon: plus; ratio: 2" uk-tooltip="title: Create New Watermark; pos: bottom"></a>   
         </li> 
       </ul>
+      <div v-else class="uk-margin-top uk-text-center">
+        <div class="uk-margin-bottom">Loading...</div>
+        <span class="wm-green2"><div uk-spinner></div></span>
+      </div>      
     </div>
 </template>
 
 <script>
     import FastAverageColor from 'fast-average-color/dist/index.es6';
     import Vue from 'vue'
+    import firebase from 'firebase'
+
     require('jimp/browser/lib/jimp');
     const Jimp = window.Jimp;
     // import worker from 'workerize-loader!../../assets/js/composite-workers/jimpCompositeWorker.js'
@@ -92,7 +97,8 @@
     export default {
         name: 'sidebar-templates',
         data() {
-          return {            
+          return { 
+            templatesSynced: false           
           }
         },
         methods: {   
@@ -163,7 +169,39 @@
              // do nuffin
             }
           }         
+        },
+        mounted() {          
+          var me;
+          me = this;
+          
+          setTimeout(function(){ 
+            if (firebase.auth().currentUser) {
+              // remove local sidebar templates (firebase is source of record for logged in users)
+              me.globalMarks.savedMarks = []
+
+              // Firebase|Firestore
+              const userId = me.globalSessionInfo.currentUser.userId
+              console.log(userId)
+              const db = firebase.firestore()               
+              var marksRef = db.collection('watermarks').doc(userId).collection('marks')          
+
+              marksRef.get().then(function(querySnapshot) {
+                querySnapshot.forEach(function(doc) {
+                    // doc.data() is never undefined for query doc snapshots
+                    console.log(doc.id, " => ", doc.data());
+                    me.globalMarks.savedMarks.push(doc.data())
+                })
+                me.templatesSynced = true;
+              }).catch(function(error) {
+                console.log("Error getting document:", error);
+              });  
+            
+            } else {
+              me.templatesSynced = true
+            }
+          }, 300);          
         }
+       
     }
 </script>
 

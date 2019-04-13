@@ -3,15 +3,14 @@
 import Vue from 'vue'
 import App from './App'
 import router from './router' 
-import firebase from 'firebase'
 
-Vue.config.productionTip = false
+// Load Firebase Config
+import firebase from 'firebase'
+// import './firebaseConfig.js'
 
 //
 // Firebase Integration
 //
-
-// Initialize Firebase -- OMGSCOTT put in separate configuration file later!
 
 var config = {
   apiKey: "AIzaSyBQA5ku31G1Knv-V88y5UW6hPYXqSrDv7A",
@@ -22,6 +21,26 @@ var config = {
   messagingSenderId: "676559300512"
 };
 firebase.initializeApp(config);
+
+// User Info
+firebase.auth().onAuthStateChanged(function(){
+  let currentUser = firebase.auth().currentUser;
+  if (currentUser) {
+      Vue.set(globalSessionInfo, 'currentUser', {});
+      Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', true);
+      Vue.set(globalSessionInfo.currentUser, 'userId', currentUser.uid);
+      Vue.set(globalSessionInfo.currentUser, 'displayName', currentUser.displayName);
+      Vue.set(globalSessionInfo.currentUser, 'photoURL', currentUser.photoURL);
+
+  } else {
+      // No currentUser is signed in.
+      console.log('currentUser not logged in')
+      Vue.set(globalSessionInfo, 'currentUser', {})
+      Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false)
+  }
+});  
+
+Vue.config.productionTip = false
 
 // user has Observer object on Auth object which is stored as a ref in globalSessionInfo below
 
@@ -106,22 +125,6 @@ Vue.mixin({
     }
   }
 })
-
-// User Info
-firebase.auth().onAuthStateChanged(function(){
-  let user = firebase.auth().currentUser;
-  if (user) {
-    Vue.set(globalSessionInfo, 'user', {});
-    Vue.set(globalSessionInfo.user, 'loggedIn', true);
-    Vue.set(globalSessionInfo.user, 'displayName', user.displayName);
-    Vue.set(globalSessionInfo.user, 'photoURL', user.photoURL);
-
-  } else {
-    // No user is signed in.
-    console.log('user not logged in')
-    Vue.set(globalSessionInfo, 'user', null)
-  }
-});
 
 /* eslint-disable no-new */
 new Vue({

@@ -151,10 +151,10 @@ import firebase from 'firebase'
                     console.log(s)
                     // onAuthStateChange in main.js does not capture profile updates, so upon account creation it will not pull back the newly published
                     // displayName and photoURL... so I'm going to set these now
-                    Vue.set(me.globalSessionInfo, 'user', {});
-                    Vue.set(me.globalSessionInfo.user, 'loggedIn', true);
-                    Vue.set(me.globalSessionInfo.user, 'displayName', me.name);
-                    Vue.set(me.globalSessionInfo.user, 'photoURL', img.src);
+                    Vue.set(me.globalSessionInfo, 'currentUser', {});
+                    Vue.set(me.globalSessionInfo.currentUser, 'isLoggedIn', true);                  
+                    Vue.set(me.globalSessionInfo.currentUser, 'displayName', me.name);
+                    Vue.set(me.globalSessionInfo.currentUser, 'photoURL', img.src);
                     // go home
                     me.$router.replace('/apply')
                   }

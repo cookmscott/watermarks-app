@@ -9,8 +9,8 @@
               <svg width="100%" height="100%" viewBox="0 0 441 49" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:1.41421;">
                   <g transform="matrix(1,0,0,1,-217.867,-443.326)">
                       <g transform="matrix(4.97792,0,0,5.01892,-1101.74,-1983.69)">
-                          <text x="264.983px" y="492.946px" style="font-family:'Comfortaa-Bold', 'Comfortaa';font-weight:700;font-size:12px;fill:white;">W<tspan x="274.919px " y="492.946px ">a</tspan>termarks</text>
-                          <text x="339.647px" y="492.946px" style="font-family:'Comfortaa-Bold', 'Comfortaa';font-weight:700;font-size:12px;fill:rgb(255,191,0);">.io</text>
+                          <text x="264.983px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:white;">W<tspan x="274.919px " y="492.946px ">a</tspan>termarks</text>
+                          <text x="339.647px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:rgb(255,191,0);">.io</text>
                       </g>
                   </g>
               </svg>
@@ -40,9 +40,9 @@
                 </router-link>
               </li>                         
               <!-- Profile -->
-              <li class="uk-animation-slide-right-small" v-if="globalSessionInfo.user">
+              <li class="uk-animation-slide-right-small" v-if="globalSessionInfo.currentUser.isLoggedIn">
                 <a class="uk-thumb" href="#">
-                  <img class="uk-border-circle" style="box-shadow: 0px 0px 0px 2px rgba(255,255,255,1);" width="36" :src="globalSessionInfo.user.photoURL" uk-tooltip="title: Profile; pos: bottom">
+                  <img class="uk-border-circle" style="box-shadow: 0px 0px 0px 2px rgba(255,255,255,1);" width="36" :src="globalSessionInfo.currentUser.photoURL" uk-tooltip="title: Profile; pos: bottom">
                 </a>
                 <div style="border-radius: 5px; z-index: 100;" uk-dropdown>
                   <!-- Upgrade Hover Over -->
@@ -82,7 +82,7 @@
 
                   </div>
                   <ul class="uk-nav uk-dropdown-nav dropdown-background">
-                      <li class="wm-green2 uk-margin-bottom-small" style="font-size: 16px;">{{globalSessionInfo.user.displayName}}</li> 
+                      <li class="wm-green2 uk-margin-bottom-small" style="font-size: 16px;">{{globalSessionInfo.currentUser.displayName}}</li> 
                       <li><a href="#"><span class="uk-inline uk-margin-small-right"><i class="material-icons">terrain</i></span>  <b>Upgrade</b></a></li>        
                       <li><a href="#"><span class="uk-inline uk-margin-small-right"><i class="material-icons">settings</i></span>  Settings</a></li>                                                              
                       <li><a @click="logout" href="#"><span class="uk-inline uk-margin-small-right uk-"><i class="material-icons">account_circle</i></span> Logout</a></li>                      

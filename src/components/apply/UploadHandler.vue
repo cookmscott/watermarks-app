@@ -6,7 +6,7 @@
             <div id="filedrag" @dragover="FileDragHover" @dragleave="FileDragHover" @drop="onFileChange">
                 <div class="uk-text-center" style="pointer-events: none; font-size: 18px;">
                     <span uk-icon="icon: cloud-upload"></span>
-                    <span class="uk-text-middle">Import one or more images, or </span>
+                    <span class="uk-text-middle"> Import one or more images, or </span>
                     <a style="pointer-events: auto"><label class="uk-link uk-text-bottom" for="upload-input">click here</label></a>
                 </div>
             </div>
