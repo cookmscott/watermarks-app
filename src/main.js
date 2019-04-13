@@ -135,6 +135,25 @@ new Vue({
   data() {
     return {
     }
+  },
+  mounted() {
+    var me;
+    me = this;
+    setTimeout(function(){ 
+      // Watch changes in watermarks
+      const userId = me.globalSessionInfo.currentUser.userId
+      const marksRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks')  
+
+      marksRef.onSnapshot(function(querySnapshot) {
+        me.globalMarks.savedMarks = []
+        querySnapshot.forEach(function(doc) {
+          me.globalMarks.savedMarks.push(doc.data())
+        });
+        console.log('fb triggered change!')
+      });
+
+    }, 400);
+    
   }
 })
 

@@ -1073,6 +1073,12 @@
                 var input = event.target;
                 // Ensure that you have a file before attempting to read it
                 if (input.files && input.files[0]) {
+                    console.log(input.files[0].size/1024)
+                    // check for image upload size, prompt user if too big
+                    if (input.files[0].size/1024 > 1000) {
+                        UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">warning</i> The logo or image you are uploading is too large. <hr>The max logo upload size is 1mb.<br><i>Your image size: <span style="color: red">' + Math.round(input.files[0].size/1024/1000) + 'mb</span> </i>')
+                        return
+                    }
                     // create a new FileReader to read this image and convert to base64 format
                     var reader = new FileReader();
                     // Define a callback function to run, when FileReader finishes its job

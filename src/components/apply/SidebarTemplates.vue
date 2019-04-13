@@ -98,7 +98,7 @@
         name: 'sidebar-templates',
         data() {
           return { 
-            templatesSynced: false           
+            templatesSynced: true           
           }
         },
         methods: {   
@@ -126,7 +126,7 @@
                 title: 'Favorite Saved! <i class="material-icons uk-inline uk-margin-small-bottom" style="color: #f4c20d">star</i>',
                 text: 'This watermark will now be applied automatically to any photos added.',
                 type: 'info',
-                duration: 5000
+                duration: 50000
                 // warn is just info :| sry lazy
               });              
             }
@@ -171,37 +171,7 @@
           }         
         },
         mounted() {          
-          var me;
-          me = this;
-          
-          setTimeout(function(){ 
-            if (firebase.auth().currentUser) {
-              // remove local sidebar templates (firebase is source of record for logged in users)
-              me.globalMarks.savedMarks = []
-
-              // Firebase|Firestore
-              const userId = me.globalSessionInfo.currentUser.userId
-              console.log(userId)
-              const db = firebase.firestore()               
-              var marksRef = db.collection('watermarks').doc(userId).collection('marks')          
-
-              marksRef.get().then(function(querySnapshot) {
-                querySnapshot.forEach(function(doc) {
-                    // doc.data() is never undefined for query doc snapshots
-                    console.log(doc.id, " => ", doc.data());
-                    me.globalMarks.savedMarks.push(doc.data())
-                })
-                me.templatesSynced = true;
-              }).catch(function(error) {
-                console.log("Error getting document:", error);
-              });  
-            
-            } else {
-              me.templatesSynced = true
-            }
-          }, 300);          
-        }
-       
+       }
     }
 </script>
 

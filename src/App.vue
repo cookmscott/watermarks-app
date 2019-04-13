@@ -27,8 +27,7 @@
           </div>
         </template>
       </notifications>
-      <notifications group="loaded" width="215px" position="bottom left">
-      </notifications>  
+      <notifications group="loaded" width="215px" position="bottom left"></notifications>  
       <!-- used in sideBarTemplate apply to display x of total being loaded to user -->
       <notifications group="applying" width="215px" position="bottom left">
         <template slot="body" slot-scope="props">
@@ -272,31 +271,31 @@ export default {
       background: #68CD86;
       border-left-color: #42A85F;
     }
+
+    /* Vue Notification Card */
     .info {
-      background: rgb(255, 255, 255);
-      border-left-color: rgb(109, 109, 109);
-      color: rgb(153, 153, 153);
-      box-shadow: 0 2px 2px 0 rgba(150, 150, 150, 0.14), 0 3px 1px -2px rgba(150, 150, 150, 0.14), 0 1px 5px 0 rgba(150, 150, 150, 0.14);
+      background: rgb(255, 255, 255) !important;
+      color: rgb(63, 63, 63) !important;
     }    
     .notification-card.close {
       display: none;
     }    
-  
-  .notification-card .title {
-    font-size: 14px;
-    color: black;
-    font-weight: bold;
-  }
+    
+    .notification-card .title {
+      font-size: 14px;
+      color: black;
+      font-weight: bold;
+    }
 
-  .notification-title {
-    font-size: 16px;
-    margin: auto;
-  }
+    .notification-title {
+      font-size: 16px;
+      margin: auto;
+    }
 
-  .notification-card .notification-body {
-    font-size: 10px;
-    color: gray;
-  }
+    .notification-card .notification-body {
+      font-size: 10px;
+      color: gray;
+    }
 
   /* Colors */
   .wm-blue {
