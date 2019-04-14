@@ -130,7 +130,7 @@ import firebase from 'firebase'
         firebase.auth().createUserWithEmailAndPassword(this.email, this.password)
           .then(function(){
             // Notify successful
-            UIkit.notification({message: 'Account created.', status: 'success', pos: 'bottom-center'})            
+            UIkit.notification({message: '<i class="material-icons uk-inline wm-green2">how_to_reg</i> Account created.', pos: 'bottom-center'})            
             
             // Send Email verification
             let user = firebase.auth().currentUser;
@@ -161,7 +161,7 @@ import firebase from 'firebase'
                 )
               }
             }
-            img.src = me.initialsImg(me.name, 30)              
+            img.src = me.initialsImg(me.name, 20)              
           },
           function(err) {
             UIkit.notification({message: err.message, status: 'danger', pos: 'bottom-center'})
@@ -170,7 +170,7 @@ import firebase from 'firebase'
       },
       initialsImg: function(name, size) {
         name = name || '';
-        size = size || 60;
+        size = size || 20;
         var colours = [
           "#1FB58F"
         ],

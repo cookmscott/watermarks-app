@@ -719,6 +719,7 @@
 
 
                 // save to global variable, globalMarks
+                var today = new Date();
                 if (this.watermarkType === 'full') {
                     this.globalMarks.savedMarks.push({
                         "name": this.markName,
@@ -731,7 +732,9 @@
                         "svg": mySVG, // string
                         "png": myPNG,
                         "favorite": false,
-                        "watermarkType": this.watermarkType
+                        "watermarkType": this.watermarkType,
+                        "createdOn": today.toISOString().substring(0, 10),
+                        "documentId": null
                     });                    
                 } else if (this.watermarkType === 'tiled') {
                     this.globalMarks.savedMarks.push({
@@ -746,6 +749,8 @@
                         "png": myPNG,
                         "favorite": false,
                         "watermarkType": this.watermarkType,
+                        "createdOn": today.toISOString().substring(0, 10),
+                        "documentId": null,
                         "tiledProperties": {
                             markForTile: this.markForTile,
                             patternScaleToWidth: this.patternScaleToWidth,
@@ -769,6 +774,8 @@
                         "png": myPNG,
                         "favorite": false,
                         "watermarkType": this.watermarkType,
+                        "createdOn": today.toISOString().substring(0, 10),
+                        "documentId": null,
                         "borderProperties": {
                             borderOpacity: this.borderOpacity,
                             borderColor: this.borderColor.hex,
@@ -847,8 +854,10 @@
                     var watermarksCollection = firebase.firestore().collection('watermarks');            
 
                     watermarksCollection.doc(userId).collection('marks').add(this.globalMarks.savedMarks[pos])
-                    .then(function() {
+                    .then(function(docRef) {
                         console.log("Document successfully written!");
+                        docRef.update({documentId: docRef.id})
+                        me.globalMarks.savedMarks[pos].documentId = docRef.id;
                     })
                     .catch(function(error) {
                         console.error("Error writing document: ", error);
@@ -872,7 +881,7 @@
                     text: saveText,
                     group: 'loaded',
                     type: 'info',
-                    duration: 1000
+                    duration: 2000
                 });            
 
                 // Close sidebar

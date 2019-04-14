@@ -53,11 +53,24 @@
                     <i v-else class="material-icons">star_border</i>
                   </a>
 
-                  <!-- Color Picker Overlay -->
+                  <!-- Info Dropdown -->
                   <a href="#" class="uk-icon-link uk-float-right uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">info_outline</i></a>   
                     <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true" class="uk-padding-remove uk-margin-remove">
                       <div class="uk-text-center uk-margin-small-top uk-text-small" style="min-height: 30px;">   
-                        <b>Type:</b> {{globalMarks.savedMarks[index].watermarkType.toUpperCase()}}
+                        
+                        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-text-small">
+                            <tbody>
+                                <tr>
+                                    <td>Type</td>
+                                    <td>{{globalMarks.savedMarks[index].watermarkType.toUpperCase()}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Date</td>
+                                    <td>{{globalMarks.savedMarks[index].createdOn}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
                       </div>
                     </div>                  
 
@@ -106,6 +119,11 @@
             var me;
             me = this;             
 
+            if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
+              UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">star</i> You must have an account to save Favorites! <hr> <span>Have an account?</span> <router-link to="/login" class="uk-link">Log in.</router-link> <br> <span>Don\'t have an account? </span> <router-link to="/register" class="uk-link">Sign up.</router-link>')
+              return
+            }
+
             if (this.globalMarks.savedMarks[index].favorite) {
               // this is for a user unselecting a favorite
               // need to also set fave on savedMark for vue html for loop to be reactive
@@ -126,8 +144,7 @@
                 title: 'Favorite Saved! <i class="material-icons uk-inline uk-margin-small-bottom" style="color: #f4c20d">star</i>',
                 text: 'This watermark will now be applied automatically to any photos added.',
                 type: 'info',
-                duration: 50000
-                // warn is just info :| sry lazy
+                duration: 50000                
               });              
             }
           },
@@ -136,8 +153,20 @@
             me = this;
 
             UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">warning</i> Permanently delete watermark: <b style="color: #f24c4e">' + me.globalMarks.savedMarks[index].name + '</b>?')
-              .then(function () {
-                  me.globalMarks.savedMarks.splice(index, 1);
+              .then(function () {                
+                  // If user logged in, delete from firebase and it will trigger refresh
+                  if (me.globalSessionInfo.currentUser.isLoggedIn) {                
+                    console.log(me.globalSessionInfo.currentUser.isLoggedIn, me.globalSessionInfo.currentUser.userId, me.globalMarks.savedMarks[index].documentId)
+                    let deleteMarkRef = firebase.firestore().collection('watermarks').doc(me.globalSessionInfo.currentUser.userId).collection('marks').doc(me.globalMarks.savedMarks[index].documentId);            
+                    deleteMarkRef.delete().then(function() {
+                        console.log("Document successfully deleted!");
+                    }).catch(function(error) {
+                        alert("Unable to remove watermark: ", error);
+                    });
+                  } else {
+                    me.globalMarks.savedMarks.splice(index, 1);
+                  }
+                  
                   if (index === me.globalSessionInfo.appliedWatermarkIndex) {
                     me.removeWatermarks()
                   }

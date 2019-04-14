@@ -140,7 +140,7 @@
                     return me.asyncImageLoadStarter(); 
                 }
                 
-                // Check if there is a Favorite watermark (these are applied automatically)
+                // Check if there is a Favorite watermark (these are applied automatically) << this is overkill.. I could do it when firebase returns marks
                 // this would need to run _after_ call to firebase
                 for (let i = 0; i < me.globalMarks.savedMarks.length; i++) {
                     if (me.globalMarks.savedMarks[i].favorite == true) {

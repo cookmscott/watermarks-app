@@ -3,10 +3,11 @@
 import Vue from 'vue'
 import App from './App'
 import router from './router' 
-
-// Load Firebase Config
 import firebase from 'firebase'
-// import './firebaseConfig.js'
+
+// Notification
+import Notifications from 'vue-notification'
+Vue.use(Notifications)
 
 //
 // Firebase Integration
@@ -23,6 +24,7 @@ var config = {
 firebase.initializeApp(config);
 
 // User Info
+// user has Observer object on Auth object which is stored as a ref in globalSessionInfo below
 firebase.auth().onAuthStateChanged(function(){
   let currentUser = firebase.auth().currentUser;
   if (currentUser) {
@@ -31,18 +33,33 @@ firebase.auth().onAuthStateChanged(function(){
       Vue.set(globalSessionInfo.currentUser, 'userId', currentUser.uid);
       Vue.set(globalSessionInfo.currentUser, 'displayName', currentUser.displayName);
       Vue.set(globalSessionInfo.currentUser, 'photoURL', currentUser.photoURL);
-
+      refreshWatermarks()
   } else {
       // No currentUser is signed in.
       console.log('currentUser not logged in')
       Vue.set(globalSessionInfo, 'currentUser', {})
       Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false)
+      Vue.set(globalMarks, 'savedMarks', [])
   }
 });  
 
-Vue.config.productionTip = false
+function refreshWatermarks() {
+  setTimeout(function(){ 
+    // Watch changes in watermarks
+    const userId = globalSessionInfo.currentUser.userId
+    const marksRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks')  
 
-// user has Observer object on Auth object which is stored as a ref in globalSessionInfo below
+    marksRef.onSnapshot(function(querySnapshot) {
+      globalMarks.savedMarks = []
+      querySnapshot.forEach(function(doc) {
+        globalMarks.savedMarks.push(doc.data())
+      });
+      console.log('fb triggered change!')
+    });
+  }, 300);
+}
+
+Vue.config.productionTip = false
 
 // Global progress bar
 import VueProgressBar from 'vue-progressbar'
@@ -64,26 +81,7 @@ import 'vue-slider-component/theme/default.css'
 
 Vue.component('VueSlider', VueSlider)
 
-// Notification
-import Notifications from 'vue-notification'
-Vue.use(Notifications)
-
-// Creating global variable store, globalImages.variables, as mixin available to all components
-/*
-id: '', 
-fileRef: '', // file from HTML FileList
-dataURL: '', // full size image
-fileName: '',
-fileSize: '',
-properties: {
-  height: '', 
-  width: '',
-  isScaledOnImport: false,
-  aspectRatio: '' // make this computed?
-  isScaled: false, // is image scaled
-}
-*/
-
+// Globals
 let globalImages = getImages();
 let globalMarks = getMarks();
 let globalSessionInfo = getSessionInfo();
@@ -116,16 +114,6 @@ Vue.mixin({
   }
 })
 
-
-Vue.mixin({
-  created: function () {
-    var myOption = this.$options.myOption
-    if (myOption) {
-      console.log(myOption)
-    }
-  }
-})
-
 /* eslint-disable no-new */
 new Vue({
   el: '#app',
@@ -137,23 +125,7 @@ new Vue({
     }
   },
   mounted() {
-    var me;
-    me = this;
-    setTimeout(function(){ 
-      // Watch changes in watermarks
-      const userId = me.globalSessionInfo.currentUser.userId
-      const marksRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks')  
-
-      marksRef.onSnapshot(function(querySnapshot) {
-        me.globalMarks.savedMarks = []
-        querySnapshot.forEach(function(doc) {
-          me.globalMarks.savedMarks.push(doc.data())
-        });
-        console.log('fb triggered change!')
-      });
-
-    }, 400);
-    
+    refreshWatermarks()
   }
 })
 
