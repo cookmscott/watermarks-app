@@ -472,13 +472,6 @@
             }            
         },       
         mounted() {
-            var me;
-            me = this;
-            UIkit.util.on('#modal-resize-select', 'shown', function () {
-                setTimeout(function(){ 
-                    me.$refs.vueSlider.refresh()
-                }, 400);
-            });
         },
         ready: function() {
             var filedrag;

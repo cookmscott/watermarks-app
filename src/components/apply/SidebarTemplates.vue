@@ -120,7 +120,7 @@
             me = this;             
 
             if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
-              UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">star</i> You must have an account to save Favorites! <hr> <span>Have an account?</span> <router-link to="/login" class="uk-link">Log in.</router-link> <br> <span>Don\'t have an account? </span> <router-link to="/register" class="uk-link">Sign up.</router-link>')
+              UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">star</i> You must have an account to save Favorites! <hr> <span>Already have an account?</span> <router-link to="/login" class="uk-link">Log in.</router-link> <br> <span>Don\'t have an account? </span> <router-link to="/register" class="uk-link">Sign up.</router-link>')
               return
             }
 

@@ -850,28 +850,138 @@
                 // is user logged in
                 if (firebase.auth().currentUser) {
                     // Save mark to firebase                
-                    var userId = firebase.auth().currentUser.uid;   
-                    var watermarksCollection = firebase.firestore().collection('watermarks');            
+                    let userId = firebase.auth().currentUser.uid;   
+                    let wmRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks');       
+                    let storage = firebase.storage()
+                    let docId
 
-                    watermarksCollection.doc(userId).collection('marks').add(this.globalMarks.savedMarks[pos])
-                    .then(function(docRef) {
-                        console.log("Document successfully written!");
+                    function uploadToStorage() {
+                        /* OPTION 1
+                        // PNG
+                        storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
+                        .then(metadata => {                            
+                            metadata.ref.getDownloadURL().then(url => {
+                                console.log('Wrote PNG')
+                                return wmRef.doc(docId).update({png: url})
+                            }).catch(function(error) {
+                                // Handle any errors
+                            });                            
+                        })
+                        // SVG
+                        storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
+                        .then(metadata => {                            
+                            metadata.ref.getDownloadURL().then(url => {
+                                console.log('Wrote SVG')
+                                return wmRef.doc(docId).update({svg: url})
+                            }).catch(function(error) {
+                                // Handle any errors
+                            });                            
+                        })  
+                        */
+
+                        var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
+                        var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
+                        // wait for both puts to complete, then pass data in array
+                        Promise.all([putPNG, putSVG]).then(metadatas => {
+                            metadatas.forEach(metadata =>{
+                                metadata.ref.getDownloadURL().then(url => {
+                                    if (metadata.metadata.contentType === 'image/png') {
+                                        console.log('png land')
+                                        return wmRef.doc(docId).update({png: url})
+                                    } else {
+                                        console.log('svg land')
+                                        return wmRef.doc(docId).update({svg: url})
+                                    }                                    
+                                }).catch(function(error) {
+                                    // Handle any errors
+                                });                            
+                            })
+                            // return me.saveSuccessful()
+                        })
+                       
+                    }
+
+                    async function uploadToStorageAsync() {
+                        var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
+                        var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)       
+                        
+                        const uploadTasks = [putPNG, putSVG].map(task => {
+                            return task
+                        })     
+                        const uploadTasksComplete = await Promise.all(uploadTasks) 
+                        console.log(uploadTasksComplete)
+                        
+                        const getDownloadURLs = uploadTasksComplete.map(item => {
+                            return item.ref.getDownloadURL()
+                        })
+                        const urls = await Promise.all(getDownloadURLs)
+                        console.log(urls)                           
+
+                    }
+
+                    wmRef.add(this.globalMarks.savedMarks[pos])
+                    // Create Firestore Document
+                    .then(docRef => {
                         docRef.update({documentId: docRef.id})
-                        me.globalMarks.savedMarks[pos].documentId = docRef.id;
+                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+                        docId = docRef.id
+                        return uploadToStorageAsync()
+                    })   
+                    .catch(function(error) {
+                        console.error("Error writing document: ", error);
+                    });
+
+                    /*
+                    wmRef.add(this.globalMarks.savedMarks[pos])
+                    // 1. Create Firestore Document
+                    .then(docRef => {
+                        docRef.update({documentId: docRef.id})
+                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+                        docId = docRef.id
+                        return docId
+                    // 2. Put PNG data_url in Firebase Storage
+                    }).then(docId => {
+                        return storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')         
+                    // 3. Grab metadata and generate a downloadURL               
+                    }).then(metadata => {
+                        metadata.ref.getDownloadURL()
+                        // 4. Update Firestore Document with PNG Download URL
+                        .then(url => {
+                            console.log('Wrote PNG')
+                            return wmRef.doc(docId).update({png: url})
+                        }).catch(function(error) {
+                            // Handle any errors
+                        });
+                    // 5. Put SVG string in Firebase Storage
+                    }).then(docId => {
+                        return storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)                        
+                    }).then(metadata => {
+                        // 6. Update Firestore Document with SVG Download URL
+                        metadata.ref.getDownloadURL().then(url => {
+                            console.log('Wrote SVG')
+                            return wmRef.doc(docId).update({svg: url})
+                        }).catch(function(error) {
+                            // Handle any errors
+                        });                    
+                    return me.saveSuccessful()
                     })
                     .catch(function(error) {
                         console.error("Error writing document: ", error);
                     });
+                    */
                 } else {
                     // popup saying you should create account
-                    UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">person_add</i> <b>Create an account?</b><br><br> With an account you can save this watermark for future use.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')
+                    UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">person_add</i> <b>Create an account?</b><hr> An account allows you to save this watermark for future use.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')
                     .then(function () {
                         me.$router.push('register')
                     }, function () {
+                        me.saveSuccessful()
                     });                     
                 }
 
 
+            }, 
+            saveSuccessful() {
 
                 // If successful, display success                
                 let saveText = '<b>' + this.globalMarks.savedMarks[this.globalMarks.savedMarks.length - 1].name + '</b> added to <b>My Marks</b> in the Apply mode.'
