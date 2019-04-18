@@ -218,9 +218,10 @@ import 'lg-share.js';
   }
 
   .search-bling, .search-bling:focus, select {
-    background: #F8F8F8;
-    border-radius: 200px;
-    border: 1px solid rgb(235, 235, 235);
+    background: rgb(255, 255, 255);
+    border-radius: 8px;
+    height: 48px;
+    border: 1px solid rgb(243, 243, 243);
   }
 
   .uk-badge {

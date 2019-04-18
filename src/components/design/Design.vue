@@ -901,6 +901,7 @@
                        
                     }
 
+                    /*
                     async function uploadToStorageAsync() {
                         var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
                         var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)       
@@ -930,6 +931,48 @@
                     .catch(function(error) {
                         console.error("Error writing document: ", error);
                     });
+                    */ 
+
+                    async function kewl() {
+                        
+                        // 1) Add watermark json to Firestore and get document reference
+                        const addWmToStore = wmRef.add(me.globalMarks.savedMarks[pos]);
+                        const docRef = await addWmToStore;
+                        docRef.update({documentId: docRef.id})
+                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+
+                        // 2) Now that we have docRef, put png and svg in Firebase Storage
+                        const putPNG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.png').putString(myPNG, 'data_url')
+                        const putSVG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.svg').putString(mySVG)       
+
+                        const uploadTasks = [putPNG, putSVG].map(task => {
+                            return task
+                        })     
+                        const uploadTasksComplete = await Promise.all(uploadTasks) 
+                        console.log(uploadTasksComplete)
+                        
+                        // png
+                        const url = await uploadTasksComplete[0].metadata.ref.getDownloadURL()
+                        wmRef.doc(docRef.id).update({png: url})
+
+                        // svg
+                        const url2 = await uploadTasksComplete[1].metadata.ref.getDownloadURL()
+                        wmRef.doc(docRef.id).update({svg: url2})
+
+
+                        /*
+                        const getDownloadURLs = uploadTasksComplete.map(item => {
+                            return item.ref.getDownloadURL()
+                        })
+                        const urls = await Promise.all(getDownloadURLs)
+                        console.log('getDownloadURLs', getDownloadURLs)
+                        console.log('urls', urls)    
+                        */
+
+                        return me.saveSuccessful()
+
+                    }
+                    kewl() 
 
                     /*
                     wmRef.add(this.globalMarks.savedMarks[pos])
