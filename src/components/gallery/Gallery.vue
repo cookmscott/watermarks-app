@@ -44,8 +44,8 @@
       </nav>
       -->
     <!-- Search Bar -->
-      <div class="body-navbar">
-        <div class="uk-container">
+      <div class="body-navbar" uk-sticky="offset: 56;">
+        <div class="uk-container" uk0>
           <div class="uk-grid uk-animation-slide-top-small uk-animation-fast">  
             <div class="uk-width-3-4 uk-text-center" >
               <form class="uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
@@ -310,10 +310,7 @@ import 'lg-share.js';
 
   .body-navbar {
     background: #E4E4E4;
-    position: fixed;
     z-index: 1;
-    top: 56px;
-    width: 1381px;      
   }
 
   .gallery-nav-button { 
