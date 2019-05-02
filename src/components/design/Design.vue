@@ -688,7 +688,7 @@
                 // registered and by creating design and clicking "save" elements should already be loaded)
 
                 // SVG without default values
-                this.canvasObj.includeDefaultValues = true;
+                this.canvasObj.includeDefaultValues = false;
 
                 // console.log(this.canvasObj.toSVG())
                 var myJSON = this.canvasObj.toJSON();
@@ -1014,7 +1014,7 @@
                     */
                 } else {
                     // popup saying you should create account
-                    UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">person_add</i> <b>Create an account?</b><hr> An account allows you to save this watermark for future use.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')
+                    UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #11bb77; font-size: 48px;">person_add</i> <b>Create an account?</b><hr> An account allows you to save this watermark for future use.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')
                     .then(function () {
                         me.$router.push('register')
                     }, function () {
@@ -1237,7 +1237,7 @@
                 if (input.files && input.files[0]) {
                     console.log(input.files[0].size/1024)
                     // check for image upload size, prompt user if too big
-                    if (input.files[0].size/1024 > 1000) {
+                    if (input.files[0].size/1024 > 900) {
                         UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">warning</i> The logo or image you are uploading is too large. <hr>The max logo upload size is 1mb.<br><i>Your image size: <span style="color: red">' + Math.round(input.files[0].size/1024/1000) + 'mb</span> </i>')
                         return
                     }

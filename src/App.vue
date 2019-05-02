@@ -195,6 +195,16 @@ export default {
     background-blend-mode: multiply,multiply;
   }
 
+  .noselect {
+    -webkit-touch-callout: none; /* iOS Safari */
+      -webkit-user-select: none; /* Safari */
+      -khtml-user-select: none; /* Konqueror HTML */
+        -moz-user-select: none; /* Firefox */
+          -ms-user-select: none; /* Internet Explorer/Edge */
+              user-select: none; /* Non-prefixed version, currently
+                                    supported by Chrome and Opera */
+  }  
+
   .li-lo {
     width: auto !important;
     color: rgba(255, 255, 255, 0.8) !important;
@@ -236,6 +246,7 @@ export default {
   }
   
   div[id^="font-picker"] ul.expanded {
+      min-height: 300px;
       max-height: 400px;
   }
 
@@ -319,13 +330,11 @@ export default {
     width: 10px;
     height: 10px;
   }
-  .scroller::-webkit-scrollbar-track {
-      opacity: 0;
-  }
+
   .scroller::-webkit-scrollbar-thumb {
       background: rgba(139, 139, 139, 0.466);
-      visibility:hidden;
-      border-radius: 5px;
+      visibility: hidden;
+      border-radius: 5px;      
   }
   .scroller:hover::-webkit-scrollbar-thumb {
       visibility:visible;

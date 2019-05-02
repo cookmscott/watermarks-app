@@ -120,6 +120,28 @@
           <hr>
         </li>
       </ul>
+      <!-- Upload to Cloud Toggle -->
+      <table @click="uploadToCloudFunc" class="uk-table uk-table-small uk-table-hover uk-width-3-3 uk-text-small uk-text-muted uk-margin-remove noselect" style="cursor: pointer;">
+        <tbody>                        
+            <tr>
+                <td><i class="material-icons uk-inline">cloud_upload</i> Upload to Cloud Gallery </td>
+                <td><toggle-button class="uk-float-right " v-model="uploadToCloud" color="#2dde98" :disabled="false" :height="16" :width="34" :sync="true" :labels="false"/></td>
+            </tr>                       
+        </tbody>
+      </table> 
+
+      <!--
+      <a @click="uploadToCloudFunc" style="text-decoration: none !important;">
+        <div uk-grid>
+          <div class="uk-text-small uk-text-muted">
+            <i class="material-icons uk-inline">cloud_upload</i> Upload to Cloud Gallery 
+          </div>
+          <div class="uk-width-expand">
+            <toggle-button class="uk-float-right " v-model="uploadToCloud" color="#2dde98" :disabled="false" :height="16" :width="34" :sync="true" :labels="false"/>          </div>        
+        </div>      
+      </a>
+      -->
+
       <!-- Export Multi -->
       <a v-if="globalImages.uploadedImages.length > 1" @click.prevent="exportImagesStart" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;" :disabled="exportText === 'Exporting'">
         <b>{{ exportText }} &nbsp; <span v-if="exportText === 'Exporting'" uk-spinner="ratio: 0.6"></span></b>
@@ -127,8 +149,8 @@
       <!-- Export Single -->
       <a v-else @click="singleImageDownload" id="single-image"  class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;">
         <b>{{ exportText }}</b>
-      </a>       
-
+      </a>   
+      <!-- Queue Count Footer -->
       <p class="uk-margin-remove uk-padding-remove uk-text-small uk-text-muted uk-text-center">
         <i>Queue: {{globalImages.uploadedImages.length}} images in {{choosenFileType}}.</i>
       </p>
@@ -156,7 +178,8 @@
         renameSlider: false,
         activeColor: null,
         choosenFileType: 'jpg',
-        qualityValueSlider: 100
+        qualityValueSlider: 100,
+        uploadToCloud: false
       }
     },
     methods: {
@@ -362,6 +385,22 @@
             return this.globalImages.uploadedImages[i].fileName 
           }
 
+      },
+      uploadToCloudFunc() {   
+        let me;
+        me = this;            
+        if (this.globalSessionInfo.currentUser.isLoggedIn) {
+          this.uploadToCloud = (this.uploadToCloud === false) ? true : false;
+        } else {
+          // popup saying you should create account
+          UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #11bb77; font-size: 48px;">person_add</i> <b>Create an account?</b><hr> You must have an account to save images to your personal Gallery.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')
+          .then(function () {
+              me.$router.push('register')
+          }, function () {
+              me.saveSuccessful()
+          });   
+        }
+        
       }      
     },
     filters: {  
@@ -414,16 +453,6 @@
 
           this.$refs.fileNameTextBox.focus();
       }      
-    },
-    mounted() {
-      var me;
-      var me = this;
-
-      UIkit.util.on('#offcanvas-flip', 'shown', function () {
-          // ps in the case that user already resized images... this el is not avil on dom
-          // and throws and exception because it DNE ... but w.e
-          me.$refs.vueSlider.refresh()          
-      });
     }
   }
 </script>
