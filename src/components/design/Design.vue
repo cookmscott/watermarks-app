@@ -2101,7 +2101,7 @@
 
     .body-navbar {
         background: #F5F5F5 !important;
-        box-shadow: 0 2px 2px -1px rgba(0,0,0,0.16) !important;
+        box-shadow: 0 2px 2px -1px rgba(0,0,0,0.16) !important;      
     }
 
     .canvasexy {

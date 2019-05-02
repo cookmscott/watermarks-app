@@ -1,10 +1,10 @@
   <template>
-  <div v-if="!(['Login','Register'].includes($route.name))" uk-sticky="media: 960" class="uk-navbar-container" style="z-index: 1; position: relative;">
+  <div v-if="!(['Login','Register'].includes($route.name))" uk-sticky="media: 960" class="uk-navbar-container" style="z-index: 2; position: relative;">
     <nav class="main-navbar uk-container uk-container-expand uk-light">
       <div class="uk-navbar">
         <div class="uk-navbar-left">
           <!-- LOGO -->
-          <router-link to="/" class="uk-navbar-item uk-logo  uk-padding-remove">
+          <router-link to="/" class="uk-navbar-item uk-logo uk-padding-remove">
           <div style="width: 162px; float: left;">
               <svg width="100%" height="100%" viewBox="0 0 441 49" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:1.41421;">
                   <g transform="matrix(1,0,0,1,-217.867,-443.326)">
@@ -44,7 +44,7 @@
                 <a class="uk-thumb" href="#">
                   <img class="uk-border-circle" style="box-shadow: 0px 0px 0px 2px rgba(255,255,255,1);" width="36" :src="globalSessionInfo.currentUser.photoURL" uk-tooltip="title: Profile; pos: bottom">
                 </a>
-                <div style="border-radius: 5px; z-index: 100;" uk-dropdown>
+                <div style="border-radius: 5px;" uk-dropdown>
                   <!-- Upgrade Hover Over -->
                   <div class="speech-bubble uk-animation-slide-left-small">                    
                     <div class="features-box">

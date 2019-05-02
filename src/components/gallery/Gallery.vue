@@ -27,7 +27,8 @@
       </nav>
     </div> -->
     <!-- SUBNAV Search (pick one above or this one) -->
-    <div uk-sticky="offset: 0;">
+
+      <!--
       <nav class="uk-navbar-container uk-navbar-item body-navbar" style="z-index: 11;" uk-navbar>         
         <div class="uk-navbar-center">
           <form class="uk-search uk-search-default" style="width: 380px;">
@@ -41,15 +42,33 @@
           </a>        
         </div>        
       </nav>
-    </div>     
+      -->
+    <!-- Search Bar -->
+      <div class="body-navbar">
+        <div class="uk-container">
+          <div class="uk-grid uk-animation-slide-top-small uk-animation-fast">  
+            <div class="uk-width-3-4 uk-text-center" >
+              <form class="uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
+                  <a href="" uk-search-icon></a>
+                  <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">
+              </form>
+            </div>
+            <div class="uk-width-1-4">
+              <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 18px; float: right;">
+                <i class="material-icons">keyboard_arrow_up</i>
+              </a>    
+            </div>
+          </div>
+        </div>  
+      </div>         
     <!-- Gallery -->
-    <div class="uk-container uk-margin-top">
+    <div class="uk-container uk-margin-top">    
       <div class="albums">
         <!-- Album -->
         <div>
-          <div class="album-header" uk-sticky="offset: 90; bottom: true;" style="z-index: 10;">
+          <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 0;">
             <div class="uk-grid" >
-              <h4 class="uk-width-expand"> Demo Album 1  &middot;  <span class="uk-text-small">{{images.length}} images  &middot;  12/07/2019</span> </h4>
+              <h4 class="uk-width-expand">Demo Album 1  &middot;  <span class="uk-text-small">{{images.length}} images  &middot;  12/07/2019</span> </h4>
               <div>
                   <li class="uk-margin-small-right"><a class="uk-link-text"><span class="uk-inline uk-margin-small-right uk-text-small">Share album</span><span><i class="material-icons uk-inline">send</i></span></a></li>            
               </div>                                         
@@ -66,7 +85,7 @@
         <hr class="hr-fade">
         <!-- Album -->
         <div>
-          <div class="album-header" uk-sticky="offset: 90; bottom: true;" style="z-index: 10;">
+          <div class="album-header" uk-sticky="offset: 128; bottom: true;"  style="z-index: 0;">
             <div class="uk-grid">
               <h4 class="uk-width-expand">Demo Album 2  &middot;  <span class="uk-text-small">{{images.length}} images</span></h4>              
               <legend><span class="uk-text-small">12/01/2018</span></legend>
@@ -221,7 +240,7 @@ import 'lg-share.js';
     background: rgb(255, 255, 255);
     border-radius: 8px;
     height: 48px;
-    border: 1px solid rgb(243, 243, 243);
+    border: none !important;
   }
 
   .uk-badge {
@@ -289,14 +308,15 @@ import 'lg-share.js';
     border-bottom: 1px solid rgba(255, 255, 255, 0.3);    
   }
 
-
   .body-navbar {
-      /* background: #E4E4E4 !important; */
-      background-image: linear-gradient(to bottom, #f7f7f7 0%, #e4e4e4 100%);
-      height: 90px;
+    background: #E4E4E4;
+    position: fixed;
+    z-index: 1;
+    top: 56px;
+    width: 1381px;      
   }
 
-  .gallery-nav-button {
+  .gallery-nav-button { 
     border-radius: 3px;
       margin-right: 14px;
       background-color: #ffffff;

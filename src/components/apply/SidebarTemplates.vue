@@ -3,9 +3,11 @@
       <h4 id="sidebar-title" class="uk-heading-divider uk-margin-top">
             My Marks
       </h4>
-
-      <ul v-if="templatesSynced" class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
-        <!-- OK OMG YOUR DONE -->
+      <div v-if="globalSessionInfo.isLoading.templates" class="uk-margin-top uk-text-center">
+        <div class="uk-margin-bottom">Loading...</div>
+        <span class="wm-green2"><div uk-spinner></div></span>
+      </div>       
+      <ul v-else class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
         <!-- ADD NEW MARK BUTTON -->   
         <li v-if="globalMarks.savedMarks.length === 0" class="uk-text-small uk-text-muted"><i>Design a new watermark.</i></li>     
         <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-remove"><i>Choose a watermark:</i></li>     
@@ -82,11 +84,7 @@
         <li>
           <a @click="$router.push('/design');" class="uk-margin-top" uk-icon="icon: plus; ratio: 2" uk-tooltip="title: Create New Watermark; pos: bottom"></a>   
         </li> 
-      </ul>
-      <div v-else class="uk-margin-top uk-text-center">
-        <div class="uk-margin-bottom">Loading...</div>
-        <span class="wm-green2"><div uk-spinner></div></span>
-      </div>      
+      </ul>     
     </div>
 </template>
 
@@ -110,8 +108,7 @@
     export default {
         name: 'sidebar-templates',
         data() {
-          return { 
-            templatesSynced: true           
+          return {       
           }
         },
         methods: {   
@@ -153,10 +150,34 @@
             me = this;
 
             UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">warning</i> Permanently delete watermark: <b style="color: #f24c4e">' + me.globalMarks.savedMarks[index].name + '</b>?')
-              .then(function () {                
+              .then(function () {         
+                  // FIREBASE       
                   // If user logged in, delete from firebase and it will trigger refresh
                   if (me.globalSessionInfo.currentUser.isLoggedIn) {                
-                    console.log(me.globalSessionInfo.currentUser.isLoggedIn, me.globalSessionInfo.currentUser.userId, me.globalMarks.savedMarks[index].documentId)
+                    
+                    // Delete from STORAGE
+                    // Get a reference to the storage service, which is used to create references in your storage bucket
+                    var storage = firebase.storage();
+                    // Create a storage reference from our storage service
+                    var storageRef = storage.ref(); 
+                    var userPNGRef = storageRef.child('user/' + me.globalSessionInfo.currentUser.userId + '/watermarks/' + me.globalMarks.savedMarks[index].documentId + '.png')
+                    var userSVGRef = storageRef.child('user/' + me.globalSessionInfo.currentUser.userId + '/watermarks/' + me.globalMarks.savedMarks[index].documentId + '.svg')
+                    
+                    // Delete the file
+                    userPNGRef.delete().then(function() {
+                      console.log('deleted PNG')
+                    }).catch(function(error) {
+                      // Uh-oh, an error occurred!
+                    });
+
+                    // Delete the file
+                    userSVGRef.delete().then(function() {
+                      console.log('deleted SVG')
+                    }).catch(function(error) {
+                      // Uh-oh, an error occurred!
+                    });
+
+                    // Delete from FIRESTORE
                     let deleteMarkRef = firebase.firestore().collection('watermarks').doc(me.globalSessionInfo.currentUser.userId).collection('marks').doc(me.globalMarks.savedMarks[index].documentId);            
                     deleteMarkRef.delete().then(function() {
                         console.log("Document successfully deleted!");
