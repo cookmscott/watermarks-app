@@ -58,7 +58,7 @@
                 </div>
                 <div class="uk-modal-footer uk-modal-footer-edit uk-text-right"> 
                     <button @click="userRejectedResize()" class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button> 
-                    <button @click="userAcceptedResize()" class="uk-button uk-button-primary">Ok</button> 
+                    <button @click="userAcceptedResize()" class="uk-button uk-button-primary uk-margin-small-left">Ok</button> 
                 </div>              
             </div>
           </div>        
@@ -311,6 +311,8 @@
                                 unsharpRadius: 0.6,
                                 unsharpThreshold: 40,
                                 })
+
+                            // Option 1 ..... 
                             .then(result => {
                                 if (me.globalSessionInfo.hasFavorite) {
                                     /* okay... this is pretty nasty but let me waste precious kb for this comment :) 
@@ -322,8 +324,12 @@
                                     */
 
                                     // First save resized image to thumbnailURL incase user selects a different watermark
-                                    newThumbnailURL = tmpCanvas.toDataURL(imageType, me.imageQuality/100);
-                                    Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', newThumbnailURL)                                
+                                    // newThumbnailURL = tmpCanvas.toDataURL(imageType, me.imageQuality/100); // everything in thumbnailURL and dataURL should be blobs
+                                    tmpCanvas.toBlob(function(blob){
+                                        newThumbnailURL = URL.createObjectURL(blob);
+                                        Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', newThumbnailURL)                                
+                                    }, imageType, me.imageQuality/100);
+                                    
 
                                     // THEN apply Favorite WM by 1.) FIT() 2.) COMPOSITE() 3.) EXPORT
                                     var wmImage = new Image();
@@ -339,8 +345,12 @@
                                                 // this is taking advantage of the canvas already being created... fit just the png and then add it to the already resized user image/canvas
                                                 tmpContext.drawImage(wmImage, 0, 0);
                                                 // Save/Export to globalImages.dataURL since this is what will be exported (user doesn't get option to resize again)
-                                                newDataUrl = tmpCanvas.toDataURL(imageType, me.imageQuality/100);
-                                                Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'dataURL', newDataUrl)
+                                                // newDataUrl = tmpCanvas.toDataURL(imageType, me.imageQuality/100); << not using dataurl
+                                                tmpCanvas.toBlob(function(blob){
+                                                    newDataUrl = URL.createObjectURL(blob);          
+                                                    Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'dataURL', newDataUrl)
+                                                }, imageType, me.imageQuality/100);
+                                                
                                             }
                                         });
                                     }
@@ -354,8 +364,12 @@
                                                 // this is taking advantage of the canvas already being created... fit just the png and then add it to the already resized user image/canvas
                                                 tmpContext.drawImage(wmImage, 0, 0);
                                                 // Save/Export to globalImages.dataURL since this is what will be exported (user doesn't get option to resize again)
-                                                newDataUrl = tmpCanvas.toDataURL(imageType, me.imageQuality/100);
-                                                Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'dataURL', newDataUrl)
+                                                // newDataUrl = tmpCanvas.toDataURL(imageType, me.imageQuality/100);
+                                                tmpCanvas.toBlob(function(blob){
+                                                    newDataUrl = URL.createObjectURL(blob);     
+                                                    Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'dataURL', newDataUrl)                                                    
+                                                }, imageType, me.imageQuality/100);
+                                                
                                             }
                                         }); 
                                     }
@@ -364,8 +378,14 @@
                                 } else {
                                     // Save/Export to globalImages.dataURL since this is what will be exported (user doesn't get option to resize again)
                                     // Note that the thumbnailURL will still be an ObjectURL but dataURL is filled and ready for export
-                                    newDataUrl = tmpCanvas.toDataURL(imageType, me.imageQuality/100);
-                                    Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', newDataUrl)                                    
+                                    // newDataUrl = tmpCanvas.toBlob(imageType, me.imageQuality/100);
+                                    console.log('ELSE')
+                                    tmpCanvas.toBlob(function(blob){
+                                        newDataUrl = URL.createObjectURL(blob);  
+                                        Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', newDataUrl)                                    
+                                    },imageType, me.imageQuality/100)
+
+                                    
                                 }
 
                                 // kick of next import
@@ -378,10 +398,29 @@
                                 }
                                 
                             })    
-                            //.catch(err => {
-                            //    UIkit.notification({message: 'Import Failed.', pos: 'bottom-left', status: 'danger'})
-                            //}) 
-                    }        
+                            
+                            // Option 2.......
+                            
+                            /* ez way
+                            .then(result => pica.toBlob(result, imageType, me.imageQuality/100))
+                            .then(blob => {
+                                
+                                let url = URL.createObjectURL(blob);
+                                Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', url)      
+
+                                // kick of next import
+                                if (me.workingFileList.length > 0) {
+                                    me.asyncImageLoadStarter();
+                                } else {
+                                    console.log('Finished uploading user images.')
+                                    // finish progress bar
+                                    me.finishProgress();
+                                }
+                            });
+                            */
+                            
+
+                        }        
                 } else {
                     //
                     // Import raw image files, no resize

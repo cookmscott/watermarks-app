@@ -212,13 +212,13 @@
         me = this;
 
         // FIREBASE
-
-        // Create album Ref and add album to Firestore
         let userId = firebase.auth().currentUser.uid;   
         let albumRef = firebase.firestore().collection('gallery').doc(userId).collection('albums');
         let albumRefDocId 
         let today = new Date();
-
+        let storage = firebase.storage()              
+        
+        // Create album Ref and add album to Firestore
         albumRef.add({
             albumName: me.choosenAlbumName,
             createdOn: today.toISOString().substring(0, 10),
@@ -226,46 +226,59 @@
         }).then(function(docRef) {
           albumRefDocId = docRef.id
           console.log("Album created with ID: ", docRef.id);
+          // Now that Firestore album is created... start Storage upload
+          uploadIterator()             
         })
         .catch(function(error) {
           console.error("Error adding document: ", error);
-        });;
+        });         
 
+        //Get files  
+        async function uploadIterator() {
+          // Start Upload Notification
+          Vue.set(me.globalSessionInfo, 'uploadingImageIndex', 0)  
+          me.$notify({
+              title: 'Uploading',
+              group: 'uploading',
+              duration: 100000,
+              data: {length: me.globalImages.uploadedImages.length}
+          });            
+          
+          var imageNumberArray = Array.apply(null, {length: me.globalImages.uploadedImages.length}).map(Number.call, Number) //makes simple array [0,1,2,...]      
+          for (let i of imageNumberArray) {
+              if (me.globalImages.uploadedImages[i].dataURL) {
+                var imageBlobURL = me.globalImages.uploadedImages[i].dataURL;
+              } else {
+                var imageBlobURL = me.globalImages.uploadedImages[i].thumbnailURL;
+              }
+              
+              let imageFileName = me.formattedFileName(i)                    
 
-        // Start Upload Process
-        Vue.set(me.globalSessionInfo, 'uploadingImageIndex', 0)  
-        me.$notify({
-            title: 'Uploading',
-            group: 'uploading',
-            duration: 100000,
-            data: {length: this.globalImages.uploadedImages.length}
-        });           
-
-        //Get files        
-        for (var i = 0; i < me.globalImages.uploadedImages.length; i++) {
-            if (me.globalImages.uploadedImages[i].dataURL) {
-              var imageFile = me.globalImages.uploadedImages[i].dataURL;
-            } else {
-              var imageFile = me.globalImages.uploadedImages[i].thumbnailURL;
-            }
-            
-            let imageFileName = me.formattedFileName(i)            
-            
-            fetch(imageFile)
-            .then(r => r.blob())
-            .then(blob => uploadImageAsPromise(blob, imageFileName, i));              
-            
-        }
-
-        // Create storage Ref
-        let storage = firebase.storage()                
+              let blob = await fetch(imageBlobURL).then(r => r.blob());
+              await uploadAsyncImage(blob, imageFileName, i);     
+              
+              // if we finished our loop ... we're done :) 
+              if (i === imageNumberArray.slice(-1)[0]) {
+                me.$notify({
+                  group: 'uploading',
+                  clean: true,
+                });
+                me.$notify({
+                  title: 'Upload Complete <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>',
+                  text: 'Successfully Uploaded',
+                  group: 'loaded',
+                  type: 'success',
+                  duration: 1000
+                }); 
+              }
+          }
+        }          
         
         //Handle waiting to upload each file using promise
-        function uploadImageAsPromise(blob, imageFileName, i) {
-          return new Promise(function(resolve, reject) {
-            
+        async function uploadAsyncImage(blob, imageFileName, i) {
             //Upload file
             var uploadTask = firebase.storage().ref('user/' + userId + '/images/' + imageFileName).put(blob);
+            await uploadTask
 
             // Register three observers:
             // 1. 'state_changed' observer, called any time the state changes
@@ -275,36 +288,31 @@
               // Observe state change events such as progress, pause, and resume
               // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
               var progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-              console.log('Upload is ' + progress + '% done');
+              // console.log('Upload is ' + progress + '% done');
               switch (snapshot.state) {
                 case firebase.storage.TaskState.PAUSED: // or 'paused'
-                  console.log('Upload is paused');
+                  // console.log('Upload is paused');
                   break;
                 case firebase.storage.TaskState.RUNNING: // or 'running'
-                  console.log('Upload is running');
+                  // console.log('Upload is running');
                   break;
               }
             }, function(error) {
               // Handle unsuccessful uploads
             }, function() {
               // Handle successful uploads on complete
-              console.log('complete: ', uploadTask.snapshot.metadata.name)
-              let currentPos = me.globalSessionInfo.uploadingImageIndex
-              Vue.set(me.globalSessionInfo, 'uploadingImageIndex', currentPos + 1) 
+              Vue.set(me.globalSessionInfo, 'uploadingImageIndex', i) 
               // For instance, get the download URL: https://firebasestorage.googleapis.com/...
               uploadTask.snapshot.ref.getDownloadURL().then(function(downloadURL) {
-                console.log('File available at', downloadURL);
+                // console.log('File available at', downloadURL);
                 // Add downloadURL to Firestore ablum.images array
                 albumRef.doc(albumRefDocId).update({
                   images: firebase.firestore.FieldValue.arrayUnion(downloadURL)
                 })                   
               });
             });
-
-          });
         }          
-      
-      },
+      },      
       exportImagesProcess() {
         //. NOTE: this is for download of multiple files
         var me;
