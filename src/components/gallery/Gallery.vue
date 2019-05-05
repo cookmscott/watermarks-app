@@ -236,11 +236,15 @@ import 'lg-share.js';
     text-decoration: none;
   }
 
-  .search-bling, .search-bling:focus, select {
-    background: rgb(255, 255, 255);
+  .search-bling {
+    background: rgb(255, 255, 255) !important;
     border-radius: 8px;
     height: 48px;
     border: none !important;
+  }
+
+  .search-bling:focus, select {
+    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 1px 3px 1px rgba(60,64,67,0.149);
   }
 
   .uk-badge {

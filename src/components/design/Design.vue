@@ -857,9 +857,9 @@
                     let wmRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks');       
                     let storage = firebase.storage()
                     let docId
-
+                    /*
                     function uploadToStorage() {
-                        /* OPTION 1
+                         OPTION 1
                         // PNG
                         storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
                         .then(metadata => {                            
@@ -880,7 +880,7 @@
                                 // Handle any errors
                             });                            
                         })  
-                        */
+                        
 
                         var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
                         var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
@@ -903,8 +903,8 @@
                         })
                        
                     }
-
-                    /*
+                    
+                    
                     async function uploadToStorageAsync() {
                         var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
                         var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)       

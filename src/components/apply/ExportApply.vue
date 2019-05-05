@@ -121,17 +121,23 @@
         </li>
       </ul>
       <!-- Upload to Cloud Toggle -->
-      <table @click="uploadToCloudFunc" class="uk-table uk-table-small uk-table-hover uk-width-3-3 uk-text-small uk-text-muted uk-margin-remove noselect" style="cursor: pointer;">
+      <table @click="uploadToCloudToggleFunc" class="uk-table uk-table-small uk-table-hover uk-width-3-3 uk-text-small uk-text-muted uk-margin-remove noselect" style="cursor: pointer;">
         <tbody>                        
             <tr>
-                <td><i class="material-icons uk-inline">cloud_upload</i> Upload to Cloud Gallery </td>
-                <td><toggle-button class="uk-float-right " v-model="uploadToCloud" color="#2dde98" :disabled="false" :height="16" :width="34" :sync="true" :labels="false"/></td>
-            </tr>                       
+              <td><i class="material-icons uk-inline">cloud_upload</i> Upload to Cloud Gallery </td>
+              <td><toggle-button class="uk-float-right " v-model="uploadToCloud" color="#2dde98" :disabled="false" :height="16" :width="34" :sync="true" :labels="false"/></td>
+            </tr>                    
         </tbody>
       </table> 
+      <div v-show="uploadToCloud">
+        <label class="uk-form-label uk-text-muted uk-margin-top" for="form-stacked-text">Album Name:</label>                  
+        <div class="uk-form-controls">
+            <input class="uk-input uk-form-small" id="form-horizontal-text" autocomplete="off" v-model="choosenAlbumName" type="text" placeholder="Untitled">
+        </div>
+      </div>        
 
       <!--
-      <a @click="uploadToCloudFunc" style="text-decoration: none !important;">
+      <a @click="uploadToCloudToggleFunc" style="text-decoration: none !important;">
         <div uk-grid>
           <div class="uk-text-small uk-text-muted">
             <i class="material-icons uk-inline">cloud_upload</i> Upload to Cloud Gallery 
@@ -159,12 +165,13 @@
 </template>
 
 <script>
+  import Vue from 'vue'
 
   // NPM Modules 
   import JSZip from 'jszip'
-  
   import vueSlider from 'vue-slider-component'  
   import UIkit from 'uikit'
+  import firebase from 'firebase'
   
   var FileSaver = require('file-saver');
 
@@ -175,6 +182,7 @@
         exportText: 'Export',
         choosenFileName: '',
         choosenFolderName: '',
+        choosenAlbumName: '',
         renameSlider: false,
         activeColor: null,
         choosenFileType: 'jpg',
@@ -191,8 +199,114 @@
         this.startProgress()
         // delaying export process to give vue time to change DOM
         setTimeout(() => {
-          return this.exportImagesProcess()
+          this.exportImagesProcess()
         }, 100)
+
+        // Start Upload
+        if (this.uploadToCloud) {
+          this.uploadImageProcess()
+        }
+      },
+      uploadImageProcess() {
+        var me;
+        me = this;
+
+        // FIREBASE
+
+        // Create album Ref and add album to Firestore
+        let userId = firebase.auth().currentUser.uid;   
+        let albumRef = firebase.firestore().collection('gallery').doc(userId).collection('albums');
+        let albumRefDocId 
+        let today = new Date();
+
+        albumRef.add({
+            albumName: me.choosenAlbumName,
+            createdOn: today.toISOString().substring(0, 10),
+            images: []
+        }).then(function(docRef) {
+          albumRefDocId = docRef.id
+          console.log("Album created with ID: ", docRef.id);
+        })
+        .catch(function(error) {
+          console.error("Error adding document: ", error);
+        });;
+
+
+
+        //Get files
+        for (var i = 0; i < me.globalImages.uploadedImages.length; i++) {
+            if (me.globalImages.uploadedImages[i].dataURL) {
+              var imageFile = me.globalImages.uploadedImages[i].dataURL;
+            } else {
+              var imageFile = me.globalImages.uploadedImages[i].thumbnailURL;
+            }
+            
+            let imageFileName = me.formattedFileName(i)
+            Vue.set(me.globalSessionInfo, 'applyingToWatermarkIndex', i)  
+            
+            fetch(imageFile)
+            .then(r => r.blob())
+            .then(blob => uploadImageAsPromise(blob, imageFileName));              
+            
+        }
+
+        // Create storage Ref
+        let storage = firebase.storage()                
+        
+        //Handle waiting to upload each file using promise
+        function uploadImageAsPromise(blob, imageFileName) {
+          console.log('user/' + userId + '/images/' + imageFileName)
+          console.log(blob)
+
+
+
+          return new Promise(function(resolve, reject) {
+            // var storageRef = storage.ref('user/' + userId + '/images/' + imageFileName); // does this need file extension? typically you uplaod with filename.jpg ext but i dont want to because i'd have to check filetype every time  
+            //Upload file
+            var uploadTask = firebase.storage().ref('user/' + userId + '/images/' + imageFileName).put(blob);
+
+            // Register three observers:
+            // 1. 'state_changed' observer, called any time the state changes
+            // 2. Error observer, called on failure
+            // 3. Completion observer, called on successful completion
+            uploadTask.on('state_changed', function(snapshot){
+              // Observe state change events such as progress, pause, and resume
+              // Get task progress, including the number of bytes uploaded and the total number of bytes to be uploaded
+              var progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              console.log('Upload is ' + progress + '% done');
+              switch (snapshot.state) {
+                case firebase.storage.TaskState.PAUSED: // or 'paused'
+                  console.log('Upload is paused');
+                  break;
+                case firebase.storage.TaskState.RUNNING: // or 'running'
+                  console.log('Upload is running');
+                  break;
+              }
+            }, function(error) {
+              // Handle unsuccessful uploads
+            }, function() {
+              // Handle successful uploads on complete
+              // For instance, get the download URL: https://firebasestorage.googleapis.com/...
+              uploadTask.snapshot.ref.getDownloadURL().then(function(downloadURL) {
+                console.log('File available at', downloadURL);
+                // Add downloadURL to Firestore ablum.images array
+                albumRef.doc(albumRefDocId).update({
+                  images: firebase.firestore.FieldValue.arrayUnion(downloadURL)
+                })                   
+              });
+            });
+
+          });
+        }        
+        
+        Vue.set(me.globalSessionInfo, 'uploadingImageIndex', 0)  
+        me.$notify({
+            title: 'Uploading',
+            group: 'uploading',
+            duration: 100000,
+            data: {length: this.globalImages.uploadedImages.length}
+        });     
+      
       },
       exportImagesProcess() {
         //. NOTE: this is for download of multiple files
@@ -259,9 +373,14 @@
         Below loads the image into a canvas, exports as blob, when blob is loaded, sets href = blob then programatically click link to download
         */
 
+       /* UPDATE
+       I may not need to do this at all ! because I updated import to store blobs instead of dataURL... so no need to convert. Scott is smart. 
+       */
+
+     
         var me;
         me = this;
-
+         /*
         if (me.globalImages.uploadedImages[0].properties.isScaled || me.globalImages.uploadedImages[0].dataURL) {
           var canvas = document.createElement("canvas");
           var ctx = canvas.getContext('2d');
@@ -297,7 +416,7 @@
               newImg.src = url;
 
             }, 'image/jpeg', me.qualityValueSlider);
-          };
+          }; 
 
           if (me.globalImages.uploadedImages[0].dataURL) {
             img.src = me.globalImages.uploadedImages[0].dataURL;  
@@ -313,6 +432,25 @@
           document.body.removeChild(link);
           this.exportImagesFinished()
         }
+        */
+      
+        var img = new Image();
+        if (me.globalImages.uploadedImages[0].dataURL) {
+          img.src = me.globalImages.uploadedImages[0].dataURL;  
+        } else {
+          img.src = me.globalImages.uploadedImages[0].thumbnailURL;
+        }        
+
+        img.onload = function () {
+          var link = document.createElement('a');
+          link.href = img.src;
+          link.download = me.formattedFileName(0);
+          document.body.appendChild(link);
+          link.click(); 
+          document.body.removeChild(link);
+          this.exportImagesFinished()
+        }
+
       },
       exportImagesFinished() {
         // export complete notification
@@ -386,7 +524,7 @@
           }
 
       },
-      uploadToCloudFunc() {   
+      uploadToCloudToggleFunc() {   
         let me;
         me = this;            
         if (this.globalSessionInfo.currentUser.isLoggedIn) {

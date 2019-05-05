@@ -47,7 +47,26 @@
           </div>
         </template>
       </notifications>       
-      
+      <!-- used in exportApply to display x of total being uploaded to firebase -->
+      <notifications group="uploading" width="215px" position="bottom left">
+        <template slot="body" slot-scope="props">
+          <div class="notification-card">
+            <div> 
+              <a class="title">
+                {{props.item.title}}
+                <span v-html="globalSessionInfo.uploadingImageIndex + 1"></span>
+                <span> of {{props.item.data.length}} </span>
+                <div uk-spinner class="wm-green2" style="float: right"></div>
+              </a>
+              <a class="close" @click="props.close">
+              </a>              
+              <div class="notification-body" v-html="globalImages.uploadedImages[globalSessionInfo.uploadingImageIndex].fileName">
+              </div>
+            </div>
+          </div>
+        </template>
+      </notifications>    
+
       <!-- NAVBAR -->
       <navbar></navbar>
       
