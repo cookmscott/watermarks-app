@@ -232,8 +232,16 @@
         });;
 
 
+        // Start Upload Process
+        Vue.set(me.globalSessionInfo, 'uploadingImageIndex', 0)  
+        me.$notify({
+            title: 'Uploading',
+            group: 'uploading',
+            duration: 100000,
+            data: {length: this.globalImages.uploadedImages.length}
+        });           
 
-        //Get files
+        //Get files        
         for (var i = 0; i < me.globalImages.uploadedImages.length; i++) {
             if (me.globalImages.uploadedImages[i].dataURL) {
               var imageFile = me.globalImages.uploadedImages[i].dataURL;
@@ -241,12 +249,11 @@
               var imageFile = me.globalImages.uploadedImages[i].thumbnailURL;
             }
             
-            let imageFileName = me.formattedFileName(i)
-            Vue.set(me.globalSessionInfo, 'applyingToWatermarkIndex', i)  
+            let imageFileName = me.formattedFileName(i)            
             
             fetch(imageFile)
             .then(r => r.blob())
-            .then(blob => uploadImageAsPromise(blob, imageFileName));              
+            .then(blob => uploadImageAsPromise(blob, imageFileName, i));              
             
         }
 
@@ -254,14 +261,9 @@
         let storage = firebase.storage()                
         
         //Handle waiting to upload each file using promise
-        function uploadImageAsPromise(blob, imageFileName) {
-          console.log('user/' + userId + '/images/' + imageFileName)
-          console.log(blob)
-
-
-
+        function uploadImageAsPromise(blob, imageFileName, i) {
           return new Promise(function(resolve, reject) {
-            // var storageRef = storage.ref('user/' + userId + '/images/' + imageFileName); // does this need file extension? typically you uplaod with filename.jpg ext but i dont want to because i'd have to check filetype every time  
+            
             //Upload file
             var uploadTask = firebase.storage().ref('user/' + userId + '/images/' + imageFileName).put(blob);
 
@@ -286,6 +288,9 @@
               // Handle unsuccessful uploads
             }, function() {
               // Handle successful uploads on complete
+              console.log('complete: ', uploadTask.snapshot.metadata.name)
+              let currentPos = me.globalSessionInfo.uploadingImageIndex
+              Vue.set(me.globalSessionInfo, 'uploadingImageIndex', currentPos + 1) 
               // For instance, get the download URL: https://firebasestorage.googleapis.com/...
               uploadTask.snapshot.ref.getDownloadURL().then(function(downloadURL) {
                 console.log('File available at', downloadURL);
@@ -297,15 +302,7 @@
             });
 
           });
-        }        
-        
-        Vue.set(me.globalSessionInfo, 'uploadingImageIndex', 0)  
-        me.$notify({
-            title: 'Uploading',
-            group: 'uploading',
-            duration: 100000,
-            data: {length: this.globalImages.uploadedImages.length}
-        });     
+        }          
       
       },
       exportImagesProcess() {
