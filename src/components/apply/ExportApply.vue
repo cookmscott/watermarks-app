@@ -102,17 +102,17 @@
             <div class="uk-flex uk-flex-center">
               <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'jpg'}]" @click="choosenFileType = 'jpg'">
                 <div class="uk-padding-small">
-                  <img src="/static/icons/jpg_icon.png" width="50px">
+                  <img src="/img/illustrations/file_types/jpg_icon.png" width="50px">
                 </div>
               </a>
               <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'png'}]" @click="choosenFileType = 'png'">
                 <div class="uk-padding-small">
-                  <img src="/static/icons/png_icon.png" width="50px">
+                  <img src="/img/illustrations/file_types/png_icon.png" width="50px">
                 </div>
               </a>
               <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'bmp'}]" @click="choosenFileType = 'bmp'">
                 <div class="uk-padding-small">
-                  <img src="/static/icons/bmp_icon.png" width="50px">
+                  <img src="/img/illustrations/file_types/bmp_icon.png" width="50px">
                 </div>
               </a>              
             </div>

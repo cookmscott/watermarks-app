@@ -237,8 +237,9 @@
                                     <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" id="form-horizontal-text" ref="fileNameTextBox" autocomplete="off" v-model="markName" type="text" placeholder="Name...">
                                 </div>
                             </li>
-                        </ul>
-                        <button @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Save</b></button>
+                        </ul>                        
+                        <button v-if="isSaving" @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Saving... </b> <span uk-spinner="ratio: 0.6"></span></button>
+                        <button v-else @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Save</b></button>
                         <p class="uk-margin-remove uk-padding-remove uk-text-small uk-text-muted uk-text-center">
                             <i>Save to My Marks</i>
                             <br><br>
@@ -301,6 +302,7 @@
         },
         data() {
             return {
+                isSaving: false,
                 canvasWidth: 0,
                 canvasHeight: 0,
                 colorFill: '#f4c20d',
@@ -717,6 +719,8 @@
 
                 // check to see if Design is in edit mode by checking name of mark
 
+                // Start Save
+                this.isSaving = true;
 
                 // save to global variable, globalMarks
                 var today = new Date();
@@ -789,7 +793,6 @@
                         }
                     });                    
                 }
-            
 
 
                 const pos = this.globalMarks.savedMarks.length - 1
@@ -933,7 +936,7 @@
                     });
                     */ 
 
-                    async function kewl() {
+                    async function firebaseSaveWM() {
                         
                         // 1) Add watermark json to Firestore and get document reference
                         const addWmToStore = wmRef.add(me.globalMarks.savedMarks[pos]);
@@ -972,7 +975,7 @@
                         return me.saveSuccessful()
 
                     }
-                    kewl() 
+                    firebaseSaveWM() 
 
                     /*
                     wmRef.add(this.globalMarks.savedMarks[pos])
@@ -1044,6 +1047,8 @@
                 // the current one
                 UIkit.offcanvas('#offcanvas-flip-2').hide().then(function () {UIkit.offcanvas('#offcanvas-flip-2').$destroy(true)});
                 // document.getElementById("offcanvas-flip").outerHTML = ""; << causes weird sizing issues after save probz cause html is broken after
+                
+                this.isSaving = false;
                 this.$router.push('/apply')
 
             },
