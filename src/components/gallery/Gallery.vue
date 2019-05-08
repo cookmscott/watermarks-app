@@ -1,58 +1,24 @@
 <template>
   <div>
-    <!-- SUBNAV 
-    <div uk-sticky>
-      <nav class="uk-navbar-container uk-navbar-item body-navbar" style="z-index: 980;" uk-navbar>         
-        <div class="uk-navbar-center">
-          <ul class="uk-navbar-nav">
-            <li>
-              <button class="uk-button gallery-nav-button active-button"><i class="material-icons uk-inline">photo</i> Photos</button>
-            </li>
-            <li>
-              <button class="uk-button gallery-nav-button"><i class="material-icons uk-inline">photo_library</i> Albums</button>
-            </li>
-            <li>
-              <button class="uk-button gallery-nav-button"><i class="material-icons uk-inline">share</i> Sharing</button>
-            </li>  
-            <li>
-              <button class="uk-button gallery-nav-button"><i class="material-icons uk-inline">poll</i> Activity</button>
-            </li>                                                   
-          </ul>
-        </div>
-        <div class="uk-navbar-right">         
-          <a @click="scrollToTop" class="uk-icon-button uk-icon uk-margin-large-right"  uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;">
-            <i class="material-icons">keyboard_arrow_up</i>
-          </a>        
-        </div>        
-      </nav>
-    </div> -->
-    <!-- SUBNAV Search (pick one above or this one) -->
-
-      <!--
-      <nav class="uk-navbar-container uk-navbar-item body-navbar" style="z-index: 11;" uk-navbar>         
-        <div class="uk-navbar-center">
-          <form class="uk-search uk-search-default" style="width: 380px;">
-              <a href="" uk-search-icon></a>
-              <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">
-          </form>
-        </div>
-        <div class="uk-navbar-right">         
-          <a @click="scrollToTop" class="uk-icon-button uk-icon uk-margin-large-right"  uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;">
-            <i class="material-icons">keyboard_arrow_up</i>
-          </a>        
-        </div>        
-      </nav>
-      -->
     <!-- Search Bar -->
       <div class="body-navbar" uk-sticky="offset: 56;">
-        <div class="uk-container" uk0>
+        <div class="uk-container">
           <div class="uk-grid uk-animation-slide-top-small uk-animation-fast">  
-            <div class="uk-width-3-4 uk-text-center" >
-              <form class="uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
+            <div class="uk-width-3-4" >
+              <form @click="searchFocus" class="boundary-align uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
                   <a href="" uk-search-icon></a>
-                  <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">
+                  <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">                  
               </form>
-            </div>
+              <div uk-dropdown="pos: bottom-justify; boundary: .boundary-align; boundary-align: true; mode: click; offset: -10" class="search-dropdown">
+                <ul>
+                  <li>hey</li>
+                  <li>hey</li>
+                  <li>hey</li>
+                  <li>hey</li>
+                  <li>hey</li>
+                </ul>
+              </div>
+            </div>            
             <div class="uk-width-1-4">
               <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 18px; float: right;">
                 <i class="material-icons">keyboard_arrow_up</i>
@@ -66,11 +32,11 @@
       <div class="albums">
         <!-- Album -->
         <div>
-          <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 0;">
+          <div class="album-header" uk-sticky="offset: 138; bottom: true;" style="z-index: 0;">
             <div class="uk-grid" >
-              <h4 class="uk-width-expand">Demo Album 1  &middot;  <span class="uk-text-small">{{images.length}} images  &middot;  12/07/2019</span> </h4>
+              <h4 class="uk-width-expand">Demo Album 1  &middot;  <span class="uk-text-small">{{images.length}} images </span> </h4>
               <div>
-                  <li class="uk-margin-small-right"><a class="uk-link-text"><span class="uk-inline uk-margin-small-right uk-text-small">Share album</span><span><i class="material-icons uk-inline">send</i></span></a></li>            
+                  <li class="uk-margin-small-right">12/07/2019</li>            
               </div>                                         
             </div>
           </div>
@@ -85,7 +51,7 @@
         <hr class="hr-fade">
         <!-- Album -->
         <div>
-          <div class="album-header" uk-sticky="offset: 128; bottom: true;"  style="z-index: 0;">
+          <div class="album-header" uk-sticky="offset: 138; bottom: true;"  style="z-index: 0;">
             <div class="uk-grid">
               <h4 class="uk-width-expand">Demo Album 2  &middot;  <span class="uk-text-small">{{images.length}} images</span></h4>              
               <legend><span class="uk-text-small">12/01/2018</span></legend>
@@ -127,6 +93,8 @@
 <script>
 import SidebarGallery from './SidebarGallery.vue'
 import TimelineGallery from './TimelineGallery.vue'
+
+import firebase from 'firebase'
 
 import 'lightgallery.js';
 import 'lg-thumbnail.js';
@@ -187,6 +155,11 @@ import 'lg-share.js';
     methods: {    
       scrollToTop() {
           window.scrollTo(0,0);
+      },
+      searchFocus() {
+        const userId = globalSessionInfo.currentUser.userId
+        const albumsRef = firebase.firestore().collection('gallery').doc(userId).collection('albums')  
+        
       }      
     },
     mounted() {
@@ -245,6 +218,13 @@ import 'lg-share.js';
 
   .search-bling:focus, select {
     box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 1px 3px 1px rgba(60,64,67,0.149);
+  }
+
+  .search-dropdown {
+    border: none !important;
+    box-shadow: 0 4px 2px 0 rgba(60,64,67,0.302), 0 4px 3px 1px rgba(60,64,67,0.149);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
   }
 
   .uk-badge {
@@ -314,6 +294,7 @@ import 'lg-share.js';
 
   .body-navbar {
     background: #E4E4E4;
+    padding-top: 10px;
     z-index: 1;
   }
 

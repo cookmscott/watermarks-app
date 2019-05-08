@@ -277,7 +277,7 @@
         //Handle waiting to upload each file using promise
         async function uploadAsyncImage(blob, imageFileName, i) {
             //Upload file
-            var uploadTask = firebase.storage().ref('user/' + userId + '/images/' + imageFileName).put(blob);
+            var uploadTask = firebase.storage().ref('user/' + userId + '/images/' + albumRefDocId + '/' + imageFileName).put(blob);
             await uploadTask
 
             // Register three observers:
