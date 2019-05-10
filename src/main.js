@@ -125,6 +125,10 @@ function refreshWatermarks() {
   }, 300);
 }
 
+function refreshAlbums() {
+  // may want to refresh albums / gallery when user is updated
+}
+
 /* eslint-disable no-new */
 new Vue({
   el: '#app',

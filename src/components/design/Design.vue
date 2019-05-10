@@ -238,7 +238,7 @@
                                 </div>
                             </li>
                         </ul>                        
-                        <button v-if="isSaving" @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Saving... </b> <span uk-spinner="ratio: 0.6"></span></button>
+                        <button v-if="isSaving" @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Saving </b> <span uk-spinner="ratio: 0.6"></span></button>
                         <button v-else @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Save</b></button>
                         <p class="uk-margin-remove uk-padding-remove uk-text-small uk-text-muted uk-text-center">
                             <i>Save to My Marks</i>

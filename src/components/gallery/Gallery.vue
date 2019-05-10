@@ -5,12 +5,12 @@
         <div class="uk-container">
           <div class="uk-grid uk-animation-slide-top-small uk-animation-fast">  
             <div class="uk-width-3-4" >
-              <form @click="searchFocus" class="boundary-align uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
+              <form class="boundary-align uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
                   <a href="" uk-search-icon></a>
                   <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">                  
               </form>
               <div uk-dropdown="pos: bottom-justify; boundary: .boundary-align; boundary-align: true; mode: click; offset: -10" class="search-dropdown">
-                <ul>
+                <ul class="uk-list">
                   <li>hey</li>
                   <li>hey</li>
                   <li>hey</li>
@@ -26,11 +26,41 @@
             </div>
           </div>
         </div>  
-      </div>         
+      </div>   
+    <!-- Gallery Loading -->
+    <div v-if="globalSessionInfo.isLoading.gallery" class="uk-margin-top uk-text-center">
+      <div class="uk-margin-bottom">Loading...</div>
+      <span class="wm-green2"><div uk-spinner></div></span>
+    </div> 
     <!-- Gallery -->
-    <div class="uk-container uk-margin-top">    
-      <div class="albums">
+    <div v-else id="gallery" class="uk-container uk-margin-top">        
+      <div v-for="album in albums" :key="album.id" class="albums">
         <!-- Album -->
+        <div>
+          <div class="album-header" uk-sticky="offset: 138; bottom: true;" style="z-index: 0;">
+            <div class="uk-grid" >
+              <!-- Album Title -->
+              <h4 class="uk-width-expand"><i class="material-icons uk-inline wm-blue">photo_album</i> {{album.albumName}}  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </h4>
+              <div>
+                  <li class="uk-margin-small-right">{{album.createdOn}}</li>            
+              </div>                                         
+            </div>
+          </div>
+          <div class="image-container">          
+            <div id="lightgallery" class="image-group" ref="imagesGroup">
+              <a v-for="(image, key) in album.images" :key="image.id" class="image-thumbnail-a" :data-facebook-share-url="image" :data-twitter-share-url="image" :data-pinterest-share-url="image" :href="image">
+                <img :id="'img'+key" class="image-thumbnail" :src="image"/>          
+              </a>    
+            </div>          
+          </div>
+        </div>
+        <hr class="hr-fade">
+      </div>
+    </div>
+  </div>
+<!--        
+        <div class="albums">
+        
         <div>
           <div class="album-header" uk-sticky="offset: 138; bottom: true;" style="z-index: 0;">
             <div class="uk-grid" >
@@ -42,14 +72,15 @@
           </div>
           <div class="image-container">
             <div id="lightgallery" class="image-group" ref="imagesGroup">
-              <a class="image-thumbnail-a" :data-facebook-share-url="image" :data-twitter-share-url="image" :data-pinterest-share-url="image" v-for="(image, key) in images" :key="image.id" :href="image">
+              <a class="image-thumbnail-a" :data-facebook-share-url="image" :data-twitter-share-url="image" :data-pinterest-share-url="image" v-for="(image, key) in images" :key="image.id" :href="image">                    
                 <img :id="'img'+key" class="image-thumbnail" :src="image"/>          
               </a>    
             </div>
           </div>
         </div>
         <hr class="hr-fade">
-        <!-- Album -->
+      </div>
+
         <div>
           <div class="album-header" uk-sticky="offset: 138; bottom: true;"  style="z-index: 0;">
             <div class="uk-grid">
@@ -64,9 +95,10 @@
           </div>      
         </div>
       </div>
-    </div>
 
+-->
     <!-- Offcanvas Album Activity -->
+    <!--
     <div id="offcanvas-album-activity" class="uk-light" uk-offcanvas="flip: true">
         <div class="uk-offcanvas-bar uk-light">
             <button class="uk-offcanvas-close" type="button" uk-close></button>
@@ -74,8 +106,7 @@
             <legend class="uk-legend"><i class="material-icons uk-inline">photo_library</i> Demo Album 1  &middot;  <span class="uk-text-small uk-text-muted">{{images.length}} images</span> &middot; <span class="uk-text-small uk-text-muted">12/07/2018</span></legend>
             <hr>
 
-            <timeline-gallery v-for="item in timeline" v-bind:key="item.id" :item="item"></timeline-gallery>
-            <!-- ACCORDIAN -->          
+            <timeline-gallery v-for="item in timeline" v-bind:key="item.id" :item="item"></timeline-gallery>          
             <ul uk-accordion="multiple: true">
                 <li class="uk-open">
                   <a class="uk-accordion-title uk-text-muted" href="#">Your Mark</a>
@@ -87,14 +118,17 @@
             </ul>
         </div>
     </div>
-  </div>
+    -->
 </template>
 
 <script>
+import Vue from 'vue'
+
 import SidebarGallery from './SidebarGallery.vue'
 import TimelineGallery from './TimelineGallery.vue'
 
 import firebase from 'firebase'
+import imagesLoaded from 'imagesloaded'
 
 import 'lightgallery.js';
 import 'lg-thumbnail.js';
@@ -110,7 +144,9 @@ import 'lg-share.js';
     },    
     data () {
       return {
+        albums: [],
 
+    /*
             timeline: [
                 {
                     id: 4,
@@ -150,32 +186,71 @@ import 'lg-share.js';
           'https://images.unsplash.com/photo-1550622349-3e3b7a29d6ec?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=500&q=60',
           'https://images.unsplash.com/photo-1550719888-ffef4f5b476e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=500&q=60'        
           ]
+          */
+
       }
     },
     methods: {    
       scrollToTop() {
           window.scrollTo(0,0);
       },
-      searchFocus() {
-        const userId = globalSessionInfo.currentUser.userId
-        const albumsRef = firebase.firestore().collection('gallery').doc(userId).collection('albums')  
-        
+      loadAlbums() { 
+        // 1.) Pull all album data + urls
+
+        let me;
+        me = this;
+          // Watch changes in watermarks
+          const userId = me.globalSessionInfo.currentUser.userId
+          const albumsRef = firebase.firestore().collection('gallery').doc(userId).collection('albums')  
+
+          albumsRef.onSnapshot(function(querySnapshot) {
+            // display spinner
+            Vue.set(me.globalSessionInfo.isLoading, 'gallery', true)
+            console.log('loading')
+            // reload all marks
+            querySnapshot.forEach(function(doc) {
+              me.albums.push(doc.data())
+            });
+            // 2.) loading complete, run render routine
+            me.renderAlbums()          
+        });
+      },
+      renderAlbums() {
+        var me;
+        me = this;
+        // 3.) wait a second for Vue reactivity to kick in from me.albums.push
+        setTimeout(function(){ 
+          console.log('done loading')  
+          // 4.) firebase calls are complete      
+          imagesLoaded('#gallery', function() {
+            console.log('all images are loaded');
+            Vue.set(me.globalSessionInfo.isLoading, 'gallery', false)
+            // 5.) wait for images to finish rendering on dom before enabling lightgallery
+            setTimeout(function(){ 
+              lightGallery(document.getElementById('lightgallery'), {
+                thumbnail:false,
+                progressBar: true,
+                zoom: true,
+                mousewheel: true
+              }); 
+            }, 400);
+          });          
+        }, 400);
       }      
     },
+    created() {
+      // start data load
+      this.loadAlbums()
+    },
     mounted() {
-      //
-      lightGallery(document.getElementById('lightgallery'), {
-          thumbnail:false,
-          progressBar: true,
-          zoom: true,
-          mousewheel: true
-      });  
+
 
       // Add watcher for screen resize, only fire actual dom updates until user finishes resizing
+      /*
       var resizeId;
       window.addEventListener('resize', () => {
         clearTimeout(resizeId);
-        resizeId = setTimeout(doneResizing, 500);
+        resizeId = setTimeout(doneResizing, 4900);
       });
 
       var doneResizing = () => {
@@ -193,8 +268,8 @@ import 'lg-share.js';
           }
         }
       }
-
      doneResizing();
+     */
 
     }
   }

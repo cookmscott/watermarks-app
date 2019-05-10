@@ -15,6 +15,7 @@
     "file-saver": "^2.0.1",
     "firebase": "^5.9.1",
     "font-picker": "^2.2.1",
+    "imagesloaded": "^4.1.4",
     "jimp": "^0.6.0",
     "jszip": "^3.2.1",
     "lg-share.js": "^1.2.2",
@@ -47,7 +48,8 @@
     "fibers": "^3.1.1",
     "sass": "^1.17.2",
     "sass-loader": "^7.1.0",
-    "vue-template-compiler": "^2.5.21"
+    "vue-template-compiler": "^2.5.21",
+    "webpack-bundle-analyzer": "^3.3.2"
   },
   "eslintConfig": {
     "root": true,
