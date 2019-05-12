@@ -30,8 +30,10 @@ fabric.Image.prototype.toObject = (function (toObject) {
 
 // must use callback if you are doing simpleComposite!
 // compositeBackgroundImage and callback are not required
+// origWidth and origHeight represent original width of WM. newW and newH are image dims being applied to
 function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outputQuality = 1, compositeBackgroundImage, callback) {
 
+  
   
   // NEED TO CHECK HERE >>> MULTIPLE CANVAS' ARE EXPENSIVE AND UNNECESSARY >> SHOULD CONSIDER RE-USING !!!!
 
@@ -42,10 +44,14 @@ function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outpu
   var fitCanvas = new fabric.StaticCanvas(newCanvas);
   fitCanvas.setHeight(newHeight);
   fitCanvas.setWidth(newWidth);
-  
-  console.log(origWidth, origHeight, newWidth, newHeight)
-  console.log('HERE', fitCanvas.lowerCanvasEl)
-  console.log('HERE', fitCanvas)
+  fitCanvas.lowerCanvasEl.width=newWidth
+  fitCanvas.lowerCanvasEl.height=newHeight
+
+  console.log('origH:',origHeight, ' origW:',origWidth, ' newH:',newHeight, ' newW:',newWidth)
+
+  console.log('HERE fitCanvas.lowerCanvasEl: ', fitCanvas.lowerCanvasEl)
+  console.log('HERE fitCanvas: ', fitCanvas)
+  console.log('HERE newCanvas: ', newCanvas)
 
   // load Fabric JSON to canvas
   // 1) wait for images and json to load to Fabric, then use callback to:

@@ -255,6 +255,8 @@
                     // PICA - Resize on import option #1 (faster than jimp but quality is meh and i cant figure out webworkers)
                     //                
 
+                    console.log('compressOnImport: true')
+
                     var image, oldWidth, oldHeight, newWidth, newHeight, canvas, newDataUrl, newThumbnailURL, wm;
 
                     // Provide default values
@@ -379,7 +381,6 @@
                                     // Save/Export to globalImages.dataURL since this is what will be exported (user doesn't get option to resize again)
                                     // Note that the thumbnailURL will still be an ObjectURL but dataURL is filled and ready for export
                                     // newDataUrl = tmpCanvas.toBlob(imageType, me.imageQuality/100);
-                                    console.log('ELSE')
                                     tmpCanvas.toBlob(function(blob){
                                         newDataUrl = URL.createObjectURL(blob);  
                                         Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', newDataUrl)                                    
@@ -425,6 +426,9 @@
                     //
                     // Import raw image files, no resize
                     //
+
+                    console.log('compressOnImport: false')
+
                     const srcImage = new Image()
                     srcImage.src = fileData
                     srcImage.onload = function() {

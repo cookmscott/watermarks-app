@@ -10,7 +10,7 @@
       <ul v-else class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
         <!-- ADD NEW MARK BUTTON -->   
         <li v-if="globalMarks.savedMarks.length === 0" class="uk-text-small uk-text-muted"><i>Design a new watermark.</i></li>     
-        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-remove"><i>Choose a watermark:</i></li>     
+        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-bottom"><i>Choose a watermark:</i></li>     
 
         <!-- WATERMARK COMPONENT -->
         <li v-for="(mark, index) in globalMarks.savedMarks" :key="mark.id"> 

@@ -8,45 +8,28 @@
               <div>
                 <form class="boundary-align uk-search uk-search-default" style="width: 50vw; margin-top: 12px; margin-bottom: 12px;">
                     <a href="" uk-search-icon></a>
-                    <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">                  
+                    <input class="uk-search-input search-bling" v-model="search" type="search" placeholder="Search Album Name...">                  
                 </form>
                 <div uk-dropdown="pos: bottom-justify; boundary: .boundary-align; boundary-align: true; mode: click; offset: -10" class="search-dropdown">
                   <ul class="uk-list">
-                    <li>hey</li>
-                    <li>hey</li>
-                    <li>hey</li>
-                    <li>hey</li>
-                    <li>hey</li>
+                    <li v-for="album in filteredAlbums" :key="album.id" class="uk-margin-remove search-dropdown-row"> 
+                      <div uk-grid>
+                        <div class="uk-width-expand"><i class="material-icons uk-inline wm-blue">photo_album</i> {{album.albumName}}</div>
+                        <div class="uk-text-small uk-text-muted">{{album.createdOn}}</div>
+                      </div>                                                                 
+                    </li>
                   </ul>
                 </div>
               </div>
-            </div>            
-          </div>
-        </div>         
-        <div class="uk-container">
-          <div class="uk-grid uk-animation-slide-top-small uk-animation-fast">  
-            <div class="uk-width-1-2 uk-flex-center" >
-              <form class="boundary-align uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
-                  <a href="" uk-search-icon></a>
-                  <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">                  
-              </form>
-              <div uk-dropdown="pos: bottom-justify; boundary: .boundary-align; boundary-align: true; mode: click; offset: -10" class="search-dropdown">
-                <ul class="uk-list">
-                  <li>hey</li>
-                  <li>hey</li>
-                  <li>hey</li>
-                  <li>hey</li>
-                  <li>hey</li>
-                </ul>
-              </div>
-            </div>            
-            <div class="uk-width-1-2">
+            <div>
               <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 18px; float: right;">
                 <i class="material-icons">keyboard_arrow_up</i>
               </a>    
-            </div>
+            </div>               
+            </div>                       
           </div>
-        </div>  
+        </div>         
+ 
       </div>   
     <!-- Gallery Loading -->
     <div v-if="globalSessionInfo.isLoading.gallery" class="uk-margin-top uk-text-center">
@@ -166,6 +149,7 @@ import 'lg-share.js';
     data () {
       return {
         albums: [],
+        search: ''
 
     /*
             timeline: [
@@ -250,6 +234,13 @@ import 'lg-share.js';
     
       }      
     },
+    computed: {
+      filteredAlbums() {
+        return this.albums.filter(album => {
+          return album.albumName.toLowerCase().includes(this.search.toLowerCase()) || album.albumName.toLowerCase().includes(this.search.toLowerCase())
+        })
+      }
+    },
     created() {
       // start data load
       this.loadAlbums()
@@ -289,6 +280,16 @@ import 'lg-share.js';
     border-bottom-right-radius: 8px;
   }
 
+  .search-dropdown-row {
+    margin-top: none !important;
+    padding: 6px;
+    
+  }
+
+  .search-dropdown-row:hover {
+    background: rgb(236, 236, 236);
+  }
+
   .uk-badge {
     background-image: linear-gradient(to top, #f77062 0%, #fe5196 100%);
   }
@@ -304,7 +305,7 @@ import 'lg-share.js';
   }
 
   .albums .uk-active {
-      box-shadow: 0 14px 28px -10px rgba(0,0,0,0.35), 0 10px 10px -10px rgba(0,0,0,0.32) !important
+      box-shadow: 0 14px 20px -14px rgba(0,0,0,0.35), 0 10px 10px -14px rgba(0,0,0,0.32) !important
   }
 
   .uk-sticky-fixed {
