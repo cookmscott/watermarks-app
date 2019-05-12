@@ -22,7 +22,7 @@
                 </div>
               </div>
             <div>
-              <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 18px; float: right;">
+              <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 14px; float: right;">
                 <i class="material-icons">keyboard_arrow_up</i>
               </a>    
             </div>               
@@ -41,13 +41,11 @@
       <div v-for="album in albums" :key="album.id" class="albums">
         <!-- Album -->
         <div>
-          <div class="album-header" uk-sticky="offset: 138; bottom: true;" style="z-index: 2;">
+          <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 2;">
             <div class="uk-grid" >
               <!-- Album Title -->
-              <h3 class="uk-width-expand" style="margin-bottom: 8px;"><i class="material-icons uk-inline wm-blue">photo_album</i> {{album.albumName}}  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </h3>
-              <div>
-                  <li class="uk-margin-small-right">{{album.createdOn}}</li>            
-              </div>                                         
+              <div class="uk-width-expand" style="margin-bottom: 8px;"><i class="material-icons uk-inline wm-blue">photo_album</i> <b> {{album.albumName}}</b>  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </div>
+              <div class="uk-margin-right">{{album.createdOn}}</div>                                         
             </div>
           </div>
           <div class="image-container">          
@@ -227,11 +225,27 @@ import 'lg-share.js';
           Vue.set(me.globalSessionInfo.isLoading, 'gallery', false)  
           setTimeout(function(){       
             fjGallery(document.querySelectorAll('.fj-gallery'), {
-                itemSelector: '.fj-gallery-item'
+                itemSelector: '.fj-gallery-item',
+                rowHeight: 150,
+                onJustify: stickyReset()
             });  
           }, 100);
         });          
     
+        function stickyReset() {
+          
+          setTimeout(function(){
+            stickies = document.getElementsByClassName("album-header");
+            console.log(stickies)
+            for (let i = 0; i < stickies.length; i++) {
+              var component = UIkit.sticky(stickies[i]);
+              component.$emit(event = 'update'); 
+            }
+          }, 1000)
+      
+        }
+    
+
       }      
     },
     computed: {
@@ -241,14 +255,13 @@ import 'lg-share.js';
         })
       }
     },
-    created() {
-      // start data load
-      this.loadAlbums()
+    created() {      
     },
     mounted() {
       var me;
       me = this; 
-
+      // start data load
+      this.loadAlbums()
     }
   }
 </script>
@@ -265,7 +278,7 @@ import 'lg-share.js';
   .search-bling {
     background: rgb(255, 255, 255) !important;
     border-radius: 8px;
-    height: 48px;
+    height: 38px;
     border: none !important;
   }
 
@@ -283,7 +296,7 @@ import 'lg-share.js';
   .search-dropdown-row {
     margin-top: none !important;
     padding: 6px;
-    
+    cursor: pointer;
   }
 
   .search-dropdown-row:hover {
