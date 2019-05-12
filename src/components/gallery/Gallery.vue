@@ -3,8 +3,29 @@
     <!-- Search Bar -->
       <div class="body-navbar" uk-sticky="offset: 56;">
         <div class="uk-container">
+          <div class="uk-animation-slide-top-small uk-animation-fast">  
+            <div class="uk-grid uk-flex-center">
+              <div>
+                <form class="boundary-align uk-search uk-search-default" style="width: 50vw; margin-top: 12px; margin-bottom: 12px;">
+                    <a href="" uk-search-icon></a>
+                    <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">                  
+                </form>
+                <div uk-dropdown="pos: bottom-justify; boundary: .boundary-align; boundary-align: true; mode: click; offset: -10" class="search-dropdown">
+                  <ul class="uk-list">
+                    <li>hey</li>
+                    <li>hey</li>
+                    <li>hey</li>
+                    <li>hey</li>
+                    <li>hey</li>
+                  </ul>
+                </div>
+              </div>
+            </div>            
+          </div>
+        </div>         
+        <div class="uk-container">
           <div class="uk-grid uk-animation-slide-top-small uk-animation-fast">  
-            <div class="uk-width-3-4" >
+            <div class="uk-width-1-2 uk-flex-center" >
               <form class="boundary-align uk-search uk-search-default" style="width: 100%; margin-top: 12px; margin-bottom: 12px;">
                   <a href="" uk-search-icon></a>
                   <input class="uk-search-input search-bling" type="search" placeholder="Search Album Name...">                  
@@ -19,7 +40,7 @@
                 </ul>
               </div>
             </div>            
-            <div class="uk-width-1-4">
+            <div class="uk-width-1-2">
               <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 18px; float: right;">
                 <i class="material-icons">keyboard_arrow_up</i>
               </a>    
@@ -33,24 +54,24 @@
       <span class="wm-green2"><div uk-spinner></div></span>
     </div> 
     <!-- Gallery -->
-    <div v-else id="gallery" class="uk-container uk-margin-top">        
+    <div v-else id="gallery" class="uk-container uk-margin-top uk-animation-fade uk-animation-fast">        
       <div v-for="album in albums" :key="album.id" class="albums">
         <!-- Album -->
         <div>
-          <div class="album-header" uk-sticky="offset: 138; bottom: true;" style="z-index: 0;">
+          <div class="album-header" uk-sticky="offset: 138; bottom: true;" style="z-index: 2;">
             <div class="uk-grid" >
               <!-- Album Title -->
-              <h4 class="uk-width-expand"><i class="material-icons uk-inline wm-blue">photo_album</i> {{album.albumName}}  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </h4>
+              <h3 class="uk-width-expand" style="margin-bottom: 8px;"><i class="material-icons uk-inline wm-blue">photo_album</i> {{album.albumName}}  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </h3>
               <div>
                   <li class="uk-margin-small-right">{{album.createdOn}}</li>            
               </div>                                         
             </div>
           </div>
           <div class="image-container">          
-            <div id="lightgallery" class="image-group" ref="imagesGroup">
-              <a v-for="(image, key) in album.images" :key="image.id" class="image-thumbnail-a" :data-facebook-share-url="image" :data-twitter-share-url="image" :data-pinterest-share-url="image" :href="image">
-                <img :id="'img'+key" class="image-thumbnail" :src="image"/>          
-              </a>    
+            <div class="fj-gallery">
+              <div v-for="image in album.images" :key="image.id" class="fj-gallery-item">
+                <img :src="image"/>          
+              </div>
             </div>          
           </div>
         </div>
@@ -218,24 +239,15 @@ import 'lg-share.js';
       renderAlbums() {
         var me;
         me = this;
-        // 3.) wait a second for Vue reactivity to kick in from me.albums.push
-        setTimeout(function(){ 
-          console.log('done loading')  
-          // 4.) firebase calls are complete      
-          imagesLoaded('#gallery', function() {
-            console.log('all images are loaded');
-            Vue.set(me.globalSessionInfo.isLoading, 'gallery', false)
-            // 5.) wait for images to finish rendering on dom before enabling lightgallery
-            setTimeout(function(){ 
-              lightGallery(document.getElementById('lightgallery'), {
-                thumbnail:false,
-                progressBar: true,
-                zoom: true,
-                mousewheel: true
-              }); 
-            }, 400);
-          });          
-        }, 400);
+        imagesLoaded('#gallery', function() {      
+          Vue.set(me.globalSessionInfo.isLoading, 'gallery', false)  
+          setTimeout(function(){       
+            fjGallery(document.querySelectorAll('.fj-gallery'), {
+                itemSelector: '.fj-gallery-item'
+            });  
+          }, 100);
+        });          
+    
       }      
     },
     created() {
@@ -243,33 +255,8 @@ import 'lg-share.js';
       this.loadAlbums()
     },
     mounted() {
-
-
-      // Add watcher for screen resize, only fire actual dom updates until user finishes resizing
-      /*
-      var resizeId;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeId);
-        resizeId = setTimeout(doneResizing, 4900);
-      });
-
-      var doneResizing = () => {
-        console.log('resizing')
-        var albumWidth = this.$refs.imagesGroup.offsetWidth
-        var albumLength = this.$refs.imagesGroup.childElementCount
-        var imageWidth = []
-        for (var i = 0; i < albumLength; i++) {
-          var tmpImg = document.getElementById('img' + i)
-          tmpImg.classList.remove('standAloneImg');
-          console.log('tmpImg: ', tmpImg.width, ' albumWidth: ', albumWidth)
-          if (Math.abs(tmpImg.width - albumWidth) < 40) {
-            // set css property for any el that makes it here (this means they are in the last row and shouldn't scale width of screen)
-            tmpImg.classList.add('standAloneImg');
-          }
-        }
-      }
-     doneResizing();
-     */
+      var me;
+      me = this; 
 
     }
   }
@@ -311,27 +298,6 @@ import 'lg-share.js';
     border: 1px solid #999999;
     color: gray;
   }
-
-  .image-container {
-    box-shadow: -8px 0px 0px 0px #E4E4E4, -9px 0px 0px 0px rgba(0, 0, 0, 0.1), -10px 0px 0px 0px rgba(255, 255, 255, 0.3); 
-  }
-
-  .image-group {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .image-group a {
-    display: flex;
-    flex-grow: 1;
-  }
-
-  .image-thumbnail {
-    height: 200px;
-    object-fit: cover;
-    flex-grow: 1;
-    margin: 2px;
-}
 
   .album-header {
     background: #E4E4E4;

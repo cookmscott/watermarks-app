@@ -14,6 +14,7 @@
     "fast-average-color": "^4.3.0",
     "file-saver": "^2.0.1",
     "firebase": "^5.9.1",
+    "flickr-justified-gallery": "^1.0.2",
     "font-picker": "^2.2.1",
     "imagesloaded": "^4.1.4",
     "jimp": "^0.6.0",
