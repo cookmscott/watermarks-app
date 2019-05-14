@@ -71,7 +71,9 @@
       <navbar></navbar>
       
       <!-- BODY COMPONENTS -->
-      <router-view></router-view>
+      <keep-alive>
+        <router-view></router-view>
+      </keep-alive>
       <!-- BODY COMPONENTS -->
 
 

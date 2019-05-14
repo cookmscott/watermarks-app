@@ -19,6 +19,8 @@
     "imagesloaded": "^4.1.4",
     "jimp": "^0.6.0",
     "jszip": "^3.2.1",
+    "lg-hash": "^1.0.4",
+    "lg-hash.js": "^1.0.0",
     "lg-share.js": "^1.2.2",
     "lg-thumbnail.js": "^1.1.0",
     "lg-zoom.js": "^1.0.1",

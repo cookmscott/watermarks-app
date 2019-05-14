@@ -25,7 +25,7 @@
             <li>
               <router-link to="/design" class="navbar-text">Design</router-link>
             </li>
-            <li>
+            <li>              
               <router-link to="/gallery" class="navbar-text">Gallery</router-link>
             </li>
           </ul>

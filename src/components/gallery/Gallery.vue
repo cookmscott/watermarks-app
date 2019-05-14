@@ -25,23 +25,29 @@
               <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 14px; float: right;">
                 <i class="material-icons">keyboard_arrow_up</i>
               </a>    
-            </div>               
+            </div>  
+            <div>
+              <a @click="loadAlbums" class="uk-icon-button uk-icon" uk-tooltip="title: Refresh; pos: bottom" style="text-decoration: none;  margin-top: 14px; float: right;">
+                <i class="material-icons">refresh</i>
+              </a>    
+            </div>                          
             </div>                       
           </div>
         </div>         
  
       </div>   
     <!-- Gallery Loading -->
-    <div v-if="globalSessionInfo.isLoading.gallery" class="uk-margin-top uk-text-center">
+    <div v-show="globalSessionInfo.isLoading.gallery" class="uk-margin-top uk-text-center">
       <div class="uk-margin-bottom">Loading...</div>
       <span class="wm-green2"><div uk-spinner></div></span>
     </div> 
     <!-- Gallery -->
-    <div v-else id="gallery" class="uk-container uk-margin-top uk-animation-fade uk-animation-fast">        
+    <div id="gallery" :class="['uk-container', 'uk-margin-top', 'uk-animation-fast',  {'vue-hidden': globalSessionInfo.isLoading.gallery, 'uk-animation-fade': globalSessionInfo.isLoading.gallery == false}]">        
       <div v-for="album in albums" :key="album.id" class="albums">
         <!-- Album -->
         <div>
-          <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 2;">
+          <!-- <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 2;"> this is so hard to get to work with all the other js controlled dom elements :( -->
+          <div class="album-header" style="z-index: 2;">
             <div class="uk-grid" >
               <!-- Album Title -->
               <div class="uk-width-expand" style="margin-bottom: 8px;"><i class="material-icons uk-inline wm-blue">photo_album</i> <b> {{album.albumName}}</b>  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </div>
@@ -49,10 +55,10 @@
             </div>
           </div>
           <div class="image-container">          
-            <div class="fj-gallery">
-              <div v-for="image in album.images" :key="image.id" class="fj-gallery-item">
+            <div id="lightgallery" class="fj-gallery">
+              <a v-for="image in album.images" :key="image.id" :href="image" class="fj-gallery-item">
                 <img :src="image"/>          
-              </div>
+              </a>
             </div>          
           </div>
         </div>
@@ -136,7 +142,7 @@ import 'lightgallery.js';
 import 'lg-thumbnail.js';
 import 'lg-zoom.js';
 import 'lg-share.js';
-
+import 'lg-hash.js';
 
   export default {
     name: 'Gallery',
@@ -147,7 +153,8 @@ import 'lg-share.js';
     data () {
       return {
         albums: [],
-        search: ''
+        search: '',
+        visitedGallery: false
 
     /*
             timeline: [
@@ -206,46 +213,42 @@ import 'lg-share.js';
           const userId = me.globalSessionInfo.currentUser.userId
           const albumsRef = firebase.firestore().collection('gallery').doc(userId).collection('albums')  
 
-          albumsRef.onSnapshot(function(querySnapshot) {
-            // display spinner
-            Vue.set(me.globalSessionInfo.isLoading, 'gallery', true)
-            console.log('loading')
-            // reload all marks
-            querySnapshot.forEach(function(doc) {
-              me.albums.push(doc.data())
-            });
-            // 2.) loading complete, run render routine
-            me.renderAlbums()          
-        });
+            me.albums = []
+            albumsRef.get().then(function (querySnapshot) {
+              Vue.set(me.globalSessionInfo.isLoading, 'gallery', true)
+              querySnapshot.forEach(function (doc) {
+                me.albums.push(doc.data())
+              });
+              
+              me.renderAlbums()  
+            })
       },
       renderAlbums() {
         var me;
         me = this;
-        imagesLoaded('#gallery', function() {      
-          Vue.set(me.globalSessionInfo.isLoading, 'gallery', false)  
+        imagesLoaded('#gallery', function() {                
           setTimeout(function(){       
             fjGallery(document.querySelectorAll('.fj-gallery'), {
                 itemSelector: '.fj-gallery-item',
-                rowHeight: 150,
-                onJustify: stickyReset()
+                rowHeight: 180,
+                onJustify: enableLightGallery()
             });  
           }, 100);
         });          
     
-        function stickyReset() {
-          
-          setTimeout(function(){
-            stickies = document.getElementsByClassName("album-header");
-            console.log(stickies)
-            for (let i = 0; i < stickies.length; i++) {
-              var component = UIkit.sticky(stickies[i]);
-              component.$emit(event = 'update'); 
-            }
-          }, 1000)
-      
-        }
-    
+        function enableLightGallery() {
+          setTimeout(function(){   
+          Vue.set(me.globalSessionInfo.isLoading, 'gallery', false)  
+          lightGallery(document.getElementById('lightgallery'), {
+                thumbnail: false,
+                animateThumb: true,
+                progressBar: true,
+                zoom: true,
+                mousewheel: true
+            });  
+            }, 1000);
 
+        }
       }      
     },
     computed: {
@@ -258,15 +261,24 @@ import 'lg-share.js';
     created() {      
     },
     mounted() {
-      var me;
-      me = this; 
       // start data load
-      this.loadAlbums()
+      
+      if (this.visitedGallery != true) {
+        // this works becuase vue routes are <keep-alive> so data and cache is kept in memory!
+        console.log('load the things!')
+        this.visitedGallery = true;
+        this.loadAlbums();
+      }
+        
     }
   }
 </script>
 
 <style scoped>
+  .vue-hidden {
+    visibility: hidden;
+  }
+
   .uk-offcanvas-bar {
     width: 40vw;
   }
@@ -300,7 +312,9 @@ import 'lg-share.js';
   }
 
   .search-dropdown-row:hover {
-    background: rgb(236, 236, 236);
+    background: rgb(242, 242, 242);
+    margin-left: 6px !important;
+    transition: margin-left 0.1s ease-in-out;
   }
 
   .uk-badge {
@@ -322,12 +336,7 @@ import 'lg-share.js';
   }
 
   .uk-sticky-fixed {
-    margin: 0 0 0 0; 
-    
-  }
-
-  .standAloneImg {
-    flex-grow: 0;
+    margin: 0 0 0 0;  
   }
 
   @media only screen and (max-width: 680px) {
@@ -349,8 +358,14 @@ import 'lg-share.js';
 
   .body-navbar {
     background: #E4E4E4;
-    padding-top: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
     z-index: 1;
+  }
+
+  .uk-active {
+    box-shadow: 0 2px 7px rgba(0,0,0,0.25);
+    transition: box-shadow 0.5s ease-in-out;
   }
 
   .gallery-nav-button { 
