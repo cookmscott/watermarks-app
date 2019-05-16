@@ -43,7 +43,7 @@
     </div> 
     <!-- Gallery -->
     <div id="gallery" :class="['uk-container', 'uk-margin-top', 'uk-animation-fast',  {'vue-hidden': globalSessionInfo.isLoading.gallery, 'uk-animation-fade': globalSessionInfo.isLoading.gallery == false}]">        
-      <div v-for="album in albums" :key="album.id" class="albums">
+      <div v-for="(album, index) in albums" :key="album.id" class="albums">
         <!-- Album -->
         <div>
           <!-- <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 2;"> this is so hard to get to work with all the other js controlled dom elements :( -->
@@ -51,11 +51,20 @@
             <div class="uk-grid" >
               <!-- Album Title -->
               <div class="uk-width-expand" style="margin-bottom: 8px;"><i class="material-icons uk-inline wm-blue">photo_album</i> <b> {{album.albumName}}</b>  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </div>
-              <div class="uk-margin-right">{{album.createdOn}}</div>                                         
+              <div class="uk-margin-right">{{album.createdOn}}</div> 
+              <a class="uk-padding-remove uk-margin-remove"><i class="material-icons uk-text-muted">more_vert</i> </a>
+                  <div uk-dropdown="pos: bottom-right" class="uk-padding-remove uk-margin-remove">
+                    <div class="uk-margin-small-top uk-text-small" style="min-height: 30px;">   
+                        <ul class="uk-list">
+                          <li class="drop-list-item search-dropdown-row"><i class="material-icons uk-inline uk-text-muted">create</i> Rename</li>
+                          <li class="drop-list-item search-dropdown-row"><i class="material-icons uk-inline uk-text-muted">delete_outline</i> Delete Album</li>
+                        </ul>
+                    </div>
+                  </div>                                         
             </div>
           </div>
           <div class="image-container">          
-            <div id="lightgallery" class="fj-gallery">
+            <div :id="'lightgallery_' + index" class="fj-gallery">
               <a v-for="image in album.images" :key="image.id" :href="image" class="fj-gallery-item">
                 <img :src="image"/>          
               </a>
@@ -239,14 +248,21 @@ import 'lg-hash.js';
         function enableLightGallery() {
           setTimeout(function(){   
           Vue.set(me.globalSessionInfo.isLoading, 'gallery', false)  
-          lightGallery(document.getElementById('lightgallery'), {
-                thumbnail: false,
-                animateThumb: true,
-                progressBar: true,
-                zoom: true,
-                mousewheel: true
-            });  
-            }, 1000);
+          
+            // using lightgallery hash to create gallery per album
+            for (let i = 0; i < me.albums.length; i++) {
+              var lightGalleryId = 'lightgallery_' + i;
+              lightGallery(document.getElementById(lightGalleryId), {
+                  thumbnail: false,
+                  animateThumb: true,
+                  progressBar: true,
+                  zoom: true,
+                  mousewheel: true,
+                  hash: true,
+                  galleryId: i
+              });  
+            }          
+          }, 1000);
 
         }
       }      
@@ -381,6 +397,16 @@ import 'lg-hash.js';
       color: #fff;
       
   }    
+
+  .uk-dropdown {
+    border-radius: 4px;
+  }
+
+  .drop-list-item {
+    padding: 8px;
+    padding-left: 20px;
+    cursor: pointer;
+  }
 
   .active-button {
     box-shadow: 
