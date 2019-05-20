@@ -54,10 +54,10 @@
               <div class="uk-margin-right">{{album.createdOn}}</div> 
               <a class="uk-padding-remove uk-margin-remove"><i class="material-icons uk-text-muted">more_vert</i> </a>
                   <div uk-dropdown="pos: bottom-right" class="uk-padding-remove uk-margin-remove">
-                    <div class="uk-margin-small-top uk-text-small" style="min-height: 30px;">   
-                        <ul class="uk-list">
-                          <li class="drop-list-item search-dropdown-row"><i class="material-icons uk-inline uk-text-muted">create</i> Rename</li>
-                          <li class="drop-list-item search-dropdown-row"><i class="material-icons uk-inline uk-text-muted">delete_outline</i> Delete Album</li>
+                    <div class="uk-text-small" style="min-height: 30px;">   
+                        <ul class="dropdown-list">
+                          <li @click="renameAlbum(album, index)" class="drop-list-item"><i class="material-icons uk-inline uk-text-muted">create</i> Rename</li>
+                          <li class="drop-list-item"><i class="material-icons uk-inline uk-text-muted">delete_outline</i> Delete Album</li>
                         </ul>
                     </div>
                   </div>                                         
@@ -72,6 +72,10 @@
           </div>
         </div>
         <hr class="hr-fade">
+      </div>      
+      <div class="uk-text-center uk-margin-bottom">
+       
+        Refresh albums <span><a @click="loadAlbums" class="uk-icon-button uk-icon" style="text-decoration: none;" uk-tooltip="title: Refresh; pos: bottom"><i class="material-icons">refresh</i></a></span>        
       </div>
     </div>
   </div>
@@ -265,6 +269,23 @@ import 'lg-hash.js';
           }, 1000);
 
         }
+      },
+      renameAlbum(album, index) {
+        var me;
+        me = this;
+
+        const userId = this.globalSessionInfo.currentUser.userId
+        const albumRef = firebase.firestore().collection('gallery').doc(userId).collection('albums').doc(album.documentId)
+
+        UIkit.modal.prompt('New Album Name:', '').then(function (name) {
+          albumRef.update({
+              albumName: name
+          })
+          .then(function() {
+            me.albums[index].albumName = name;
+          })
+        });
+
       }      
     },
     computed: {
@@ -329,8 +350,8 @@ import 'lg-hash.js';
 
   .search-dropdown-row:hover {
     background: rgb(242, 242, 242);
-    margin-left: 6px !important;
-    transition: margin-left 0.1s ease-in-out;
+    padding-left: 12px !important;
+    transition: padding-left 0.1s ease-in-out;
   }
 
   .uk-badge {
@@ -402,11 +423,23 @@ import 'lg-hash.js';
     border-radius: 4px;
   }
 
+  .dropdown-list {
+    list-style: none;
+    padding: 10px 0 10px 0;
+    margin: 0px;
+  }
+
   .drop-list-item {
     padding: 8px;
     padding-left: 20px;
     cursor: pointer;
   }
+
+  .drop-list-item:hover {
+    background: rgb(242, 242, 242);
+    padding-left: 26px;
+    transition: padding-left 0.1s ease-in-out;    
+  }  
 
   .active-button {
     box-shadow: 

@@ -307,7 +307,8 @@
                 // console.log('File available at', downloadURL);
                 // Add downloadURL to Firestore ablum.images array
                 albumRef.doc(albumRefDocId).update({
-                  images: firebase.firestore.FieldValue.arrayUnion(downloadURL)
+                  images: firebase.firestore.FieldValue.arrayUnion(downloadURL),
+                  documentId: albumRefDocId
                 })                   
               });
             });
