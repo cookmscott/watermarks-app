@@ -57,7 +57,7 @@
 
                   <!-- Info Dropdown -->
                   <a href="#" class="uk-icon-link uk-float-right uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">info_outline</i></a>   
-                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true" class="uk-padding-remove uk-margin-remove">
+                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; mode: click" class="uk-padding-remove uk-margin-remove">
                       <div class="uk-text-center uk-margin-small-top uk-text-small" style="min-height: 30px;">   
                         
                         <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-text-small">

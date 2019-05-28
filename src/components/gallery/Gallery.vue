@@ -73,8 +73,7 @@
         </div>
         <hr class="hr-fade">
       </div>      
-      <div class="uk-text-center uk-margin-bottom">
-       
+      <div class="uk-text-center uk-margin-bottom uk-animation-fade uk-animation-fast">       
         Refresh albums <span><a @click="loadAlbums" class="uk-icon-button uk-icon" style="text-decoration: none;" uk-tooltip="title: Refresh; pos: bottom"><i class="material-icons">refresh</i></a></span>        
       </div>
     </div>
