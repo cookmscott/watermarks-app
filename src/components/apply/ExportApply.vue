@@ -132,7 +132,7 @@
       <div v-show="uploadToCloud">
         <label class="uk-form-label uk-text-muted uk-margin-top" for="form-stacked-text">Album Name:</label>                  
         <div class="uk-form-controls">
-            <input class="uk-input uk-form-small" id="form-horizontal-text" autocomplete="off" v-model="choosenAlbumName" type="text" placeholder="Untitled">
+            <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" id="form-horizontal-text" autocomplete="off" v-model="choosenAlbumName" type="text" placeholder="Untitled">            
         </div>
       </div>        
 
@@ -187,7 +187,8 @@
         activeColor: null,
         choosenFileType: 'jpg',
         qualityValueSlider: 100,
-        uploadToCloud: false
+        uploadToCloud: false,
+        highlightRed: false
       }
     },
     methods: {
@@ -218,6 +219,15 @@
         let today = new Date();
         let storage = firebase.storage()              
         
+        // Check if Album Name is null
+        if (this.choosenAlbumName === null || this.choosenAlbumName === '') {
+          this.highlightRed = true;
+          this.choosenAlbumName = 'Untitled'
+        } else {
+            this.highlightRed = false;
+        }
+
+
         // Create album Ref and add album to Firestore
         albumRef.add({
             albumName: me.choosenAlbumName,
@@ -242,7 +252,7 @@
               group: 'uploading',
               duration: 100000,
               data: {length: me.globalImages.uploadedImages.length}
-          });            
+          });                                 
           
           var imageNumberArray = Array.apply(null, {length: me.globalImages.uploadedImages.length}).map(Number.call, Number) //makes simple array [0,1,2,...]      
           for (let i of imageNumberArray) {
@@ -263,10 +273,11 @@
                   group: 'uploading',
                   clean: true,
                 });
+
                 me.$notify({
                   title: 'Upload Complete <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>',
                   text: 'Successfully Uploaded',
-                  group: 'loaded',
+                  group: 'uploadComplete',
                   type: 'success',
                   duration: 1000
                 }); 
@@ -465,7 +476,7 @@
           text: 'Successfully Exported',
           group: 'loaded',
           type: 'success',
-          duration: 1000
+          duration: 3000
         });  
         // set export status back
         this.exportText = 'Export'
@@ -532,9 +543,16 @@
       },
       uploadToCloudToggleFunc() {   
         let me;
-        me = this;            
+        me = this;         
+        
+        
+
+        
         if (this.globalSessionInfo.currentUser.isLoggedIn) {
+          // Update toggle to true or false
           this.uploadToCloud = (this.uploadToCloud === false) ? true : false;
+          // Update button text
+          this.exportText = (this.uploadToCloud === true) ? 'Export and Upload' : 'Export'
         } else {
           // popup saying you should create account
           UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #11bb77; font-size: 48px;">person_add</i> <b>Create an account?</b><hr> You must have an account to save images to your personal Gallery.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')

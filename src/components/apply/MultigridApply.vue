@@ -145,8 +145,9 @@
           thumbnail:false,
           progressBar: false,    
           zoom: true,
-          mousewheel: true   ,
-          fullScreen: false       
+          mousewheel: true,
+          fullScreen: false,
+          hash: false 
       });   
 
       // lightgaller keeps its own data in window.. need to update imageIndex 

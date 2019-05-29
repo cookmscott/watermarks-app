@@ -27,6 +27,7 @@
           </div>
         </template>
       </notifications>
+      <!-- loaded -->
       <notifications group="loaded" width="215px" position="bottom left"></notifications>  
       <!-- used in sideBarTemplate apply to display x of total being loaded to user -->
       <notifications group="applying" width="215px" position="bottom left">
@@ -48,7 +49,7 @@
         </template>
       </notifications>       
       <!-- used in exportApply to display x of total being uploaded to firebase -->
-      <notifications group="uploading" width="215px" position="bottom left">
+      <notifications group="uploading" width="215px" position="bottom right">
         <template slot="body" slot-scope="props">
           <div class="notification-card">
             <div> 
@@ -66,6 +67,7 @@
           </div>
         </template>
       </notifications>    
+      <notifications group="uploadComplete" width="215px" position="bottom right"></notifications>
 
       <!-- NAVBAR -->
       <navbar></navbar>

@@ -32,7 +32,7 @@
 
                   <!-- Menu | Delete -->
                   <a href="#" class="uk-icon-link uk-float-left uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">expand_more</i></a>
-                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; animation: uk-animation-slide-top-small; duration: 180;" class="uk-padding-remove uk-margin-remove-top">
+                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; animation: uk-animation-slide-top-small; duration: 180; delay-show: 500;" class="uk-padding-remove uk-margin-remove-top">
                       <p class="uk-margin-top">
                         <a @click.stop="removeElement(index)" class="uk-button uk-button-default uk-button-small" style="border-radius: 4px" href="#"><span uk-icon="trash" class="uk-margin-small-top uk-margin-small-bottom">Delete</span></a>
                       </p>

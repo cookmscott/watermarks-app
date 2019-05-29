@@ -54,7 +54,7 @@
                             </li>
                         </ul>
                     </div>
-                    <p class="uk-text-small uk-text-muted">Total upload size can not exceed {{totalSizeBeforeCompression}}mb.</p>
+                    <p class="uk-text-small uk-text-muted">Total upload size can not exceed <b>{{totalSizeBeforeCompression}}mb.</b></p>
                 </div>
                 <div class="uk-modal-footer uk-modal-footer-edit uk-text-right"> 
                     <button @click="userRejectedResize()" class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button> 

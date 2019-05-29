@@ -232,6 +232,8 @@ import 'lg-hash.js';
                 me.albums.push(doc.data())
               });
               
+              // re-order albums by createdOn desc
+              me.albums = _.orderBy(me.albums, 'createdOn').reverse()
               me.renderAlbums()  
             })
       },
@@ -285,7 +287,7 @@ import 'lg-hash.js';
           })
         });
 
-      }      
+      }    
     },
     computed: {
       filteredAlbums() {
@@ -294,11 +296,11 @@ import 'lg-hash.js';
         })
       }
     },
-    created() {      
+    created() {            
+      
     },
     mounted() {
-      // start data load
-      
+      // start data load       
       if (this.visitedGallery != true) {
         // this works becuase vue routes are <keep-alive> so data and cache is kept in memory!
         console.log('load the things!')

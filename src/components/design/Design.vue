@@ -689,7 +689,7 @@
                 // (I dont think this needs to be in mounted() or created() because DOM has already been
                 // registered and by creating design and clicking "save" elements should already be loaded)
 
-                // SVG without default values
+                // JSON without default values
                 this.canvasObj.includeDefaultValues = false;
 
                 // console.log(this.canvasObj.toSVG())

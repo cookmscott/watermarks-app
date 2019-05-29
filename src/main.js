@@ -103,6 +103,7 @@ firebase.auth().onAuthStateChanged(function(){
   }
 });  
 
+// keeping wm refresh in main.js to watch statechange and let firestore update
 function refreshWatermarks() {
   setTimeout(function(){ 
     // Watch changes in watermarks
@@ -120,13 +121,9 @@ function refreshWatermarks() {
       });
       console.log('firebase triggered change!')
       // loading complete
-      Vue.set(globalSessionInfo.isLoading, 'templates', false)
+      Vue.set(globalSessionInfo.isLoading, 'templates', false)      
     });
   }, 300);
-}
-
-function refreshAlbums() {
-  // may want to refresh albums / gallery when user is updated
 }
 
 /* eslint-disable no-new */
