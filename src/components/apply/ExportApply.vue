@@ -232,6 +232,7 @@
         albumRef.add({
             albumName: me.choosenAlbumName,
             createdOn: today.toISOString().substring(0, 10),
+            createdOnPrecise: today.toISOString(),
             images: []
         }).then(function(docRef) {
           albumRefDocId = docRef.id

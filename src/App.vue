@@ -72,10 +72,10 @@
       <!-- NAVBAR -->
       <navbar></navbar>
       
-      <!-- BODY COMPONENTS -->
-      <keep-alive>
+
+      <!-- Suggest maybe using <keep-alive> to limit requests to firestore!! b/c every time you visit it pulls all albums/gallery info :'(     <keep-alive></keep-alive> -->      
+      <!-- BODY COMPONENTS  -->
         <router-view></router-view>
-      </keep-alive>
       <!-- BODY COMPONENTS -->
 
 

@@ -10,6 +10,7 @@
   "dependencies": {
     "axios": "^0.18.0",
     "base64-arraybuffer": "^0.1.5",
+    "child-process-promise": "^2.2.1",
     "exif-js": "^2.3.0",
     "fast-average-color": "^4.3.0",
     "file-saver": "^2.0.1",

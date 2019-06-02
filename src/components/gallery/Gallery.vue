@@ -233,7 +233,7 @@ import 'lg-hash.js';
               });
               
               // re-order albums by createdOn desc
-              me.albums = _.orderBy(me.albums, 'createdOn').reverse()
+              me.albums = _.orderBy(me.albums, 'createdOnPrecise').reverse()
               me.renderAlbums()  
             })
       },
@@ -306,9 +306,8 @@ import 'lg-hash.js';
         console.log('load the things!')
         this.visitedGallery = true;
         this.loadAlbums();
-      }
-        
-    }
+      }      
+    }   
   }
 </script>
 
