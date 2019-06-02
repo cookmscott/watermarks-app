@@ -207,8 +207,12 @@
               UIkit.modal.confirm('<b>Remove watermark?</b><br>Removing watermark from <b>' + me.globalImages.uploadedImages.length + ' images</b>...')
                 .then(function () {
                   for (let i = 0, len = me.globalImages.uploadedImages.length; i < len; i++) {
-                    Vue.set(me.globalImages.uploadedImages[i], 'watermark', '')
-                    Vue.set(me.globalImages.uploadedImages[i], 'dataURL', '')
+                    // remove dataURL
+                    Vue.set(me.globalImages.uploadedImages[i], 'watermark', '') // dataURL
+                    
+                    // revoke and remove objectURL
+                    URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL);
+                    Vue.set(me.globalImages.uploadedImages[i], 'dataURL', '') // objectURL 
                   }
                   // remove global "has wm" that is used for last minute checks and messaging
                   Vue.set(me.globalSessionInfo, 'appliedWatermark', false)

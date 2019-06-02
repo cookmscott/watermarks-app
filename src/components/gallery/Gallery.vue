@@ -40,6 +40,10 @@
     <div v-show="globalSessionInfo.isLoading.gallery" class="uk-margin-top uk-text-center">
       <div class="uk-margin-bottom">Loading...</div>
       <span class="wm-green2"><div uk-spinner></div></span>
+      <!-- cool wave loading animation -->
+      <div class="box centered">        
+        <div v-for="n in 550" :key="n" class="circle"></div>
+      </div>
     </div> 
     <!-- Gallery -->
     <div id="gallery" :class="['uk-container', 'uk-margin-top', 'uk-animation-fast',  {'vue-hidden': globalSessionInfo.isLoading.gallery, 'uk-animation-fade': globalSessionInfo.isLoading.gallery == false}]">        
@@ -73,10 +77,10 @@
         </div>
         <hr class="hr-fade">
       </div>      
-      <div class="uk-text-center uk-margin-bottom uk-animation-fade uk-animation-fast">       
-        Refresh albums <span><a @click="loadAlbums" class="uk-icon-button uk-icon" style="text-decoration: none;" uk-tooltip="title: Refresh; pos: bottom"><i class="material-icons">refresh</i></a></span>        
-      </div>
     </div>
+    <div class="uk-text-center uk-margin-bottom uk-animation-fade">       
+      Refresh albums <span><a @click="loadAlbums" class="uk-icon-button uk-icon" style="text-decoration: none;" uk-tooltip="title: Refresh; pos: bottom"><i class="material-icons">refresh</i></a></span>        
+    </div>    
   </div>
 <!--        
         <div class="albums">
@@ -217,8 +221,10 @@ import 'lg-hash.js';
           window.scrollTo(0,0);
       },
       loadAlbums() { 
+        
+        Vue.set(me.globalSessionInfo.isLoading, 'gallery', true)        
+        
         // 1.) Pull all album data + urls
-
         let me;
         me = this;
           // Watch changes in watermarks
@@ -226,8 +232,7 @@ import 'lg-hash.js';
           const albumsRef = firebase.firestore().collection('gallery').doc(userId).collection('albums')  
 
             me.albums = []
-            albumsRef.get().then(function (querySnapshot) {
-              Vue.set(me.globalSessionInfo.isLoading, 'gallery', true)
+            albumsRef.get().then(function (querySnapshot) {              
               querySnapshot.forEach(function (doc) {
                 me.albums.push(doc.data())
               });
@@ -447,5 +452,68 @@ import 'lg-hash.js';
     color: #5F6368;
     font-weight: bold;
   }
+</style>
 
+<style lang="scss">
+ /* Cool loading wave animation */
+  .centered {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: auto;
+  }
+
+  .box {
+    width: 635px;
+    height: 143px;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    
+    .circle {
+      width: 25px;
+      height: 25px;
+      //box-shadow: 0 0 0 1px rgba($color-default, .2) inset;
+      border-radius: 50%;
+      margin-left: -12px;
+      margin-top: -12px;
+      position: relative;
+      animation: rotate 1s linear infinite;
+      
+      &:after, &:before {
+        position: absolute;
+        width: 10px;
+        height: 1px;
+        content: "";
+        border-radius: 50%;
+        left: 0;
+        right: 0;
+        margin: auto;
+      }
+      
+      &:after {
+        top: -1px;
+        background-color: #28a5f5;
+      }
+      
+      &:before {
+        top: 5px;
+        background-color: rgba(255, 255, 255, 0.315);
+      }
+    }
+    
+    @for $i from 1 through 550 {
+      .circle:nth-child(#{$i}) {
+        animation-delay: $i * 0.003s;
+      }
+    }
+  }
+
+  @keyframes rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }  
 </style>

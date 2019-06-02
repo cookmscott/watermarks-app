@@ -79,10 +79,19 @@
 
         UIkit.modal.confirm('<b>Restart?</b> <br> Are you sure you want to remove <b>' + me.globalImages.uploadedImages.length + ' images</b> from queue and restart?')
           .then(function () {
-            me.globalImages.uploadedImages = [];
-            me.globalSessionInfo.compressOnImport = null; 
-            me.globalSessionInfo.appliedWatermark = false;
-            me.globalSessionInfo.appliedWatermarkIndex = null;
+            // revoke all object urls
+            for (let i = 0; i < me.globalImages.uploadedImages.length; i++) {
+              console.log(i)
+              URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL)
+              URL.revokeObjectURL(me.globalImages.uploadedImages[i].thumbnailURL)
+            }
+            // cleanup
+            setTimeout(function(){ 
+              me.globalImages.uploadedImages = [];
+              me.globalSessionInfo.compressOnImport = null; 
+              me.globalSessionInfo.appliedWatermark = false;
+              me.globalSessionInfo.appliedWatermarkIndex = null;
+            }, 200);            
 
         }, function () {
         }); 

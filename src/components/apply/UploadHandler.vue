@@ -102,7 +102,6 @@
             // 
             // ASYNC PICA INIT 
             //
-
                 var me;
                 me = this; 
 
@@ -114,9 +113,6 @@
                 if (!files.length) {
                     return;
                 }        
-                
-                // check and remove any files that are not images
-                
                 
                 for (let i = 0; i < files.length; i++) {
                     // the FileList is immutable, need to create a copy (as array)
@@ -172,14 +168,10 @@
                 Vue.set(this.globalSessionInfo, 'appliedWatermark', false) 
                 Vue.set(this.globalSessionInfo, 'appliedWatermarkIndex', null)                
             },
-
-            // 
-            // ~~    ASYNC PICA IMPORT    ~~
-            //
-
-            // done jonesin
-
             asyncImageLoadStarter: function(files) {
+                // 
+                // ~~    ASYNC PICA IMPORT    ~~
+                //                
                console.log('start asyncImageLoadStarter')
                 // jonesin
                 window.URL = window.URL || window.webkitURL;
@@ -193,7 +185,7 @@
                     var file = this.FileList[idx]; // needs to be original file list for security reasons, this could also be files[idx]                                   
 
                 // NEED TO ADD IMG EXT CHECK !!! OMG OMG OMG OMG OMG OMG WOW OMG SCOTT OMG
-                    // put that shit here
+                    // OMGSCOTT
                 // 
 
                 // Create placeholder for image being uploaded
