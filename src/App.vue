@@ -3,6 +3,7 @@
     <div class="uk-offcanvas-content" style="height: 100%">
       <!-- GLOBAL PROGRESS BAR -->
       <vue-progress-bar></vue-progress-bar>
+      
       <!-- GLOBAL NOTIFICATIONS -->  
       <!-- used in UploadHandler to display x of total being loaded to user -->
       <notifications group="loading" width="215px" position="bottom left">
@@ -27,6 +28,26 @@
           </div>
         </template>
       </notifications>
+      <!-- EXPORTING -->
+      <notifications group="exporting" width="215px" position="bottom left">
+        <template slot="body" slot-scope="props">
+          <div class="notification-card">
+            <div class="uk-grid">
+              <div class="uk-width-3-4"> 
+                <a class="title">
+                  {{props.item.title}} <i class="material-icons uk-inline">save_alt</i> 
+                </a>
+                <a class="close" @click="props.close">
+                </a>              
+                <div class="notification-body">Exporting {{props.item.data.length}} images.</div>
+              </div>
+              <div class="uk-width-1-4 uk-padding-remove uk-text-center">
+                <div uk-spinner class="wm-green2"></div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </notifications>      
       <!-- loaded -->
       <notifications group="loaded" width="215px" position="bottom left"></notifications>  
       <!-- used in sideBarTemplate apply to display x of total being loaded to user -->

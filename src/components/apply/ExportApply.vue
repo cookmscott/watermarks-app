@@ -161,6 +161,38 @@
         <i>Queue: {{globalImages.uploadedImages.length}} images in {{choosenFileType}}.</i>
       </p>
     </form>
+
+      <!-- User Modal for soliciting feedback -->
+      <div id="export-feedback-modal" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body uk-padding-small uk-margin-auto-vertical">
+          <button class="uk-modal-close-default" type="button" uk-close></button>
+            <div class="uk-modal-header">
+                <div class="uk-modal-title uk-text-default uk-text-center">Feedback <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">assignment</i></div>
+            </div>
+            <div class="resize-modal-body uk-padding-large">
+                <p style="font-size: 20px;">Your feedback matters!</p>
+                <p>Please take a second to provide feedback so we can make this app the best it can be.</p>
+                <div class="uk-margin">
+                    <textarea class="uk-textarea" rows="3" placeholder="Provide feedback..." v-model="feedbackComment"></textarea>
+                </div>
+                <div class="uk-margin">                
+                </div>                
+                <!-- Rating -->
+                <div class="uk-text-center" style="transform: scale(1.7);"><rate :length="5" value="0" @after-rate="submitRating"/></div>
+                <div class="uk-text-center uk-margin-top">
+                  <span v-if="feedbackRating > 3"><i>Thanks!</i> 😊🎉</span>
+                  <span v-if="feedbackRating <= 3 && feedbackRating > 0">Thank you for the feedback. 👍</span>
+                  <span v-if="feedbackRating === 0"></span>
+                </div>
+                
+            </div>
+            <div class="uk-modal-footer uk-modal-footer-edit uk-text-right"> 
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button> 
+                <button @click="submitFeedback()" class="uk-button uk-button-primary uk-margin-small-left">Submit</button> 
+            </div> 
+            
+        </div>
+      </div>         
   </div>
 </template>
 
@@ -172,11 +204,16 @@
   import vueSlider from 'vue-slider-component'  
   import UIkit from 'uikit'
   import firebase from 'firebase'
-  
+  import rate from 'vue-rate';  
+  Vue.use(rate)
+
   var FileSaver = require('file-saver');
 
   export default {
     name: 'export-apply',
+    components: {
+      
+    },   
     data() {
       return {   
         exportText: 'Export',
@@ -188,18 +225,31 @@
         choosenFileType: 'jpg',
         qualityValueSlider: 100,
         uploadToCloud: false,
-        highlightRed: false
+        highlightRed: false,
+        feedbackRating: 0,
+        feedbackComment: '',
       }
     },
     methods: {
       exportImagesStart() {
+        var me;
+        me = this;
+
         // Effectively using this as "status" and also for button control
         this.exportText = 'Exporting'
 
         // Progress Bar Start
         this.startProgress()
+        
         // delaying export process to give vue time to change DOM
         setTimeout(() => {
+          me.$notify({
+              title: 'Exporting ',
+              group: 'exporting',
+              data: {length: me.globalImages.uploadedImages.length},
+              duration: 100000
+          });   
+
           this.exportImagesProcess()
         }, 100)
 
@@ -471,6 +521,12 @@
 
       },
       exportImagesFinished() {
+        // clean up notifications
+        this.$notify({
+          group: 'exporting',
+          clean: true          
+        })
+
         // export complete notification
         this.$notify({
           title: 'Export Complete <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>',
@@ -479,10 +535,71 @@
           type: 'success',
           duration: 3000
         });  
+
         // set export status back
         this.exportText = 'Export'
+
         // progress bar finish
         this.finishProgress()
+
+        this.promptFeedback()
+      },
+      promptFeedback() {
+        // Open
+        UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();
+        // Close        
+      },
+      submitFeedback() {
+        var me;
+        me = this;
+
+        // is user logged in
+        if (firebase.auth().currentUser) {
+          // Save mark to firebase                
+          let userId = firebase.auth().currentUser.uid;   
+          let fbRef = firebase.firestore().collection('feedback').doc(userId);       
+
+          var today = new Date();
+          fbRef.set({
+              comment: this.feedbackComment.slice(0, 500),
+              rating: this.feedbackRating,
+              createdOn: today.toISOString().substring(0, 10),
+          })
+          .then(function() {
+              // Close Modal
+              UIkit.modal('#export-feedback-modal').hide() // only works sometimes because vue keeps stealing the DOM
+              console.log("Rating and Comment accepted!");
+          })
+          .catch(function(error) {
+              console.error("Error writing feedback: ", error);
+          });  
+        }   
+      },
+      submitRating(rate) {
+        // This controls happy text under the rating
+        this.feedbackRating = rate;
+        
+        var me;
+        me = this;
+
+        // is user logged in
+        if (firebase.auth().currentUser) {
+          // Save mark to firebase                
+          let userId = firebase.auth().currentUser.uid;   
+          let fbRef = firebase.firestore().collection('feedback').doc(userId);
+
+          var today = new Date();
+          fbRef.set({
+              rating: this.feedbackRating
+          })
+          .then(function() {
+              console.log("Rating accepted!");
+          })
+          .catch(function(error) {
+              console.error("Error writing feedback: ", error);
+          });  
+        } 
+
       },
       startProgress () {
           this.$Progress.start()

@@ -33,7 +33,7 @@
                     <div class="uk-margin">
                         <ul uk-accordion>
                             <li>
-                                <a id="somethingelse" class="uk-accordion-title" style="background-color: #F5F5F5; padding: 0 4px 0 4px" href="#">Advanced</a>
+                                <a id="somethingelse" class="uk-accordion-title resize-accordian-title" href="#">Advanced</a>
                                 <div class="uk-accordion-content">
                                     <div class="uk-form-controls uk-margin">
                                         <label class="uk-form-label" for="form-horizontal-text">Custom Size:</label>
@@ -490,6 +490,7 @@
                 // notify clean: true gets rid of all notifications, then success shows completed
                 this.$notify({
                     group: 'loading',
+                    type: 'info',
                     clean: true,
                 });
 
@@ -577,6 +578,12 @@
     .resize-modal-body {
         margin: auto;
         width: 80%;
+    }
+
+    .resize-accordian-title {
+        background-color: rgb(240, 240, 240);
+        padding: 10px 8px 10px 18px;
+    
     }
 
 </style>
