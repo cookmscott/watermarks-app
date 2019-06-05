@@ -86,10 +86,11 @@ firebase.auth().onAuthStateChanged(function(){
   let currentUser = firebase.auth().currentUser;
   if (currentUser) {
       // set user information 
-      Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', true);
+      currentUser.isAnonymous ? Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false) : Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', true); // treat anonymous users as logged out! they can provide feedback / stats 
       Vue.set(globalSessionInfo.currentUser, 'userId', currentUser.uid);
       Vue.set(globalSessionInfo.currentUser, 'displayName', currentUser.displayName);
       Vue.set(globalSessionInfo.currentUser, 'photoURL', currentUser.photoURL);
+      Vue.set(globalSessionInfo.currentUser, 'isAnonymous', currentUser.isAnonymous);
       // display spinner
       Vue.set(globalSessionInfo.isLoading, 'templates', true)
       // refresh watermarks now that user is logged in

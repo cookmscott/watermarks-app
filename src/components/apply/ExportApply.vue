@@ -241,6 +241,18 @@
         // Progress Bar Start
         this.startProgress()
         
+        // If user is not logged in, create temp account to track their actions
+        if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
+          firebase.auth().signInAnonymously().catch(function(error) {
+            // Handle Errors here.
+            var errorCode = error.code;
+            var errorMessage = error.message;
+            console.log(errorCode, errorMessage)
+            
+            // ...
+          });    
+        }
+    
         // delaying export process to give vue time to change DOM
         setTimeout(() => {
           me.$notify({
@@ -545,35 +557,64 @@
         this.promptFeedback()
       },
       promptFeedback() {
-        // Open
-        UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();
-        // Close        
+        // Ask for feedback for 1 in 5 users
+        let randLikely = Math.floor(Math.random() * 2);
+        let randUnlikely = Math.floor(Math.random() * 1);
+
+        let userId = firebase.auth().currentUser.uid;   
+        var docRef = firebase.firestore().collection('feedback').doc(userId);
+
+        // use "openFeedbackModal" to openFeedbackModal
+        let openFeedbackModal = UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
+
+        docRef.get().then(function(doc) {          
+            if (doc.exists) {
+                if (doc.data().rating || doc.data().comment) {
+                  // user has already submitted rating, ask for new rating occasionally
+                  if (randUnlikely == 1) {
+                    openFeedbackModal
+                  } else {
+                    return
+                  }
+                }
+            } else {
+              // prompt likely feedback as user has not provided any
+              if (rand === 1) {
+                openFeedbackModal
+              }                
+            }
+        }).catch(function(error) {
+            console.log("Error getting document:", error);
+        });
+
+
+        
       },
       submitFeedback() {
         var me;
         me = this;
 
-        // is user logged in
-        if (firebase.auth().currentUser) {
-          // Save mark to firebase                
-          let userId = firebase.auth().currentUser.uid;   
-          let fbRef = firebase.firestore().collection('feedback').doc(userId);       
+        // Save mark to firebase                
+        let userId = firebase.auth().currentUser.uid;   
+        let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();       
 
-          var today = new Date();
-          fbRef.set({
-              comment: this.feedbackComment.slice(0, 500),
-              rating: this.feedbackRating,
-              createdOn: today.toISOString().substring(0, 10),
-          })
-          .then(function() {
-              // Close Modal
-              UIkit.modal('#export-feedback-modal').hide() // only works sometimes because vue keeps stealing the DOM
-              console.log("Rating and Comment accepted!");
-          })
-          .catch(function(error) {
-              console.error("Error writing feedback: ", error);
-          });  
-        }   
+        var today = new Date();           
+
+        fbRef.set({
+          comment: this.feedbackComment.slice(0, 500),
+          rating: this.feedbackRating,
+          createdOn: today.toISOString().substring(0, 10),
+          userAnonymous: me.globalSessionInfo.currentUser.isAnonymous   
+        }) 
+        .then(function() {
+            // Close Modal
+            UIkit.modal('#export-feedback-modal').hide() // only works sometimes because vue keeps stealing the DOM
+            console.log("Rating and Comment accepted!");
+        })
+        .catch(function(error) {
+            console.error("Error writing feedback: ", error);
+        });  
+        
       },
       submitRating(rate) {
         // This controls happy text under the rating
@@ -586,11 +627,12 @@
         if (firebase.auth().currentUser) {
           // Save mark to firebase                
           let userId = firebase.auth().currentUser.uid;   
-          let fbRef = firebase.firestore().collection('feedback').doc(userId);
+          let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();
 
           var today = new Date();
           fbRef.set({
-              rating: this.feedbackRating
+              rating: this.feedbackRating,
+              createdOn: today.toISOString().substring(0, 10),
           })
           .then(function() {
               console.log("Rating accepted!");
