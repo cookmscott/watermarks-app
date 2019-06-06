@@ -91,14 +91,42 @@
       <notifications group="uploadComplete" width="215px" position="bottom right"></notifications>
 
       <!-- NAVBAR -->
-      <navbar></navbar>
-      
+      <navbar></navbar>      
 
       <!-- Suggest maybe using <keep-alive> to limit requests to firestore!! b/c every time you visit it pulls all albums/gallery info :'(     <keep-alive></keep-alive> -->      
       <!-- BODY COMPONENTS  -->
         <router-view></router-view>
       <!-- BODY COMPONENTS -->
 
+      <!--Feedback Module ... in App.vue to be readable from any component -->
+      <div id="export-feedback-modal" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body uk-padding-small uk-margin-auto-vertical">
+          <button class="uk-modal-close-default" type="button" uk-close></button>
+            <div class="uk-modal-header">
+                <div class="uk-modal-title uk-text-default uk-text-center">Feedback <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">assignment</i></div>
+            </div>
+            <div class="resize-modal-body">
+                <p style="font-size: 20px;">Your feedback matters!</p>
+                <p>Please take a second to provide feedback so we can make this app the best it can be.</p>
+                <div class="uk-margin">
+                    <textarea class="uk-textarea" rows="3" placeholder="Provide feedback..." v-model="feedbackComment"></textarea>
+                </div>
+                <div class="uk-margin">                
+                </div>                
+                <!-- Rating -->
+                <div class="uk-text-center" style="transform: scale(1.7);"><rate :length="5" value="0" @after-rate="submitRating"/></div>
+                <div class="uk-text-center uk-margin-top">
+                  <span v-if="feedbackRating > 3"><i>Thanks!</i> 😊🎉</span>
+                  <span v-if="feedbackRating <= 3 && feedbackRating > 0">Thank you for the feedback. 👍</span>
+                  <span v-if="feedbackRating === 0"></span>
+                </div>
+            </div>
+            <div class="uk-modal-footer uk-modal-footer-edit uk-text-right"> 
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button> 
+                <button @click="submitFeedback()" class="uk-button uk-button-primary uk-margin-small-left">Submit</button> 
+            </div> 
+        </div>
+      </div>   
 
     </div>
   </div>
@@ -106,12 +134,99 @@
 
 <script>
 import Navbar from './components/Navbar.vue'
+import firebase from 'firebase'
 
 export default {
   name: 'App',
   components: {
     'navbar': Navbar
-  },  
+  },
+  data() {
+    return {
+      feedbackRating: 0,
+      feedbackComment: '',
+    }
+  },
+  methods: {
+    submitFeedback() {
+      var me;
+      me = this;
+
+      // If user is not logged in, create temp account to track their actions
+      if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
+        firebase.auth().signInAnonymously().catch(function(error) {
+          // Handle Errors here.
+          var errorCode = error.code;
+          var errorMessage = error.message;
+          console.log('I JUST RAN SIGN IN', errorCode, errorMessage)
+          
+          // ...
+        });    
+      }
+
+      // Save mark to firebase                
+      let userId = firebase.auth().currentUser.uid;   
+      let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();       
+
+      var today = new Date();           
+
+      fbRef.set({
+        comment: this.feedbackComment.slice(0, 500),
+        createdOn: today.toISOString().substring(0, 10),
+        rating: this.feedbackRating,
+        userAnonymous: me.globalSessionInfo.currentUser.isAnonymous   
+      }) 
+      .then(function() {
+          // Close Modal
+           UIkit.modal('#export-feedback-modal').hide()
+
+          console.log("Rating and Comment accepted!");
+      })
+      .catch(function(error) {
+          console.error("Error writing feedback: ", error);
+      });  
+      
+    },
+    submitRating(rate) {
+      // This controls happy text under the rating
+      this.feedbackRating = rate;
+      
+      var me;
+      me = this;
+
+      // If user is not logged in, create temp account to track their actions
+      if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
+        firebase.auth().signInAnonymously().catch(function(error) {
+          // Handle Errors here.
+          var errorCode = error.code;
+          var errorMessage = error.message;
+          console.log('I JUST RAN SIGN IN', errorCode, errorMessage)
+          
+          // ...
+        });    
+      }
+
+      // is user logged in
+      if (firebase.auth().currentUser) {
+        // Save mark to firebase                
+        let userId = firebase.auth().currentUser.uid;   
+        let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();
+
+        var today = new Date();
+        fbRef.set({
+            rating: this.feedbackRating,
+            createdOn: today.toISOString().substring(0, 10)
+        })
+        .then(function() {
+            console.log("Rating accepted!");
+        })
+        .catch(function(error) {
+            console.error("Error writing feedback: ", error);
+        });  
+      } 
+
+    },
+  }
 }
 </script>
 
@@ -351,6 +466,11 @@ export default {
       font-size: 10px;
       color: gray;
     }
+  
+  /* Feedback module */
+  .resize-modal-body {
+    padding: 20px 20px 10px 20px;
+  }
 
   /* Colors */
   .wm-blue {

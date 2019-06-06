@@ -160,39 +160,7 @@
       <p class="uk-margin-remove uk-padding-remove uk-text-small uk-text-muted uk-text-center">
         <i>Queue: {{globalImages.uploadedImages.length}} images in {{choosenFileType}}.</i>
       </p>
-    </form>
-
-      <!-- User Modal for soliciting feedback -->
-      <div id="export-feedback-modal" uk-modal>
-        <div class="uk-modal-dialog uk-modal-body uk-padding-small uk-margin-auto-vertical">
-          <button class="uk-modal-close-default" type="button" uk-close></button>
-            <div class="uk-modal-header">
-                <div class="uk-modal-title uk-text-default uk-text-center">Feedback <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">assignment</i></div>
-            </div>
-            <div class="resize-modal-body uk-padding-large">
-                <p style="font-size: 20px;">Your feedback matters!</p>
-                <p>Please take a second to provide feedback so we can make this app the best it can be.</p>
-                <div class="uk-margin">
-                    <textarea class="uk-textarea" rows="3" placeholder="Provide feedback..." v-model="feedbackComment"></textarea>
-                </div>
-                <div class="uk-margin">                
-                </div>                
-                <!-- Rating -->
-                <div class="uk-text-center" style="transform: scale(1.7);"><rate :length="5" value="0" @after-rate="submitRating"/></div>
-                <div class="uk-text-center uk-margin-top">
-                  <span v-if="feedbackRating > 3"><i>Thanks!</i> 😊🎉</span>
-                  <span v-if="feedbackRating <= 3 && feedbackRating > 0">Thank you for the feedback. 👍</span>
-                  <span v-if="feedbackRating === 0"></span>
-                </div>
-                
-            </div>
-            <div class="uk-modal-footer uk-modal-footer-edit uk-text-right"> 
-                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button> 
-                <button @click="submitFeedback()" class="uk-button uk-button-primary uk-margin-small-left">Submit</button> 
-            </div> 
-            
-        </div>
-      </div>         
+    </form>      
   </div>
 </template>
 
@@ -226,8 +194,6 @@
         qualityValueSlider: 100,
         uploadToCloud: false,
         highlightRed: false,
-        feedbackRating: 0,
-        feedbackComment: '',
       }
     },
     methods: {
@@ -239,19 +205,7 @@
         this.exportText = 'Exporting'
 
         // Progress Bar Start
-        this.startProgress()
-        
-        // If user is not logged in, create temp account to track their actions
-        if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
-          firebase.auth().signInAnonymously().catch(function(error) {
-            // Handle Errors here.
-            var errorCode = error.code;
-            var errorMessage = error.message;
-            console.log(errorCode, errorMessage)
-            
-            // ...
-          });    
-        }
+        this.startProgress()  
     
         // delaying export process to give vue time to change DOM
         setTimeout(() => {
@@ -558,90 +512,32 @@
       },
       promptFeedback() {
         // Ask for feedback for 1 in 5 users
-        let randLikely = Math.floor(Math.random() * 2);
-        let randUnlikely = Math.floor(Math.random() * 1);
-
-        let userId = firebase.auth().currentUser.uid;   
-        var docRef = firebase.firestore().collection('feedback').doc(userId);
+        let randLikely = Math.floor(Math.random() * 3);
+        let randUnlikely = Math.floor(Math.random() * 20);
 
         // use "openFeedbackModal" to openFeedbackModal
-        let openFeedbackModal = UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
+        console.log('randLikely: ', randLikely, ' randUnlikely:', randUnlikely)
 
-        docRef.get().then(function(doc) {          
-            if (doc.exists) {
-                if (doc.data().rating || doc.data().comment) {
-                  // user has already submitted rating, ask for new rating occasionally
-                  if (randUnlikely == 1) {
-                    openFeedbackModal
-                  } else {
-                    return
-                  }
-                }
-            } else {
-              // prompt likely feedback as user has not provided any
-              if (rand === 1) {
-                openFeedbackModal
-              }                
-            }
-        }).catch(function(error) {
-            console.log("Error getting document:", error);
-        });
-
-
+        if (this.globalSessionInfo.currentUser.isLoggedIn) {
+          // ask for feedback more
+          if (randUnlikely === 1) {
+            UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
+            console.log('user open')
+          } else {
+            console.log('user no open')
+            return
+          }          
+        } else {
+          // user has an account (dont pester)
+          if (randLikely === 1) {
+            UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
+            console.log('no user open')
+          } else {
+            console.log('no user no open')
+            return            
+          }             
+        }
         
-      },
-      submitFeedback() {
-        var me;
-        me = this;
-
-        // Save mark to firebase                
-        let userId = firebase.auth().currentUser.uid;   
-        let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();       
-
-        var today = new Date();           
-
-        fbRef.set({
-          comment: this.feedbackComment.slice(0, 500),
-          rating: this.feedbackRating,
-          createdOn: today.toISOString().substring(0, 10),
-          userAnonymous: me.globalSessionInfo.currentUser.isAnonymous   
-        }) 
-        .then(function() {
-            // Close Modal
-            UIkit.modal('#export-feedback-modal').hide() // only works sometimes because vue keeps stealing the DOM
-            console.log("Rating and Comment accepted!");
-        })
-        .catch(function(error) {
-            console.error("Error writing feedback: ", error);
-        });  
-        
-      },
-      submitRating(rate) {
-        // This controls happy text under the rating
-        this.feedbackRating = rate;
-        
-        var me;
-        me = this;
-
-        // is user logged in
-        if (firebase.auth().currentUser) {
-          // Save mark to firebase                
-          let userId = firebase.auth().currentUser.uid;   
-          let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();
-
-          var today = new Date();
-          fbRef.set({
-              rating: this.feedbackRating,
-              createdOn: today.toISOString().substring(0, 10),
-          })
-          .then(function() {
-              console.log("Rating accepted!");
-          })
-          .catch(function(error) {
-              console.error("Error writing feedback: ", error);
-          });  
-        } 
-
       },
       startProgress () {
           this.$Progress.start()

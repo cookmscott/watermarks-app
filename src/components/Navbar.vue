@@ -23,7 +23,7 @@
                 <router-link to="/apply" class="navbar-text">Apply</router-link>
             </li>
             <li>
-              <router-link to="/design" class="navbar-text">Design</router-link>
+              <router-link to="/design" class="navbar-text">Create</router-link>
             </li>
             <li>              
               <router-link to="/gallery" class="navbar-text">Gallery</router-link>
@@ -37,8 +37,20 @@
               <li>
                 <router-link to="/help" class="uk-icon-button uk-icon"  uk-tooltip="title: Help; pos: bottom" style="text-decoration: none;">
                   <i class="material-icons">help_outline</i>
-                </router-link>
-              </li>                         
+                </router-link>               
+              </li>           
+              <div uk-dropdown="pos: left-center; animation: uk-animation-slide-right-small" class="help-dropdown">
+                <div class="uk-width-large">
+                  <ul class="uk-navbar-nav">
+                    <li>
+                      <a class="navbar-text"><i class="material-icons uk-inline" style="margin-right: 4px;">school</i> Tutorial</a>
+                    </li>
+                    <li>              
+                      <a @click="openFeedback()" class="navbar-text"><i class="material-icons uk-inline" style="margin-right: 4px;">comment</i> Feedback</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>                             
               <!-- Profile -->
               <li class="uk-animation-slide-right-small" v-if="globalSessionInfo.currentUser.isLoggedIn">
                 <a class="uk-thumb" href="#">
@@ -100,7 +112,7 @@
           </div>
         </div>
       </div>
-    </nav>
+    </nav>          
   </div>
   </template>
 
@@ -128,6 +140,10 @@
               }); 
         }, function () {
         });      
+      },
+      openFeedback() {
+        // feedback module and logic live in App.vue so they can be accessible by all components
+        UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
       }
     }    
   }
@@ -170,6 +186,15 @@
   .shiny:hover {
     background:  rgb(34, 202, 163);
   }  
+
+  .help-dropdown {
+    padding: 0; 
+    width: 260px !important; 
+    background: linear-gradient(90deg, rgba(1,172,254,1) 0%, rgba(1,172,254,1) 80%, rgba(0,212,255,0) 100%);
+    box-shadow: none;
+    border-top-left-radius: 100px;
+    border-bottom-left-radius: 100px;
+  }
 
   @keyframes shadow-pulse
   {
