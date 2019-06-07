@@ -43,10 +43,10 @@
                 <div class="uk-width-large">
                   <ul class="uk-navbar-nav">
                     <li>
-                      <a class="navbar-text"><i class="material-icons uk-inline" style="margin-right: 4px;">school</i> Tutorial</a>
+                      <a class="navbar-text navbar-help-text"><i class="material-icons uk-inline" style="margin-right: 4px;">school</i> Tutorial</a>
                     </li>
                     <li>              
-                      <a @click="openFeedback()" class="navbar-text"><i class="material-icons uk-inline" style="margin-right: 4px;">comment</i> Feedback</a>
+                      <a @click="openFeedback()" class="navbar-text navbar-help-text"><i class="material-icons uk-inline" style="margin-right: 4px;">comment</i> Feedback</a>
                     </li>
                   </ul>
                 </div>
@@ -194,6 +194,10 @@
     box-shadow: none;
     border-top-left-radius: 100px;
     border-bottom-left-radius: 100px;
+  }
+
+  .navbar-help-text:hover {
+    color: white !important;
   }
 
   @keyframes shadow-pulse

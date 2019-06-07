@@ -1017,15 +1017,22 @@
                     */
                 } else {
                     // popup saying you should create account
-                    UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #11bb77; font-size: 48px;">person_add</i> <b>Create an account?</b><hr> An account allows you to save this watermark for future use.<br><br> Click "Ok" to create an account or "Cancel" to continue without saving to the cloud.')
+                    UIkit.modal.confirm(`                                                
+                        <div class="uk-modal-header">
+                            <div class="uk-modal-title uk-text-default uk-text-center">Create an Account <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">person_add</i></div>
+                        </div>
+                        <div class="resize-modal-body uk-text-center">
+                            <p style="font-size: 16px;">Save watermarks for future use by creating an account.</p>                            
+                            <img style="height: 180px;" src="/img/illustrations/doodles/take_off.svg"/>                                                
+                        </div>
+                        
+                        `)
                     .then(function () {
                         me.$router.push('register')
                     }, function () {
                         me.saveSuccessful()
                     });                     
                 }
-
-
             }, 
             saveSuccessful() {
 
@@ -2140,7 +2147,6 @@
         padding-top: 10px;
         padding-bottom: 10px;
     }
-
 
     .scroller::-webkit-scrollbar {
         width: 5px;

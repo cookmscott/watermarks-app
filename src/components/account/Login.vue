@@ -34,7 +34,7 @@
             <!-- LOGIN BUTTON -->
             <a @click="login" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="font-size: 16px; border-radius: 2px;"><b>Login</b></a> 
             <div>
-              <span>Don't have an account? </span> <router-link to="/register" class="uk-link">Sign up.</router-link>
+              <span>Don't have an account?&nbsp;</span> <router-link to="/register" class="uk-link">Sign up.</router-link>
             </div>        
           </form>
         </div>

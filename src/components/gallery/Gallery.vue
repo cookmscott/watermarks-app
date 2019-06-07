@@ -1,126 +1,105 @@
 <template>
   <div>
-    <!-- Search Bar -->
-      <div class="body-navbar" uk-sticky="offset: 56;">
-        <div class="uk-container">
-          <div class="uk-animation-slide-top-small uk-animation-fast">  
-            <div class="uk-grid uk-flex-center">
-              <div>
-                <form class="boundary-align uk-search uk-search-default" style="width: 50vw; margin-top: 12px; margin-bottom: 12px;">
-                    <a href="" uk-search-icon></a>
-                    <input class="uk-search-input search-bling" v-model="search" type="search" placeholder="Search Album Name...">                  
-                </form>
-                <div uk-dropdown="pos: bottom-justify; boundary: .boundary-align; boundary-align: true; mode: click; offset: -10" class="search-dropdown">
-                  <ul class="uk-list">
-                    <li v-for="album in filteredAlbums" :key="album.id" class="uk-margin-remove search-dropdown-row"> 
-                      <div uk-grid>
-                        <div class="uk-width-expand"><i class="material-icons uk-inline wm-blue">photo_album</i> {{album.albumName}}</div>
-                        <div class="uk-text-small uk-text-muted">{{album.createdOn}}</div>
-                      </div>                                                                 
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            <div>
-              <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 14px; float: right;">
-                <i class="material-icons">keyboard_arrow_up</i>
-              </a>    
-            </div>  
-            <div>
-              <a @click="loadAlbums" class="uk-icon-button uk-icon" uk-tooltip="title: Refresh; pos: bottom" style="text-decoration: none;  margin-top: 14px; float: right;">
-                <i class="material-icons">refresh</i>
-              </a>    
-            </div>                          
-            </div>                       
-          </div>
-        </div>         
- 
-      </div>   
-    <!-- Gallery Loading -->
-    <div v-show="globalSessionInfo.isLoading.gallery" class="uk-margin-top uk-text-center">
-      <div class="uk-margin-bottom">Loading...</div>
-      <span class="wm-green2"><div uk-spinner></div></span>
-      <!-- cool wave loading animation -->
-      <div class="box centered">        
-        <div v-for="n in 550" :key="n" class="circle"></div>
-      </div>
-    </div> 
-    <!-- Gallery -->
-    <div id="gallery" :class="['uk-container', 'uk-margin-top', 'uk-animation-fast',  {'vue-hidden': globalSessionInfo.isLoading.gallery, 'uk-animation-fade': globalSessionInfo.isLoading.gallery == false}]">        
-      <div v-for="(album, index) in albums" :key="album.id" class="albums">
-        <!-- Album -->
+    
+
+    <!-- Gallery Coming Soon -->
+    <div id="gallery" class="uk-container uk-margin-large-top uk-animation-fade">   
+        <!-- cool wave loading animation -->
         <div>
-          <!-- <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 2;"> this is so hard to get to work with all the other js controlled dom elements :( -->
-          <div class="album-header" style="z-index: 2;">
-            <div class="uk-grid" >
-              <!-- Album Title -->
-              <div class="uk-width-expand" style="margin-bottom: 8px;"><i class="material-icons uk-inline wm-blue">photo_album</i> <b> {{album.albumName}}</b>  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </div>
-              <div class="uk-margin-right">{{album.createdOn}}</div> 
-              <a class="uk-padding-remove uk-margin-remove"><i class="material-icons uk-text-muted">more_vert</i> </a>
-                  <div uk-dropdown="pos: bottom-right" class="uk-padding-remove uk-margin-remove">
-                    <div class="uk-text-small" style="min-height: 30px;">   
-                        <ul class="dropdown-list">
-                          <li @click="renameAlbum(album, index)" class="drop-list-item"><i class="material-icons uk-inline uk-text-muted">create</i> Rename</li>
-                          <li class="drop-list-item"><i class="material-icons uk-inline uk-text-muted">delete_outline</i> Delete Album</li>
-                        </ul>
-                    </div>
-                  </div>                                         
-            </div>
-          </div>
-          <div class="image-container">          
-            <div :id="'lightgallery_' + index" class="fj-gallery">
-              <a v-for="image in album.images" :key="image.id" :href="image" class="fj-gallery-item">
-                <img :src="image"/>          
-              </a>
-            </div>          
-          </div>
+          <h4 class="uk-text-center" style="margin-top: 8vh"><i class="material-icons uk-inline wm-green1">build</i>&nbsp;Coming soon...</h4>
+          <div class="box centered">                    
+            <div v-for="n in 550" :key="n" class="circle"></div>
+          </div>          
         </div>
-        <hr class="hr-fade">
-      </div>      
+          
     </div>
-    <div class="uk-text-center uk-margin-bottom uk-animation-fade">       
-      Refresh albums <span><a @click="loadAlbums" class="uk-icon-button uk-icon" style="text-decoration: none;" uk-tooltip="title: Refresh; pos: bottom"><i class="material-icons">refresh</i></a></span>        
-    </div>    
-  </div>
-<!--        
-        <div class="albums">
-        
-        <div>
-          <div class="album-header" uk-sticky="offset: 138; bottom: true;" style="z-index: 0;">
-            <div class="uk-grid" >
-              <h4 class="uk-width-expand">Demo Album 1  &middot;  <span class="uk-text-small">{{images.length}} images </span> </h4>
+
+    <!-- Gallery -->
+    <div v-show="0" class="this_is_actual_gallery">
+      <!-- Search Bar -->
+        <div class="body-navbar" uk-sticky="offset: 56;">
+          <div class="uk-container">
+            <div class="uk-animation-slide-top-small uk-animation-fast">  
+              <div class="uk-grid uk-flex-center">
+                <div>
+                  <form class="boundary-align uk-search uk-search-default" style="width: 50vw; margin-top: 12px; margin-bottom: 12px;">
+                      <a href="" uk-search-icon></a>
+                      <input class="uk-search-input search-bling" v-model="search" type="search" placeholder="Search Album Name...">                  
+                  </form>
+                  <div uk-dropdown="pos: bottom-justify; boundary: .boundary-align; boundary-align: true; mode: click; offset: -10" class="search-dropdown">
+                    <ul class="uk-list">
+                      <li v-for="album in filteredAlbums" :key="album.id" class="uk-margin-remove search-dropdown-row"> 
+                        <div uk-grid>
+                          <div class="uk-width-expand"><i class="material-icons uk-inline wm-blue">photo_album</i> {{album.albumName}}</div>
+                          <div class="uk-text-small uk-text-muted">{{album.createdOn}}</div>
+                        </div>                                                                 
+                      </li>
+                    </ul>
+                  </div>
+                </div>
               <div>
-                  <li class="uk-margin-small-right">12/07/2019</li>            
-              </div>                                         
+                <a @click="scrollToTop" class="uk-icon-button uk-icon" uk-tooltip="title: To Top; pos: bottom" style="text-decoration: none;  margin-top: 14px; float: right;">
+                  <i class="material-icons">keyboard_arrow_up</i>
+                </a>    
+              </div>  
+              <div>
+                <a @click="loadAlbums" class="uk-icon-button uk-icon" uk-tooltip="title: Refresh; pos: bottom" style="text-decoration: none;  margin-top: 14px; float: right;">
+                  <i class="material-icons">refresh</i>
+                </a>    
+              </div>                          
+              </div>                       
+            </div>
+          </div>         
+  
+        </div>   
+      <!-- Gallery Loading -->
+      <div v-show="globalSessionInfo.isLoading.gallery" class="uk-margin-top uk-text-center">
+        <div class="uk-margin-bottom">Loading...</div>
+        <span class="wm-green2"><div uk-spinner></div></span>
+        <!-- cool wave loading animation -->
+        <div class="box centered">        
+          <div v-for="n in 550" :key="n" class="circle"></div>
+        </div>
+      </div> 
+      <!-- Gallery -->
+      <div id="gallery" :class="['uk-container', 'uk-margin-top', 'uk-animation-fast',  {'vue-hidden': globalSessionInfo.isLoading.gallery, 'uk-animation-fade': globalSessionInfo.isLoading.gallery == false}]">        
+        <div v-for="(album, index) in albums" :key="album.id" class="albums">
+          <!-- Album -->
+          <div>
+            <!-- <div class="album-header" uk-sticky="offset: 128; bottom: true;" style="z-index: 2;"> this is so hard to get to work with all the other js controlled dom elements :( -->
+            <div class="album-header" style="z-index: 2;">
+              <div class="uk-grid" >
+                <!-- Album Title -->
+                <div class="uk-width-expand" style="margin-bottom: 8px;"><i class="material-icons uk-inline wm-blue">photo_album</i> <b> {{album.albumName}}</b>  &middot;  <span class="uk-text-small">{{album.images.length}} images </span> </div>
+                <div class="uk-margin-right">{{album.createdOn}}</div> 
+                <a class="uk-padding-remove uk-margin-remove"><i class="material-icons uk-text-muted">more_vert</i> </a>
+                    <div uk-dropdown="pos: bottom-right" class="uk-padding-remove uk-margin-remove">
+                      <div class="uk-text-small" style="min-height: 30px;">   
+                          <ul class="dropdown-list">
+                            <li @click="renameAlbum(album, index)" class="drop-list-item"><i class="material-icons uk-inline uk-text-muted">create</i> Rename</li>
+                            <li class="drop-list-item"><i class="material-icons uk-inline uk-text-muted">delete_outline</i> Delete Album</li>
+                          </ul>
+                      </div>
+                    </div>                                         
+              </div>
+            </div>
+            <div class="image-container">          
+              <div :id="'lightgallery_' + index" class="fj-gallery">
+                <a v-for="image in album.images" :key="image.id" :href="image" class="fj-gallery-item">
+                  <img :src="image"/>          
+                </a>
+              </div>          
             </div>
           </div>
-          <div class="image-container">
-            <div id="lightgallery" class="image-group" ref="imagesGroup">
-              <a class="image-thumbnail-a" :data-facebook-share-url="image" :data-twitter-share-url="image" :data-pinterest-share-url="image" v-for="(image, key) in images" :key="image.id" :href="image">                    
-                <img :id="'img'+key" class="image-thumbnail" :src="image"/>          
-              </a>    
-            </div>
-          </div>
-        </div>
-        <hr class="hr-fade">
+          <hr class="hr-fade">
+        </div>      
       </div>
+      <div class="uk-text-center uk-margin-bottom uk-animation-fade">       
+        Refresh albums <span><a @click="loadAlbums" class="uk-icon-button uk-icon" style="text-decoration: none;" uk-tooltip="title: Refresh; pos: bottom"><i class="material-icons">refresh</i></a></span>        
+      </div>    
+    </div>
+  </div>
 
-        <div>
-          <div class="album-header" uk-sticky="offset: 138; bottom: true;"  style="z-index: 0;">
-            <div class="uk-grid">
-              <h4 class="uk-width-expand">Demo Album 2  &middot;  <span class="uk-text-small">{{images.length}} images</span></h4>              
-              <legend><span class="uk-text-small">12/01/2018</span></legend>
-            </div>
-          </div>     
-          <div id="lightgallery" class="image-group" ref="imagesGroup">
-            <a class="image-thumbnail-a" :data-facebook-share-url="image" :data-twitter-share-url="image" :data-pinterest-share-url="image" v-for="(image, key) in images" :key="image.id" :href="image">
-              <img :id="'img'+key" class="image-thumbnail" :src="image"/>          
-            </a>    
-          </div>      
-        </div>
-      </div>
-
--->
     <!-- Offcanvas Album Activity -->
     <!--
     <div id="offcanvas-album-activity" class="uk-light" uk-offcanvas="flip: true">
@@ -305,13 +284,15 @@ import 'lg-hash.js';
       
     },
     mounted() {
+      /* Commenting out while Gallery is in "Coming Soon" mode
       // start data load       
       if (this.visitedGallery != true) {
         // this works becuase vue routes are <keep-alive> so data and cache is kept in memory!
         console.log('load the things!')
         this.visitedGallery = true;
-        this.loadAlbums();
+        this.loadAlbums();      
       }      
+      */
     }   
   }
 </script>
@@ -515,5 +496,5 @@ import 'lg-hash.js';
     to {
       transform: rotate(360deg);
     }
-  }  
+  }    
 </style>

@@ -78,7 +78,7 @@
                 <a @click="register" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="font-size: 16px; border-radius: 2px;"><b>Create Watermarks.io Account</b></a>
                 <!-- Back to Login -->
                 <div>
-                  <span>Have an account?</span> <router-link to="/login" class="uk-link">Log in.</router-link>
+                  <span>Have an account?&nbsp;</span> <router-link to="/login" class="uk-link">Log in.</router-link>
                 </div>        
               </form>
             </div>
@@ -161,7 +161,7 @@ import firebase from 'firebase'
                 )
               }
             }
-            img.src = me.initialsImg(me.name, 20)              
+            img.src = me.initialsImg(me.name, 40)              
           },
           function(err) {
             UIkit.notification({message: err.message, status: 'danger', pos: 'bottom-center'})
@@ -170,9 +170,9 @@ import firebase from 'firebase'
       },
       initialsImg: function(name, size) {
         name = name || '';
-        size = size || 20;
+        size = size || 40;
         var colours = [
-          "#1FB58F"
+          "#22CAA3"
         ],
         nameSplit = String(name)
         .toUpperCase()
