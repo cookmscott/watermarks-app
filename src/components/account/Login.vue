@@ -84,6 +84,9 @@
           function(err) {
             // error
             UIkit.notification({message: '<i class="material-icons uk-inline wm-red">call_missed</i> Issue logging in: <br>' + err.message, pos: 'bottom-center'})
+            // shake div
+            
+
           }
         )
       }

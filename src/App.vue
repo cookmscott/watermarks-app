@@ -248,6 +248,7 @@ export default {
   html { 
     overflow-y: scroll; 
     background: #E4E4E4;
+    height: 100%;
   }
 
   /* for lightgallery.js */

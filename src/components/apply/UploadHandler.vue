@@ -35,11 +35,11 @@
                             <li>
                                 <a id="somethingelse" class="uk-accordion-title resize-accordian-title" href="#">Advanced</a>
                                 <div class="uk-accordion-content">
-                                    <div class="uk-form-controls uk-margin">
-                                        <label class="uk-form-label" for="form-horizontal-text">Custom Size:</label>
-                                        <input v-model="maxXY" class="uk-input uk-form-small" id="form-horizontal-text" type="text" placeholder="...px">
-                                    </div>
-                                    <div class="uk-margin">
+                                    <div class="uk-form-controls uk-form-width-small uk-margin">
+                                        <label class="uk-form-label" for="form-horizontal-text">Custom Size (px):</label>
+                                        <input v-model="maxXY" class="uk-input" id="form-horizontal-text" type="text" placeholder="...px">
+                                    </div>                                
+                                    <div style="margin-bottom: 20px;">
                                         <label class="uk-form-label" for="form-horizontal-text">Export Quality:</label>
                                         <div class="uk-flex">
                                             <div class="uk-width-2-3 uk-margin-auto-vertical">
@@ -71,14 +71,11 @@
     // import worker from 'workerize-loader!../../assets/js/jimp-worker.js'
     import {fit} from '../../assets/js/fitters/fit.js'
     import {fitTiled} from '../../assets/js/fitters/fitTiled.js'
+    import {resizeImage} from '../../assets/js/fitters/resizeImage.js'
     require('jimp/browser/lib/jimp');
     const Jimp = window.Jimp;
     const base64_arraybuffer = require('base64-arraybuffer/lib/base64-arraybuffer.js');
-    const EXIF = require('exif-js')    
-    // pica option 1: 
-        const pica = require("pica/dist/pica")({ features: [ 'js', 'wasm', 'ww'] }); // < this creates web worker for some reason
-    // webworkify is used by pica so it might need to be loaded in this component for it to thread 
-    // https://github.com/nodeca/pica/blob/e12af7c3a4d47db0537688e924dc304d6296f75e/dist/pica.js#L1796-L1817
+    // const EXIF = require('exif-js')    
     require('webworkify')
 
     export default {
@@ -168,21 +165,24 @@
                 Vue.set(this.globalSessionInfo, 'appliedWatermark', false) 
                 Vue.set(this.globalSessionInfo, 'appliedWatermarkIndex', null)                
             },
-            asyncImageLoadStarter: function(files) {
+            asyncImageLoadStarter: function() {
                 // 
                 // ~~    ASYNC PICA IMPORT    ~~
-                //                
-               console.log('start asyncImageLoadStarter')
-                // jonesin
-                window.URL = window.URL || window.webkitURL;
+                //   
+                
+                /* this section adds a blank json element into the globalImages.uploadedImages array which is the first step of import
+                it then kicks off asyncImageProcessing                
+                */
+
+                console.log('start asyncImageLoadStarter')
                 var me;
                 me = this; // ref vue instance from inside functions that declare their own scope
 
                 // pick first image in working list to process
                 // the "async pica import" will be one at a time, sequentially starting at pos 0
-                    let idx = this.workingFileList[0]
-                    this.workingFileList.splice(0, 1);
-                    var file = this.FileList[idx]; // needs to be original file list for security reasons, this could also be files[idx]                                   
+                let idx = this.workingFileList[0]
+                this.workingFileList.splice(0, 1);
+                var file = this.FileList[idx]; // needs to be original file list for security reasons, this could also be files[idx] (would need to add as param of asyncImageLoadStarter: function(files))                                  
 
                 // NEED TO ADD IMG EXT CHECK !!! OMG OMG OMG OMG OMG OMG WOW OMG SCOTT OMG
                     // OMGSCOTT
@@ -223,212 +223,63 @@
                 // can be easily created by taking the base64 string in the dataURL and encoding it
                 reader.readAsDataURL(file);   
                 */
-                me.asyncImageProcessing(window.URL.createObjectURL(file), idx)
+                window.URL = window.URL || window.webkitURL;
+                let imgURL = window.URL.createObjectURL(file)
+                me.asyncImageProcessing(imgURL, idx)
 
             },
-            asyncImageProcessing: function(fileData, idx) {
+            asyncImageProcessing: function(imgURL, idx) {
                 var me;
                 me = this; // ref vue instance from inside functions that declare their own scope
+                
                 const totalNumPhotos = this.globalImages.uploadedImages.length - 1; // always last object in array, its reactive so its always the "next" avail increment
 
-                // ** KEEPING EXIF separate for now because it doesn't easily work with ObjectURL ... you need to create a src image or imgBuff to process whic seems redundant and slow
+                // ** KEEPING EXIF separate for now because it doesn't easily work with ObjectURL ... you need to create a src image or imgBuff to process which seems redundant and slow
                 // e.target.result is dataURL which has some meta junk in the beginning before the base64 string
                 // this needs to be removed and an array buffer needs to be used both for jimp + exif extract
                 // every other image ref should be in base64 becuase its easier and more standard to deal with
-                    
-                    // let imgBuff = base64_arraybuffer.decode(fileData.replace(/^data:image\/[a-z]+;base64,/, ""))          
-                
+                // let imgBuff = base64_arraybuffer.decode(fileDaimgURLta.replace(/^data:image\/[a-z]+;base64,/, ""))          
                 // save exif (btw this is kinda slow... like 7% of processing time probably)
-                    
-                    // Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'exif', EXIF.readFromBinaryFile(imgBuff))
+                // Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'exif', EXIF.readFromBinaryFile(imgBuff))
                 
-                if (me.globalSessionInfo.compressOnImport) {
-                    //
-                    // PICA - Resize on import option #1 (faster than jimp but quality is meh and i cant figure out webworkers)
-                    //                
+                if (me.globalSessionInfo.compressOnImport) {                                                                                            
+                    resizeImage(imgURL, me.maxXY, me.imageQuality)
+                    .then(result => {
+                        // result[0] = resizedImgURL (url), result[1] = imgDims (object)
+                        
+                        // update thumbnailURL with resized image (returned by module function)
+                        Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', result[0])   
+                        // take new image dimensions and update globalImages
+                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'height', result[1].oldHeight)
+                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'width', result[1].oldWidth)
+                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledHeight', result[1].newHeight)
+                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledWidth', result[1].newWidth)  
+                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'aspectRatio', result[1].aspectRatio)   
+                        // mark that image has been scaled
+                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'isScaled', true)
 
-                    console.log('compressOnImport: true')
-
-                    var image, oldWidth, oldHeight, newWidth, newHeight, canvas, newDataUrl, newThumbnailURL, wm;
-
-                    // Provide default values
-                    var imageType = imageType || "image/jpeg";
-
-                    // Create a temporary image so that we can compute the height of the downscaled image.
-                    // then create a canvas for Pica to process on
-                    const srcImage = new Image()
-                    srcImage.src = fileData
-                    
-                    srcImage.onload = function() {
-                        oldWidth = srcImage.width;
-                        oldHeight = srcImage.height;
-                        let maxSide = parseInt(me.maxXY)
-                        // landscape
-                        if (oldWidth > maxSide && oldWidth > oldHeight) {
-                            newWidth = maxSide;
-                            newHeight = Math.floor(oldHeight / oldWidth * newWidth);                            
-                            Vue.set(me.globalImages.uploadedImages[idx].properties, 'isScaled', true) 
-                        // portrait
-                        } else if (oldHeight > maxSide && oldHeight > oldWidth) {
-                            newHeight = maxSide;
-                            newWidth = Math.floor(oldWidth / oldHeight * newHeight);
-                            Vue.set(me.globalImages.uploadedImages[idx].properties, 'isScaled', true) 
-                        // square
-                        } else if (oldHeight === oldWidth && oldHeight > maxSide) {
-                            newHeight = maxSide;
-                            newWidth = maxSide;
-                            Vue.set(me.globalImages.uploadedImages[idx].properties, 'isScaled', true) 
-                        // do not scale
+                        // kick of next import
+                        if (me.workingFileList.length > 0) {
+                            me.asyncImageLoadStarter();
                         } else {
-                            newWidth = oldWidth;
-                            newHeight = oldHeight;                            
-                        }  
-
-                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'height', oldHeight)
-                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'width', oldWidth)
-                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledHeight', newHeight)
-                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledWidth', newWidth)  
-                        Vue.set(me.globalImages.uploadedImages[idx].properties, 'aspectRatio', oldWidth/oldHeight)   
-                                        
-
-                        const tmpCanvas = document.createElement('canvas')
-                        const tmpContext = tmpCanvas.getContext('2d')
-
-                        tmpCanvas.height = newHeight;
-                        tmpCanvas.width = newWidth;
-
-                        pica
-                            .resize(srcImage, tmpCanvas, {
-                                alpha: true,
-                                quality: 3,
-                                unsharpAmount: 50,
-                                unsharpRadius: 0.6,
-                                unsharpThreshold: 40,
-                                })
-
-                            // Option 1 ..... 
-                            .then(result => {
-                                if (me.globalSessionInfo.hasFavorite) {
-                                    /* okay... this is pretty nasty but let me waste precious kb for this comment :) 
-                                    fit() takes a bit of time and there are a series of callbacks that take place because certain shit needs to happen in order.
-                                    The fit() function takes json as input which needs to be loaded via fabric's loadFromJSON class. I need to use this class's callback
-                                    to ensure that all images (like logos) are loaded/rendered before proceeding to grabbing objects and arranging them. Once my scaling/arranging
-                                    is done I call my own callback on fit() to tell below "i'm done". That is the dataurl UGH which means i then need to behindthescenes render it to an Image() 
-                                    and use image.onload() callback to be able to draw it to my other canvas ... this is total canvasception and can probably be optimized
-                                    */
-
-                                    // First save resized image to thumbnailURL incase user selects a different watermark
-                                    // newThumbnailURL = tmpCanvas.toDataURL(imageType, me.imageQuality/100); // everything in thumbnailURL and dataURL should be blobs
-                                    tmpCanvas.toBlob(function(blob){
-                                        newThumbnailURL = URL.createObjectURL(blob);
-                                        Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', newThumbnailURL)                                
-                                    }, imageType, me.imageQuality/100);
-                                    
-
-                                    // THEN apply Favorite WM by 1.) FIT() 2.) COMPOSITE() 3.) EXPORT
-                                    var wmImage = new Image();
-                                    
-                                    let wmIdx = me.globalSessionInfo.favoriteIndex                                    
-                                    // FIT                                    
-                                    if (me.globalMarks.savedMarks[wmIdx].watermarkType === 'full') {
-                                        fit(me.globalMarks.savedMarks[wmIdx].json, me.globalMarks.savedMarks[wmIdx].origWidth, me.globalMarks.savedMarks[wmIdx].origHeight, newWidth, newHeight, 'png', null, null, function(result) {
-                                            Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'watermark', result)
-                                            var wmImage = new Image();
-                                            wmImage.src = result;
-                                            wmImage.onload = function() {
-                                                // this is taking advantage of the canvas already being created... fit just the png and then add it to the already resized user image/canvas
-                                                tmpContext.drawImage(wmImage, 0, 0);
-                                                // Save/Export to globalImages.dataURL since this is what will be exported (user doesn't get option to resize again)
-                                                // newDataUrl = tmpCanvas.toDataURL(imageType, me.imageQuality/100); << not using dataurl
-                                                tmpCanvas.toBlob(function(blob){
-                                                    newDataUrl = URL.createObjectURL(blob);          
-                                                    Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'dataURL', newDataUrl)
-                                                }, imageType, me.imageQuality/100);
-                                                
-                                            }
-                                        });
-                                    }
-                                    // FIT TILED
-                                    if (me.globalMarks.savedMarks[wmIdx].watermarkType === 'tiled') {
-                                        fitTiled(me.globalMarks.savedMarks[wmIdx].tiledProperties, me.globalMarks.savedMarks[wmIdx].origWidth, me.globalMarks.savedMarks[wmIdx].origHeight, newWidth, newHeight, 'png', null, null, function(result) {
-                                            Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'watermark', result)
-                                            var wmImage = new Image();
-                                            wmImage.src = result;
-                                            wmImage.onload = function() {
-                                                // this is taking advantage of the canvas already being created... fit just the png and then add it to the already resized user image/canvas
-                                                tmpContext.drawImage(wmImage, 0, 0);
-                                                // Save/Export to globalImages.dataURL since this is what will be exported (user doesn't get option to resize again)
-                                                // newDataUrl = tmpCanvas.toDataURL(imageType, me.imageQuality/100);
-                                                tmpCanvas.toBlob(function(blob){
-                                                    newDataUrl = URL.createObjectURL(blob);     
-                                                    Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'dataURL', newDataUrl)                                                    
-                                                }, imageType, me.imageQuality/100);
-                                                
-                                            }
-                                        }); 
-                                    }
-
-
-                                } else {
-                                    // Save/Export to globalImages.dataURL since this is what will be exported (user doesn't get option to resize again)
-                                    // Note that the thumbnailURL will still be an ObjectURL but dataURL is filled and ready for export
-                                    // newDataUrl = tmpCanvas.toBlob(imageType, me.imageQuality/100);
-                                    tmpCanvas.toBlob(function(blob){
-                                        newDataUrl = URL.createObjectURL(blob);  
-                                        Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', newDataUrl)                                    
-                                    },imageType, me.imageQuality/100)
-
-                                    
-                                }
-
-                                // kick of next import
-                                if (me.workingFileList.length > 0) {
-                                    me.asyncImageLoadStarter();
-                                } else {
-                                    console.log('Finished uploading user images.')
-                                    // finish progress bar
-                                    me.finishProgress();
-                                }
-                                
-                            })    
-                            
-                            // Option 2.......
-                            
-                            /* ez way
-                            .then(result => pica.toBlob(result, imageType, me.imageQuality/100))
-                            .then(blob => {
-                                
-                                let url = URL.createObjectURL(blob);
-                                Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', url)      
-
-                                // kick of next import
-                                if (me.workingFileList.length > 0) {
-                                    me.asyncImageLoadStarter();
-                                } else {
-                                    console.log('Finished uploading user images.')
-                                    // finish progress bar
-                                    me.finishProgress();
-                                }
-                            });
-                            */
-                            
-
-                        }        
+                            console.log('Finished uploading user images.')
+                            // finish progress bar
+                            me.finishProgress();
+                        } 
+                    })                                
                 } else {
                     //
                     // Import raw image files, no resize
                     //
 
-                    console.log('compressOnImport: false')
-
                     const srcImage = new Image()
-                    srcImage.src = fileData
+                    srcImage.src = imgURL
                     srcImage.onload = function() {
                         Vue.set(me.globalImages.uploadedImages[idx].properties, 'height', srcImage.height)
                         Vue.set(me.globalImages.uploadedImages[idx].properties, 'width', srcImage.width)
                         Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledHeight', srcImage.height)
                         Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledWidth', srcImage.width)       
-                        Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', fileData)
+                        Vue.set(me.globalImages.uploadedImages[totalNumPhotos], 'thumbnailURL', imgURL)
                     }                    
 
                     // kick of next import
@@ -438,17 +289,15 @@
                         console.log('Finished uploading user images.')
                         // Finish progress bar
                         me.finishProgress();
+
                         // Apply Favorite
-                        /* this is slightly different than pica import because files are ObjectURL and import super fast
-                        pica has a pre-made canvas so I take advantage of that there.. this is a more straightforward application:
-                        1) files finsh importing 2) if there's a favorite, go through standard application process */
+                        /*
                         if (me.globalSessionInfo.hasFavorite) {
                             setTimeout(function(){ 
                                 me.$parent.applyWatermark(me.globalSessionInfo.favoriteIndex)
                             }, 800);
                         }
-
-                                              
+                        */                
                     }
                 }        
             },
@@ -583,7 +432,10 @@
     .resize-accordian-title {
         background-color: rgb(240, 240, 240);
         padding: 10px 8px 10px 18px;
-    
+    }
+
+    .uk-accordion-content {
+        border-bottom: 1px solid rgb(240, 240, 240);
     }
 
 </style>

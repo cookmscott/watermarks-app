@@ -7,8 +7,8 @@
       <!-- ACCORDIAN -->
       <ul uk-accordion="multiple: true">
         <!-- RENAME -->
-        <li>
-          <a class="uk-accordion-title uk-text-muted" v-bind:style="{ color: activeColor}" href="#">Rename</a>
+        <li class="">
+          <a class="uk-accordion-title uk-text-muted" v-bind:style="{color: activeRenameColor}" href="#">Rename</a>
           <div class="uk-accordion-content">
             <toggle-button class="uk-float-right " v-model="renameSlider" color="#2dde98" :disabled="true" :height="16" :width="40" :sync="true" :labels="true"/>
             <label class="uk-form-label uk-text-muted" for="form-stacked-text">File Name:</label>                  
@@ -45,38 +45,34 @@
           <hr>
         </li>        
         <li>
-          <a class="uk-accordion-title uk-text-muted" href="#">Resize</a>
+          <a class="uk-accordion-title uk-text-muted" :class="[{'wm-green2': maxXY}]" href="#">Resize</a>
           <div class="uk-accordion-content">
             <!-- DISABLE RESIZE -->
             <label v-if="globalSessionInfo.compressOnImport == true" class="uk-form-label uk-text-muted">Images have already been resized on import.</label>
             <div v-else class="resizeAccordian"> 
               <!-- SIZE -->
               <div class="uk-margin">
-                <label class="uk-form-label" for="form-horizontal-text">Size:</label>
+                <label class="uk-form-label uk-text-muted" for="form-horizontal-text">Longest Side:</label>
                 <div class="uk-flex">
                   <div class="uk-form-controls">
-                    <input class="uk-input uk-form-small" id="form-horizontal-text" type="text" placeholder="... px">
+                    <input v-model="maxXY" class="uk-input uk-form-small" id="form-horizontal-text" type="text" placeholder="... px">
                   </div>
                   <div class="uk-form-controls uk-margin-small-left uk-margin-auto-vertical">
-                    <a href="" uk-icon="lock"></a>
-                  </div>
-                  <div class="uk-form-controls uk-margin-small-left">
-                    <input class="uk-input uk-form-small" id="form-horizontal-text" type="text" placeholder="... px">
+                    <a @click.prevent href="#" style="color: gray;" uk-icon="question"></a>
+                    <div uk-dropdown="pos: bottom-right; delay-show: 400;" class="uk-padding-small uk-text-small" style="border-radius: 5px; width: 84px;">The longest edge of your images will be resized to this value.</div>
                   </div>
                 </div>
               </div>
               <!-- PRESET -->
               <div class="uk-margin">
-                <label class="uk-form-label" for="form-horizontal-text">Preset:</label>
-                <div uk-form-custom="target: true" class="uk-form-custom">
-                  <select>
-                    <option value="">Select...</option>
-                    <option value="1">Option 01</option>
-                    <option value="2">Option 02</option>
-                    <option value="3">Option 03</option>
-                    <option value="4">Option 04</option>
-                  </select>
-                  <span class="uk-select uk-form-small uk-form-width-medium">Original Photo Quality</span>
+                <label class="uk-form-label uk-text-muted" for="form-horizontal-text">Preset:</label>
+                <div class="uk-margin">
+                    <select v-model="maxXY" style="width: 210px; background-color: #393939;" class="uk-select uk-form-small">
+                        <option value="400">400px - Mobile</option>
+                        <option value="800">800px - Web</option>
+                        <option value="1280">1280px - Desktop</option>
+                        <option value="1920">1920px - Very Large <span class="uk-text-small"><i>(slower)</i></span></option>
+                    </select>
                 </div>
               </div>
               <!-- QUALITY -->
@@ -105,12 +101,12 @@
                   <img src="/img/illustrations/file_types/jpg_icon.png" width="50px">
                 </div>
               </a>
-              <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'png'}]" @click="choosenFileType = 'png'">
+              <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'png'}]" @click.prevent="">
                 <div class="uk-padding-small">
                   <img src="/img/illustrations/file_types/png_icon.png" width="50px">
                 </div>
               </a>
-              <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'bmp'}]" @click="choosenFileType = 'bmp'">
+              <a :class="['file-type-export', {'file-type-active': this.choosenFileType === 'bmp'}]" @click.prevent="">
                 <div class="uk-padding-small">
                   <img src="/img/illustrations/file_types/bmp_icon.png" width="50px">
                 </div>
@@ -120,7 +116,7 @@
           <hr>
         </li>
       </ul>
-      <!-- Upload to Cloud Toggle -->
+      <!-- Upload to Cloud Toggle 
       <table @click="uploadToCloudToggleFunc" class="uk-table uk-table-small uk-table-hover uk-width-3-3 uk-text-small uk-text-muted uk-margin-remove noselect" style="cursor: pointer;">
         <tbody>                        
             <tr>
@@ -135,17 +131,6 @@
             <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" id="form-horizontal-text" autocomplete="off" v-model="choosenAlbumName" type="text" placeholder="Untitled">            
         </div>
       </div>        
-
-      <!--
-      <a @click="uploadToCloudToggleFunc" style="text-decoration: none !important;">
-        <div uk-grid>
-          <div class="uk-text-small uk-text-muted">
-            <i class="material-icons uk-inline">cloud_upload</i> Upload to Cloud Gallery 
-          </div>
-          <div class="uk-width-expand">
-            <toggle-button class="uk-float-right " v-model="uploadToCloud" color="#2dde98" :disabled="false" :height="16" :width="34" :sync="true" :labels="false"/>          </div>        
-        </div>      
-      </a>
       -->
 
       <!-- Export Multi -->
@@ -189,11 +174,13 @@
         choosenFolderName: '',
         choosenAlbumName: '',
         renameSlider: false,
-        activeColor: null,
+        activeRenameColor: null,
+        activeResizeColor: null,
         choosenFileType: 'jpg',
         qualityValueSlider: 100,
         uploadToCloud: false,
         highlightRed: false,
+        maxXY: ""
       }
     },
     methods: {
@@ -661,16 +648,24 @@
       'choosenFileName': function() {
           if (this.choosenFileName) {
             this.renameSlider = true;
-            this.activeColor = '#11BB77 !important';
+            this.activeRenameColor = '#11BB77 !important';
           }
 
           if (this.choosenFileName === "") {
             this.renameSlider = false;
-            this.activeColor = ''
+            this.activeRenameColor = ''
           }
 
           this.$refs.fileNameTextBox.focus();
-      }      
+      },
+      'maxXY': function() {
+          if (Number.isInteger || "") {
+            return
+          } else {
+            console.log('bad')
+          }
+
+      }               
     }
   }
 </script>
@@ -690,5 +685,9 @@
     transition: background-color 0.4s ease;
     background-color: #11bb77;
     pointer-events: none;
+  }
+
+  .wm-green2 {
+    color: #11bb77 !important;
   }
 </style>
