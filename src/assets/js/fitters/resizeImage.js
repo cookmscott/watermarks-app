@@ -51,11 +51,11 @@ const resizeImage = (imgURL, maxSide, imageQuality) => {
             }  
 
             let imgDims = {
-                oldHeight: oldHeight,
-                oldWidth: oldWidth,
-                newHeight: newHeight,
-                newWidth: newWidth,
-                aspectRatio: oldWidth/oldHeight
+                oldHeight: Number(oldHeight),
+                oldWidth: Number(oldWidth),
+                newHeight: Number(newHeight),
+                newWidth: Number(newWidth),
+                aspectRatio: Number(oldWidth/oldHeight)
             }
                             
             const tmpCanvas = document.createElement('canvas')

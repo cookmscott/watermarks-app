@@ -48,7 +48,7 @@
           <a class="uk-accordion-title uk-text-muted" :class="[{'wm-green2': maxXY}]" href="#">Resize</a>
           <div class="uk-accordion-content">
             <!-- DISABLE RESIZE -->
-            <label v-if="globalSessionInfo.compressOnImport == true" class="uk-form-label uk-text-muted">Images have already been resized on import.</label>
+            <label v-if="globalSessionInfo.compressOnImport == true" class="uk-form-label uk-text-muted">Images have already been resized.</label>
             <div v-else class="resizeAccordian"> 
               <!-- SIZE -->
               <div class="uk-margin">
@@ -152,6 +152,8 @@
 <script>
   import Vue from 'vue'
 
+  import {resizeImage} from '../../assets/js/fitters/resizeImage.js'
+
   // NPM Modules 
   import JSZip from 'jszip'
   import vueSlider from 'vue-slider-component'  
@@ -180,10 +182,64 @@
         qualityValueSlider: 100,
         uploadToCloud: false,
         highlightRed: false,
+        workingFileList: [],
         maxXY: ""
       }
     },
     methods: {
+      resizeAllImages() {
+        var me;
+        me = this;
+
+        // throw up "Resizing" notification        
+        this.$notify({
+            title: 'Resizing',
+            group: 'applying',
+            duration: 100000,
+            data: {length: me.globalImages.uploadedImages.length}
+        });
+        
+        // create array [0,1,2...] of total number of iamges
+        this.workingFileList = Array.apply(null, {length: me.globalImages.uploadedImages.length}).map(Number.call, Number);
+
+        async function processResizeImages(array) {
+          for (const idx of array) {
+            // update counter for notification to tell user which image is being processed
+            Vue.set(me.globalSessionInfo, 'counterIndex', idx)
+
+            // await result... will return: result[0] = resizedImgURL (url), result[1] = imgDims (object)
+            var result = await resizeImage(me.globalImages.uploadedImages[idx].thumbnailURL, me.maxXY, me.imageQuality)
+                    
+            // update thumbnailURL with resized image (returned by module function)
+            Vue.set(me.globalImages.uploadedImages[idx], 'thumbnailURL', result[0])   
+            // take new image dimensions and update globalImages
+            Vue.set(me.globalImages.uploadedImages[idx].properties, 'height', result[1].oldHeight)
+            Vue.set(me.globalImages.uploadedImages[idx].properties, 'width', result[1].oldWidth)
+            Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledHeight', result[1].newHeight)
+            Vue.set(me.globalImages.uploadedImages[idx].properties, 'scaledWidth', result[1].newWidth)  
+            Vue.set(me.globalImages.uploadedImages[idx].properties, 'aspectRatio', result[1].aspectRatio)   
+            // note images in session have already been resized
+            Vue.set(me.globalSessionInfo, 'compressOnImport', true) 
+            // mark that image has been scaled
+            Vue.set(me.globalImages.uploadedImages[idx].properties, 'isScaled', true)                           
+          }
+          // DONE. Clear notifications
+          me.$notify({
+              group: 'applying',
+              type: 'info',
+              clean: true,
+          });                    
+
+          // Check if watermarks.. if so, apply
+
+          // resize + apply are done... move to export
+          me.exportImagesProcess()
+        }  
+        
+        // run it
+        processResizeImages(this.workingFileList)
+        
+      },
       exportImagesStart() {
         var me;
         me = this;
@@ -196,6 +252,8 @@
     
         // delaying export process to give vue time to change DOM
         setTimeout(() => {
+          
+          // start "exporting" notification
           me.$notify({
               title: 'Exporting ',
               group: 'exporting',
@@ -203,7 +261,15 @@
               duration: 100000
           });   
 
-          this.exportImagesProcess()
+          // resize if selected    
+          if (this.maxXY) {
+            this.resizeAllImages()
+          } else {
+            this.exportImagesProcess()
+          }
+          
+          
+          
         }, 100)
 
         // Start Upload
@@ -337,20 +403,9 @@
 
         var zip = new JSZip();    
 
-        /* BASE 64
-        // image must be pure Base64, not dataURL representation 
-        for (let i = 0; i <  this.globalImages.uploadedImages.length; i++) {
-          // user selected watermark if dataURL is populated:
-          if (this.globalImages.uploadedImages[i].dataURL) {
-            zip.file(this.formattedFileName(i), this.globalImages.uploadedImages[i].dataURL.replace(/^data:image\/[a-z]+;base64,/, ""), {base64: true});
-          } else {
-            zip.file(this.formattedFileName(i), this.globalImages.uploadedImages[i].thumbnailURL.replace(/^data:image\/[a-z]+;base64,/, ""), {base64: true});
-          }
-          
-        }
-        */
-
-        // blob
+        // BASE 64 https://bitbucket.org/snippets/integrateus/8A69Lj
+        
+        // Using dataURL
         for (let i = 0; i <  this.globalImages.uploadedImages.length; i++) {
           // user selected watermark if dataURL is populated:
           if (this.globalImages.uploadedImages[i].dataURL) {
@@ -359,8 +414,9 @@
             var exportImage = this.globalImages.uploadedImages[i].thumbnailURL
           }
 
+          // zip.js requires binary for zipping.. this converts objectURL into binary data
           function urlToPromise(url) {
-          return new Promise(function(resolve, reject) {
+            return new Promise(function(resolve, reject) {
               JSZipUtils.getBinaryContent(url, function (err, data) {
                   if(err) {
                       reject(err);
@@ -372,9 +428,7 @@
           }
           zip.file(me.formattedFileName(i), urlToPromise(exportImage), {binary:true});
         }
-
-   
-
+  
         // set default folder name if not set by user
         if (this.choosenFolderName === '' || this.choosenFolderName === null) {
           this.choosenFolderName = 'Watermark Photos'

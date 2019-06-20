@@ -106,7 +106,7 @@
           Vue.set(me.globalSessionInfo, 'appliedWatermarkIndex', idx)       
 
             // start notification  
-            Vue.set(me.globalSessionInfo, 'applyingToWatermarkIndex', 0)            
+            Vue.set(me.globalSessionInfo, 'counterIndex', 0)            
             me.$notify({
                 title: 'Applying',
                 group: 'applying',
@@ -165,7 +165,7 @@
           var imageNumberArray = Array.apply(null, {length: me.globalImages.uploadedImages.length}).map(Number.call, Number) //makes simple array [0,1,2,...]
           async function processComposites() {
             for (const nImg of imageNumberArray) {
-              Vue.set(me.globalSessionInfo, 'applyingToWatermarkIndex', nImg)
+              Vue.set(me.globalSessionInfo, 'counterIndex', nImg)
               // await simpleComposite to complete
               var result = await simpleComposite(nImg)                  
               // then set values                  

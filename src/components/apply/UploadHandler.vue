@@ -84,7 +84,7 @@
             return {
                 arrayBuffer: [],
                 compressOnImport: false,
-                totalSizeBeforeCompression: 10, //mb
+                totalSizeBeforeCompression: 100, //mb
                 totalLength: 0,
                 totalUploadSize: 0,
                 workingFileList: [], 

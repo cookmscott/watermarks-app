@@ -50,20 +50,20 @@
       </notifications>      
       <!-- loaded -->
       <notifications group="loaded" width="215px" position="bottom left"></notifications>  
-      <!-- used in sideBarTemplate apply to display x of total being loaded to user -->
+      <!-- used in sideBarTemplate apply to display x of total being applied to user -->
       <notifications group="applying" width="215px" position="bottom left">
         <template slot="body" slot-scope="props">
           <div class="notification-card">
             <div> 
               <a class="title">
                 {{props.item.title}}
-                <span v-html="globalSessionInfo.applyingToWatermarkIndex + 1"></span>
+                <span v-html="globalSessionInfo.counterIndex + 1"></span>
                 <span> of {{props.item.data.length}} </span>
                 <div uk-spinner class="wm-green2" style="float: right"></div>
               </a>
               <a class="close" @click="props.close">
               </a>              
-              <div class="notification-body" v-html="globalImages.uploadedImages[globalSessionInfo.applyingToWatermarkIndex].fileName">
+              <div class="notification-body" v-html="globalImages.uploadedImages[globalSessionInfo.counterIndex].fileName">
               </div>
             </div>
           </div>
