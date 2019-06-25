@@ -67,7 +67,7 @@ const resizeImage = (imgURL, maxSide, imageQuality) => {
             .resize(srcImage, tmpCanvas, {
                 alpha: true,
                 quality: 3,
-                unsharpAmount: 50,
+                unsharpAmount: 0,
                 unsharpRadius: 0.6,
                 unsharpThreshold: 40,
             })

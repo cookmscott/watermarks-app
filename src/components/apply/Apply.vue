@@ -43,7 +43,7 @@
       <!-- EXPORT OFF-CANVAS -->
       <div id="offcanvas-flip" uk-offcanvas="flip: true; overlay: true">
         <!-- EXPORT COMPONENT -->
-        <export-apply></export-apply>
+        <export-apply ref="exportApply"></export-apply>
       </div>
     </div>
   </div>
@@ -75,15 +75,17 @@
       'export-apply': ExportApply
     },
     methods: {
-      applyWatermark(index) {
-
+      applyWatermark(index, mode) {
+        console.log('THIS IS THE MODE: ', mode)
+        console.log('this is the index: ', index)
+        
         /* THIS IS THE MEAT AND POTATOES */
 
         var me;
         me = this;
 
-        // if watermark in sidebar is clicked, but no images are imported... return and do nothing
-        if (me.globalImages.uploadedImages.length === 0 || me.globalImages.uploadedImages.length === null || me.globalSessionInfo.appliedWatermarkIndex === index) {
+        // if watermark in sidebar is clicked, but no images are imported... return and do nothing | this does not apply to exporting (export will not show unless images are imported)
+        if ((mode === 'apply' || mode === null) && (me.globalImages.uploadedImages.length === 0 || me.globalImages.uploadedImages.length === null || me.globalSessionInfo.appliedWatermarkIndex === index)) {
           return
         }
 
@@ -114,8 +116,7 @@
                 data: {length: this.globalImages.uploadedImages.length}
             });  
 
-          function simpleComposite(nImg) {                
-            
+          function simpleComposite(nImg) {                            
             // comment above processComposites() explains how this promise is used
             return new Promise ((resolve, reject) => {
 
@@ -173,11 +174,26 @@
               Vue.set(me.globalImages.uploadedImages[nImg], 'watermark', result.watermark)
               Vue.set(me.globalSessionInfo, 'appliedWatermark', true)                  
 
-              if (nImg === imageNumberArray[imageNumberArray.length-1]) {
-                me.finishApplying()
+              if (nImg === imageNumberArray[imageNumberArray.length-1]) {       
+                // clear "applying x of y" card and say complete
+                me.$notify({
+                    group: 'applying',
+                    clean: true,
+                });   
+                
+                if (mode === 'apply' || mode == null) {
+                  // user selecting watermark
+                  me.finishApplying()
+                } else {
+                  // user exporting
+                  me.$refs.exportApply.exportImagesProcess()
+                  console.log('export image process invoked from apply.vue')
+                }                                                
               }                      
             }
           }
+          // processcomposite end
+
           // timeout is to allow for selectedId to set active css / start some stuff, etc so its not visually choppy with things crunching away at the get-go
           setTimeout(function(){ 
             processComposites()                 
@@ -185,12 +201,6 @@
         } 
       },
       finishApplying() {        
-        // clear "applying x of y" card and say complete
-        this.$notify({
-            group: 'applying',
-            clean: true,
-        });
-
         this.$notify({
             title: 'Complete! <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>',
             text: 'Processed ' + this.globalImages.uploadedImages.length + ' images',

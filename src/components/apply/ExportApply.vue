@@ -50,6 +50,18 @@
             <!-- DISABLE RESIZE -->
             <label v-if="globalSessionInfo.compressOnImport == true" class="uk-form-label uk-text-muted">Images have already been resized.</label>
             <div v-else class="resizeAccordian"> 
+              <!-- PRESET -->
+              <div class="uk-margin">
+                <label class="uk-form-label uk-text-muted" for="form-horizontal-text">Preset:</label>
+                <div class="">
+                    <select v-model="maxXY" style="width: 210px; background-color: #393939;" class="uk-select uk-form-small">
+                        <option value="400">400px - Mobile</option>
+                        <option value="800">800px - Web</option>
+                        <option value="1280">1280px - Desktop</option>
+                        <option value="1920">1920px - Very Large <span class="uk-text-small"><i>(slower)</i></span></option>
+                    </select>
+                </div>
+              </div>              
               <!-- SIZE -->
               <div class="uk-margin">
                 <label class="uk-form-label uk-text-muted" for="form-horizontal-text">Longest Side:</label>
@@ -61,18 +73,6 @@
                     <a @click.prevent href="#" style="color: gray;" uk-icon="question"></a>
                     <div uk-dropdown="pos: bottom-right; delay-show: 400;" class="uk-padding-small uk-text-small" style="border-radius: 5px; width: 84px;">The longest edge of your images will be resized to this value.</div>
                   </div>
-                </div>
-              </div>
-              <!-- PRESET -->
-              <div class="uk-margin">
-                <label class="uk-form-label uk-text-muted" for="form-horizontal-text">Preset:</label>
-                <div class="uk-margin">
-                    <select v-model="maxXY" style="width: 210px; background-color: #393939;" class="uk-select uk-form-small">
-                        <option value="400">400px - Mobile</option>
-                        <option value="800">800px - Web</option>
-                        <option value="1280">1280px - Desktop</option>
-                        <option value="1920">1920px - Very Large <span class="uk-text-small"><i>(slower)</i></span></option>
-                    </select>
                 </div>
               </div>
               <!-- QUALITY -->
@@ -201,6 +201,9 @@
         
         // create array [0,1,2...] of total number of iamges
         this.workingFileList = Array.apply(null, {length: me.globalImages.uploadedImages.length}).map(Number.call, Number);
+  
+        // run it
+        processResizeImages(this.workingFileList)
 
         async function processResizeImages(array) {
           for (const idx of array) {
@@ -230,14 +233,16 @@
               clean: true,
           });                    
 
-          // Check if watermarks.. if so, apply
+          // if watermark, apply
+          if (me.globalSessionInfo.appliedWatermark) {
+            me.$parent.applyWatermark(me.globalSessionInfo.appliedWatermarkIndex, 'export')
+          } else {
+            // resize + apply are done... move to export
+            me.exportImagesProcess()
+          }
 
-          // resize + apply are done... move to export
-          me.exportImagesProcess()
-        }  
-        
-        // run it
-        processResizeImages(this.workingFileList)
+        }
+            
         
       },
       exportImagesStart() {
@@ -251,24 +256,15 @@
         this.startProgress()  
     
         // delaying export process to give vue time to change DOM
-        setTimeout(() => {
-          
-          // start "exporting" notification
-          me.$notify({
-              title: 'Exporting ',
-              group: 'exporting',
-              data: {length: me.globalImages.uploadedImages.length},
-              duration: 100000
-          });   
+        setTimeout(() => { 
 
           // resize if selected    
-          if (this.maxXY) {
+          if (this.maxXY && !(this.compressOnImport)) {
             this.resizeAllImages()
           } else {
+            console.log('HERE AQUIIIII')
             this.exportImagesProcess()
-          }
-          
-          
+          } 
           
         }, 100)
 
@@ -396,12 +392,23 @@
         }          
       },      
       exportImagesProcess() {
+        console.log('export image process started')
+
         //. NOTE: this is for download of multiple files
         var me;
         var me = this;
         let fn = '';
-
         var zip = new JSZip();    
+        
+        // start "exporting" notification
+        me.$notify({
+            title: 'Exporting ',
+            group: 'exporting',
+            data: {length: me.globalImages.uploadedImages.length},
+            duration: 100000
+        });  
+
+        
 
         // BASE 64 https://bitbucket.org/snippets/integrateus/8A69Lj
         
@@ -562,19 +569,15 @@
         if (this.globalSessionInfo.currentUser.isLoggedIn) {
           // ask for feedback more
           if (randUnlikely === 1) {
-            UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
-            console.log('user open')
+            UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();                
           } else {
-            console.log('user no open')
             return
           }          
         } else {
           // user has an account (dont pester)
           if (randLikely === 1) {
             UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
-            console.log('no user open')
           } else {
-            console.log('no user no open')
             return            
           }             
         }
