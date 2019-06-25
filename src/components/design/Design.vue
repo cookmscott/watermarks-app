@@ -523,40 +523,32 @@
                 // if switch from one type to another of same type
                 if (options.target.get('type') === "i-text" && ttt.hidden === false) {
                     // do nothing
-                    console.log('1')
                 } else if (options.target.get('type') === "image" && tit.hidden === false) {
                     // do nothing
-                    console.log('2')
                 }
                 // if switch from one type to another type
                 else if ((options.target.get('type') === "i-text" || options.target.get('type') === "path") && tit.hidden === false) {
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()
-                    console.log('3')
                 } else if (options.target.get('type') === "image" && ttt.hidden === false) {
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()
-                    console.log('4')
                 }
                 // if switch from text or image to non-text or non-image type
                 else if ((options.target.get('type') !== "image" || (options.target.get('type') === "i-text" || options.target.get('type') === "path")) && ttt.hidden === false) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('5')
                 } else if ((options.target.get('type') !== "image" || (options.target.get('type') === "i-text" || options.target.get('type') === "path")) && tit.hidden === false) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('6')
                 }
                 // if switch from non-text or non-image type to text or image type
                 else if ((options.target.get('type') === "i-text" || options.target.get('type') === "path") && ttt.hidden === true) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('5')
                 } else if (options.target.get('type') === "image" && tit.hidden === true) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('6')
                 }; 
 
 
@@ -823,8 +815,6 @@
                         this.globalMarks.savedMarks[pos].isLightOrDark.isDark = false;
                     }
                 
-                    console.log('this.globalMarks.savedMarks[0].isLightOrDark.isDark', this.globalMarks.savedMarks[0].isLightOrDark.isDark)
-                    console.log('this.globalMarks.savedMarks[0].isLightOrDark.isLight', this.globalMarks.savedMarks[0].isLightOrDark.isLight)
                     // The instance is no longer needed.
                     fac.destroy();
 
@@ -864,7 +854,6 @@
                         storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
                         .then(metadata => {                            
                             metadata.ref.getDownloadURL().then(url => {
-                                console.log('Wrote PNG')
                                 return wmRef.doc(docId).update({png: url})
                             }).catch(function(error) {
                                 // Handle any errors
@@ -874,7 +863,6 @@
                         storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
                         .then(metadata => {                            
                             metadata.ref.getDownloadURL().then(url => {
-                                console.log('Wrote SVG')
                                 return wmRef.doc(docId).update({svg: url})
                             }).catch(function(error) {
                                 // Handle any errors
@@ -889,10 +877,8 @@
                             metadatas.forEach(metadata =>{
                                 metadata.ref.getDownloadURL().then(url => {
                                     if (metadata.metadata.contentType === 'image/png') {
-                                        console.log('png land')
                                         return wmRef.doc(docId).update({png: url})
                                     } else {
-                                        console.log('svg land')
                                         return wmRef.doc(docId).update({svg: url})
                                     }                                    
                                 }).catch(function(error) {
@@ -913,13 +899,11 @@
                             return task
                         })     
                         const uploadTasksComplete = await Promise.all(uploadTasks) 
-                        console.log(uploadTasksComplete)
                         
                         const getDownloadURLs = uploadTasksComplete.map(item => {
                             return item.ref.getDownloadURL()
                         })
                         const urls = await Promise.all(getDownloadURLs)
-                        console.log(urls)                           
 
                     }
 
@@ -952,7 +936,6 @@
                             return task
                         })     
                         const uploadTasksComplete = await Promise.all(uploadTasks) 
-                        console.log(uploadTasksComplete)
                         
                         // png
                         const url = await uploadTasksComplete[0].metadata.ref.getDownloadURL()
@@ -968,8 +951,6 @@
                             return item.ref.getDownloadURL()
                         })
                         const urls = await Promise.all(getDownloadURLs)
-                        console.log('getDownloadURLs', getDownloadURLs)
-                        console.log('urls', urls)    
                         */
 
                         return me.saveSuccessful()
@@ -993,7 +974,6 @@
                         metadata.ref.getDownloadURL()
                         // 4. Update Firestore Document with PNG Download URL
                         .then(url => {
-                            console.log('Wrote PNG')
                             return wmRef.doc(docId).update({png: url})
                         }).catch(function(error) {
                             // Handle any errors
@@ -1004,7 +984,6 @@
                     }).then(metadata => {
                         // 6. Update Firestore Document with SVG Download URL
                         metadata.ref.getDownloadURL().then(url => {
-                            console.log('Wrote SVG')
                             return wmRef.doc(docId).update({svg: url})
                         }).catch(function(error) {
                             // Handle any errors
@@ -1060,7 +1039,6 @@
 
             },
             pickedFontFamily(fontFamily) {
-                console.log(fontFamily)
                 // variable in pickedFontfamily is straight from font-picker.js
                 // need to set it to this.fontFamily to use when rendering text as path
                 
@@ -1247,7 +1225,6 @@
                 var input = event.target;
                 // Ensure that you have a file before attempting to read it
                 if (input.files && input.files[0]) {
-                    console.log(input.files[0].size/1024)
                     // check for image upload size, prompt user if too big
                     if (input.files[0].size/1024 > 900) {
                         UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">warning</i> The logo or image you are uploading is too large. <hr>The max logo upload size is 1mb.<br><i>Your image size: <span style="color: red">' + Math.round(input.files[0].size/1024/1000) + 'mb</span> </i>')
@@ -1339,22 +1316,17 @@
                     });        
 
                     canvas.renderAll();
-                });                
-         
-
-                console.log('should be added')
+                });                         
             },      
             bringToFront() {
                 var activeObj = this.canvasObj.getActiveObject()
                 this.canvasObj.bringToFront(activeObj)
                 this.canvasObj.renderAll();
-                console.log('front front front')
             },
             sendToBack() {
                 var activeObj = this.canvasObj.getActiveObject()
                 this.canvasObj.sendToBack(activeObj)
                 this.canvasObj.renderAll();
-                console.log('back back back')
 
             },                                                      
             // TILED
@@ -1847,8 +1819,6 @@
                     this.textShadow.offsetY = Math.cos(toRadians(this.textShadow360)) * this.textShadowDistance;
                 }
 
-                console.log(this.textShadowDistance)
-
                 var activeObj = this.canvasObj.getActiveObject()
                 if (activeObj != null) {
                     activeObj.setShadow(this.textShadow)
@@ -1989,7 +1959,6 @@
                 var me;
                 me = this;
                 this.canvasObj.getObjects().filter(function(o) {
-                    console.log(o)
                     if (o.get('type') === 'rect') {
                         return o.set('fill', me.borderColor.hex);
                     }

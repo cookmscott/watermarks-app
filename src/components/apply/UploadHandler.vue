@@ -174,7 +174,6 @@
                 it then kicks off asyncImageProcessing                
                 */
 
-                console.log('start asyncImageLoadStarter')
                 var me;
                 me = this; // ref vue instance from inside functions that declare their own scope
 
@@ -262,7 +261,6 @@
                         if (me.workingFileList.length > 0) {
                             me.asyncImageLoadStarter();
                         } else {
-                            console.log('Finished uploading user images.')
                             // finish progress bar
                             me.finishProgress();
                         } 
@@ -286,7 +284,6 @@
                     if (me.workingFileList.length > 0) {
                         me.asyncImageLoadStarter();
                     } else {
-                        console.log('Finished uploading user images.')
                         // Finish progress bar
                         me.finishProgress();
 

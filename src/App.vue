@@ -158,8 +158,6 @@ export default {
           // Handle Errors here.
           var errorCode = error.code;
           var errorMessage = error.message;
-          console.log('I JUST RAN SIGN IN', errorCode, errorMessage)
-          
           // ...
         });    
       }
@@ -179,8 +177,6 @@ export default {
       .then(function() {
           // Close Modal
            UIkit.modal('#export-feedback-modal').hide()
-
-          console.log("Rating and Comment accepted!");
       })
       .catch(function(error) {
           console.error("Error writing feedback: ", error);
@@ -200,7 +196,6 @@ export default {
           // Handle Errors here.
           var errorCode = error.code;
           var errorMessage = error.message;
-          console.log('I JUST RAN SIGN IN', errorCode, errorMessage)
           
           // ...
         });    

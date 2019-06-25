@@ -47,12 +47,6 @@ function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outpu
   fitCanvas.lowerCanvasEl.width=newWidth
   fitCanvas.lowerCanvasEl.height=newHeight
 
-  console.log('origH:',origHeight, ' origW:',origWidth, ' newH:',newHeight, ' newW:',newWidth)
-
-  console.log('HERE fitCanvas.lowerCanvasEl: ', fitCanvas.lowerCanvasEl)
-  console.log('HERE fitCanvas: ', fitCanvas)
-  console.log('HERE newCanvas: ', newCanvas)
-
   // load Fabric JSON to canvas
   // 1) wait for images and json to load to Fabric, then use callback to:
   // 2) call positionElements() promise
@@ -60,7 +54,6 @@ function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outpu
   fitCanvas.loadFromJSON(json, function() {
     fitCanvas.renderAll.bind(fitCanvas)
     positionElements().then(() => {
-      console.log('finished')
       compositeImages()
     })
     .catch(error => {
@@ -222,7 +215,6 @@ function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outpu
 }
     
 function compositeImages() {
-  console.log('now compositing')
 
     fitCanvas.renderAll();
     fitCanvas.calcOffset();

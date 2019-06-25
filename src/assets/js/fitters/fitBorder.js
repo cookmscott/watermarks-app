@@ -68,8 +68,6 @@ function fitBorder(borderProperties, fontProperties, origWidth, origHeight, newW
       rect.set('top', newHeight) // simply put rect at bottom of image
       rect.setCoords()                
       fitCanvas.add(rect);     
-      
-      console.log({newHeight: newHeight, borderPadding: borderPadding, canvasHeight: fitCanvas.height})
 
   }                
   // BORDER BOTTOM-INSET

@@ -165,22 +165,19 @@
                     
                     // Delete the file
                     userPNGRef.delete().then(function() {
-                      console.log('deleted PNG')
                     }).catch(function(error) {
                       // Uh-oh, an error occurred!
                     });
 
                     // Delete the file
                     userSVGRef.delete().then(function() {
-                      console.log('deleted SVG')
                     }).catch(function(error) {
                       // Uh-oh, an error occurred!
                     });
 
                     // Delete from FIRESTORE
                     let deleteMarkRef = firebase.firestore().collection('watermarks').doc(me.globalSessionInfo.currentUser.userId).collection('marks').doc(me.globalMarks.savedMarks[index].documentId);            
-                    deleteMarkRef.delete().then(function() {
-                        console.log("Document successfully deleted!");
+                      deleteMarkRef.delete().then(function() {
                     }).catch(function(error) {
                         alert("Unable to remove watermark: ", error);
                     });

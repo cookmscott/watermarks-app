@@ -288,7 +288,6 @@ import 'lg-hash.js';
       // start data load       
       if (this.visitedGallery != true) {
         // this works becuase vue routes are <keep-alive> so data and cache is kept in memory!
-        console.log('load the things!')
         this.visitedGallery = true;
         this.loadAlbums();      
       }      

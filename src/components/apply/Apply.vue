@@ -75,10 +75,7 @@
       'export-apply': ExportApply
     },
     methods: {
-      applyWatermark(index, mode) {
-        console.log('THIS IS THE MODE: ', mode)
-        console.log('this is the index: ', index)
-        
+      applyWatermark(index, mode) {        
         /* THIS IS THE MEAT AND POTATOES */
 
         var me;

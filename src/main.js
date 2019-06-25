@@ -61,7 +61,6 @@ Vue.mixin({
   },
   methods: {
     testFunction: function() {
-      console.log('test function')
     }
   }
 })
@@ -97,7 +96,6 @@ firebase.auth().onAuthStateChanged(function(){
       refreshWatermarks()
   } else {
       // No currentUser is signed in.
-      console.log('currentUser not logged in')
       Vue.set(globalSessionInfo, 'currentUser', {})
       Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false)
       Vue.set(globalMarks, 'savedMarks', [])
@@ -120,7 +118,6 @@ function refreshWatermarks() {
       querySnapshot.forEach(function(doc) {
         globalMarks.savedMarks.push(doc.data())
       });
-      console.log('firebase triggered change!')
       // loading complete
       Vue.set(globalSessionInfo.isLoading, 'templates', false)      
     });

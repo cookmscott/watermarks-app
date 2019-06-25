@@ -148,7 +148,6 @@ import firebase from 'firebase'
                   photoURL: img.src
                 }).then(
                   (s)=> {
-                    console.log(s)
                     // onAuthStateChange in main.js does not capture profile updates, so upon account creation it will not pull back the newly published
                     // displayName and photoURL... so I'm going to set these now
                     Vue.set(me.globalSessionInfo, 'currentUser', {});
@@ -206,7 +205,6 @@ import firebase from 'firebase'
         context.fillText(initials, size / 2, size / 1.5);
         dataURI = canvas.toDataURL('image/jpeg', 0.90);
         canvas = null;
-        console.log(dataURI)
         return dataURI;
       }      
     }

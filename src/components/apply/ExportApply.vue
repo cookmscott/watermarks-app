@@ -392,8 +392,6 @@
         }          
       },      
       exportImagesProcess() {
-        console.log('export image process started')
-
         //. NOTE: this is for download of multiple files
         var me;
         var me = this;
@@ -492,7 +490,6 @@
                 document.body.removeChild(link);
                 me.exportImagesFinished()
                 // no longer need to read the blob so it's revoked
-                console.log('should have downloaded')
                 URL.revokeObjectURL(url);
               };
               newImg.src = url;
@@ -564,8 +561,6 @@
         let randUnlikely = Math.floor(Math.random() * 20);
 
         // use "openFeedbackModal" to openFeedbackModal
-        console.log('randLikely: ', randLikely, ' randUnlikely:', randUnlikely)
-
         if (this.globalSessionInfo.currentUser.isLoggedIn) {
           // ask for feedback more
           if (randUnlikely === 1) {
@@ -719,7 +714,7 @@
           if (Number.isInteger || "") {
             return
           } else {
-            console.log('bad')
+            console.log('Must use integer value')
           }
 
       }               

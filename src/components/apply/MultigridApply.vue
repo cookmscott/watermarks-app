@@ -81,7 +81,6 @@
           .then(function () {
             // revoke all object urls
             for (let i = 0; i < me.globalImages.uploadedImages.length; i++) {
-              console.log(i)
               URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL)
               URL.revokeObjectURL(me.globalImages.uploadedImages[i].thumbnailURL)
             }
