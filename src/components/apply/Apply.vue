@@ -82,7 +82,7 @@
         me = this;
 
         // if watermark in sidebar is clicked, but no images are imported... return and do nothing | this does not apply to exporting (export will not show unless images are imported)
-        if ((mode === 'apply' || mode === null) && (me.globalImages.uploadedImages.length === 0 || me.globalImages.uploadedImages.length === null || me.globalSessionInfo.appliedWatermarkIndex === index)) {
+        if ((mode === 'apply' || mode == null) && (me.globalImages.uploadedImages.length === 0 || me.globalImages.uploadedImages.length === null || me.globalSessionInfo.appliedWatermarkIndex === index)) {
           return
         }
 

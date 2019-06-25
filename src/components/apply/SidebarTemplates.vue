@@ -31,7 +31,7 @@
                 <div class="uk-position-bottom uk-overlay uk-overlay-default template-hover-padding">                
 
                   <!-- Menu | Delete -->
-                  <a href="#" class="uk-icon-link uk-float-left uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">expand_more</i></a>
+                  <a @click.stop class="uk-icon-link uk-float-left uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">expand_more</i></a>
                     <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; mode: click" class="uk-padding-remove uk-margin-remove-top">
                       <p class="uk-margin-top">
                         <a @click.stop="removeElement(index)" class="uk-button uk-button-default uk-button-small" style="border-radius: 4px" href="#"><span uk-icon="trash" class="uk-margin-small-top uk-margin-small-bottom">Delete</span></a>
@@ -50,13 +50,13 @@
                   </div>
 
                   <!-- Favorite -->
-                  <a href="#" class="uk-icon-link" uk-tooltip="title: <b>Favorite</b> marks are added to all imported images; pos: bottom" @click.stop="favorite(index)">
+                  <a @click.stop="favorite(index)" class="uk-icon-link" uk-tooltip="title: <b>Favorite</b> marks are added to all imported images; pos: bottom">
                     <i v-if="mark.favorite" class="material-icons" style="color: #f4c20d">star</i>
                     <i v-else class="material-icons">star_border</i>
                   </a>
 
                   <!-- Info Dropdown -->
-                  <a href="#" class="uk-icon-link uk-float-right uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">info_outline</i></a>   
+                  <a @click.stop class="uk-icon-link uk-float-right uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">info_outline</i></a>   
                     <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; mode: click" class="uk-padding-remove uk-margin-remove">
                       <div class="uk-text-center uk-margin-small-top uk-text-small" style="min-height: 30px;">   
                         

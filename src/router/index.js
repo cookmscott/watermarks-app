@@ -22,8 +22,9 @@ export default new Router({
   routes: [
     {
       path: '/',
-      name: 'homepage',
-      component: Homepage
+      // name: 'homepage',
+      // component: Homepage
+      redirect: { name: 'Apply' }
     },
     {
       path: '/apply',

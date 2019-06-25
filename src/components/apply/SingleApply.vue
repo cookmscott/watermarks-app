@@ -57,7 +57,6 @@
                 }); 
             }, 
             hoverZoom: function(e) { 
-                console.log('hey')
                 var zoomer = e.currentTarget;
                 var offsetX, offsetY, x, y
                 
