@@ -1,9 +1,10 @@
 <template>
-  <div id="app">
+<div id="app">
+  <mobile-coming class="uk-hidden@s"></mobile-coming>
+  <div class="uk-visible@s">
     <div class="uk-offcanvas-content" style="height: 100%">
       <!-- GLOBAL PROGRESS BAR -->
-      <vue-progress-bar></vue-progress-bar>
-      
+      <vue-progress-bar></vue-progress-bar>      
       <!-- GLOBAL NOTIFICATIONS -->  
       <!-- used in UploadHandler to display x of total being loaded to user -->
       <notifications group="loading" width="215px" position="bottom left">
@@ -130,16 +131,19 @@
 
     </div>
   </div>
+</div>
 </template>
 
 <script>
 import Navbar from './components/Navbar.vue'
+import MobileComing from './components/MobileComing.vue'
 import firebase from 'firebase'
 
 export default {
   name: 'App',
   components: {
-    'navbar': Navbar
+    'navbar': Navbar,
+    'mobile-coming': MobileComing
   },
   data() {
     return {

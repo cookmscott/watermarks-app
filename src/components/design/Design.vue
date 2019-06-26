@@ -6,7 +6,7 @@
                 <p style="padding: 0 40px 0 40px">In the meantime, make your browser window larger to use this app.</p>
             </div>
             <div class="uk-animation-slide-top-small">
-                <img src="/static/illustrations/iphone_640.png"/>
+                <img src="/img/illustrations/doodles/iphone_640.png"/>
             </div>
         </div>
         <div class="uk-visible@s">
