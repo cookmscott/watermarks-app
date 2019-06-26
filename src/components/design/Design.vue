@@ -1,15 +1,6 @@
 <template>
     <div class="design">
-        <div class="uk-hidden@s uk-text-center">
-            <div class="uk-section uk-padding-large">
-                <h4>Mobile is coming soon!</h4>
-                <p style="padding: 0 40px 0 40px">In the meantime, make your browser window larger to use this app.</p>
-            </div>
-            <div class="uk-animation-slide-top-small">
-                <img src="/img/illustrations/doodles/iphone_640.png"/>
-            </div>
-        </div>
-        <div class="uk-visible@s">
+        <div>
             <!-- SIDEBAR DESIGN TEMPLATES
             <sidebar-design></sidebar-design> -->
             

@@ -12,7 +12,22 @@
         <div class="grid-block block1"></div>          
         <div v-for="n in 80" :key="n" :class="['grid-block', 'block'+n]"></div>
       </div>
-    </div>   
+    </div>  
+    <div class="uk-margin-large-top" style="display: block; margin: auto; width: 60vw;">
+        <svg width="100%" height="100%" viewBox="0 0 441 49" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:1.41421;">
+            <g transform="matrix(1,0,0,1,-217.867,-443.326)">
+                <g transform="matrix(4.97792,0,0,5.01892,-1101.74,-1983.69)">
+                    <text x="264.983px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:white;">W<tspan x="274.919px " y="492.946px ">a</tspan>termarks</text>
+                    <text x="339.647px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:rgb(255,191,0);">.io</text>
+                </g>
+            </g>
+        </svg>
+    </div>        
+    <div class="uk-text-center uk-margin-large-top">
+        <a class="uk-icon-button go-back-btn" href="https://watermarks.io">
+             <span class="go-back-btn-text"><i class="material-icons uk-inline">arrow_back</i> Go back</span>
+        </a>
+    </div> 
   </div>
 </template>
 
@@ -27,6 +42,30 @@
 </script>
 
 <style scoped>
+  .go-back-btn {
+    width: auto !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    background-color: rgba(255, 255, 255, 0) !important;
+    border: 2px solid rgba(255, 255, 255, 0.8) !important;
+    text-decoration: none !important;
+    transition: 0.4s;
+  }
+
+  .go-back-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: rgba(255, 255, 255, 1) !important;
+    border: 2px solid rgba(255, 255, 255, 1) !important;
+    text-decoration: bold;
+    cursor: pointer;
+  }
+
+  .go-back-btn-text {
+    margin-left: 14px;
+    margin-right: 14px;
+    font-size: 16px;
+  }
+
+/* Background animation */
 .hero {
   background: #28a5f5;
   height: 100vh;
