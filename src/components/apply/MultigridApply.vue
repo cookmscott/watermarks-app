@@ -26,7 +26,7 @@
     </div>
     <!-- Restart Button -->
     <div class="uk-text-center uk-text-small uk-padding-small">
-      <button @click="restart()" class="uk-button uk-button-default uk-button-small uk-text-muted uk-text-capitalize" style="border-radius: 20px;"><i>Restart</i></button>
+      <button @click="$parent.restart()" class="uk-button uk-button-default uk-button-small uk-text-muted uk-text-capitalize" style="border-radius: 20px;"><i>Restart</i></button>
     </div>
   </div>
 </template>
@@ -70,28 +70,6 @@
             } else {
               me.globalImages.uploadedImages.splice(index, 1);
             }
-        }, function () {
-        }); 
-      },
-      restart: function() {
-        var me;
-        me = this;
-
-        UIkit.modal.confirm('<b>Restart?</b> <br> Are you sure you want to remove <b>' + me.globalImages.uploadedImages.length + ' images</b> from queue and restart?')
-          .then(function () {
-            // revoke all object urls
-            for (let i = 0; i < me.globalImages.uploadedImages.length; i++) {
-              URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL)
-              URL.revokeObjectURL(me.globalImages.uploadedImages[i].thumbnailURL)
-            }
-            // cleanup
-            setTimeout(function(){ 
-              me.globalImages.uploadedImages = [];
-              me.globalSessionInfo.compressOnImport = null; 
-              me.globalSessionInfo.appliedWatermark = false;
-              me.globalSessionInfo.appliedWatermarkIndex = null;
-            }, 200);            
-
         }, function () {
         }); 
       },

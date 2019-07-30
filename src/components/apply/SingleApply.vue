@@ -19,7 +19,7 @@
             
         <!-- Restart Button -->
         <div class="uk-text-center uk-padding-small">
-            <button @click="restart()" class="uk-button uk-button-default uk-button-small uk-text-muted uk-text-capitalize" style="border-radius: 20px;"><i>Restart</i></button>
+            <button @click="$parent.restart()" class="uk-button uk-button-default uk-button-small uk-text-muted uk-text-capitalize" style="border-radius: 20px;"><i>Restart</i></button>
         </div>        
     </div>
 </template>
@@ -42,20 +42,6 @@
                     this.imgZoom = this.imgZoom - 5
                 }
             },
-            restart: function() {
-                var me;
-                me = this;
-
-                UIkit.modal.confirm('<b>Restart?</b> <br> Are you sure you want to remove <b>' + me.globalImages.uploadedImages.length + ' images</b> from queue and restart?')
-                .then(function () {
-                    me.globalImages.uploadedImages = [];
-                    me.globalSessionInfo.compressOnImport = null; 
-                    me.globalSessionInfo.appliedWatermark = false;
-                    me.globalSessionInfo.appliedWatermarkIndex = null;
-
-                }, function () {
-                }); 
-            }, 
             hoverZoom: function(e) { 
                 var zoomer = e.currentTarget;
                 var offsetX, offsetY, x, y

@@ -23,6 +23,11 @@
             </ul>
           </div>          
           <div class="uk-navbar-right">
+            <ul v-show="globalImages.uploadedImages.length > 0" class="uk-navbar-nav">
+              <li>
+                <button @click="restart()" class="uk-button uk-button-default uk-button-small uk-text-muted uk-text-capitalize uk-margin-right" style="border-radius: 20px;"><i>Restart</i></button>
+              </li>
+            </ul>            
             <ul class="uk-navbar-nav">
               <li>
                 <button class="uk-button uk-button-primary" uk-toggle="target: #offcanvas-flip" :disabled="globalImages.uploadedImages === undefined || globalImages.uploadedImages == 0"><b>Export</b></button>
@@ -205,7 +210,29 @@
             type: 'success',
             duration: 2500
         });             
-      },      
+      },
+      restart: function() {
+        var me;
+        me = this;
+
+        UIkit.modal.confirm('<b>Restart?</b> <br> Are you sure you want to remove <b>' + me.globalImages.uploadedImages.length + ' images</b> from queue and restart?')
+          .then(function () {
+            // revoke all object urls
+            for (let i = 0; i < me.globalImages.uploadedImages.length; i++) {
+              URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL)
+              URL.revokeObjectURL(me.globalImages.uploadedImages[i].thumbnailURL)
+            }
+            // cleanup
+            setTimeout(function(){ 
+              me.globalImages.uploadedImages = [];
+              me.globalSessionInfo.compressOnImport = null; 
+              me.globalSessionInfo.appliedWatermark = false;
+              me.globalSessionInfo.appliedWatermarkIndex = null;
+            }, 200);            
+
+        }, function () {
+        }); 
+      },            
     }
   }
 

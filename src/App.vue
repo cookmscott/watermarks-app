@@ -127,7 +127,34 @@
                 <button @click="submitFeedback()" class="uk-button uk-button-primary uk-margin-small-left">Submit</button> 
             </div> 
         </div>
-      </div>   
+      </div> 
+
+      <!-- User How-To-Guide Modal -->
+      <div id="how-to-guide" uk-modal>
+        <div class="uk-modal-dialog  uk-margin-auto-vertical">
+
+          <button class="uk-modal-close-default" type="button" uk-close></button>
+
+          <div class="how-to-header uk-text-center uk-margin-medium-bottom">            
+              <p class="how-to-title">How to <span class="how-to-title-bold">Watermark</span><span> Photos</span></p>
+          </div>
+
+          <div class="how-to-body" uk-overflow-auto>
+              <div class="how-to-body">
+                <ul class="uk-tab uk-flex-center" data-uk-tab="{connect:'#my-id'}">
+                  <li><a href="">Step 1</a></li>
+                  <li><a href="">Step 2</a></li>
+                  <li><a href="">Step 3</a></li>
+                </ul>
+                <ul id="my-id" class="uk-switcher uk-margin">
+                  <li>Content 1</li>
+                  <li>Content 2</li>
+                  <li>Content 3</li>
+                </ul>           
+              </div> 
+          </div>
+        </div>
+      </div> 
 
     </div>
   </div>
@@ -148,8 +175,8 @@ export default {
   data() {
     return {
       feedbackRating: 0,
-      feedbackComment: '',
-    }
+      feedbackComment: ''
+    }      
   },
   methods: {
     submitFeedback() {
@@ -223,8 +250,15 @@ export default {
             console.error("Error writing feedback: ", error);
         });  
       } 
-
-    },
+    }
+  },
+  mounted() {
+    if (this.globalMarks.savedMarks.length == 0) {
+      setTimeout(function(){
+        UIkit.modal('#how-to-guide').show();  
+      }, 800);
+      
+    }
   }
 }
 </script>
@@ -637,6 +671,39 @@ export default {
     }
   }
 
+  /* HOW TO how-to header */
+  .uk-modal-dialog {
+    background-image: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+  }
+
+  .how-to-header {
+    font-family: Comfortaa !important;
+    padding: 20px 24px 6px 24px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+
+  .how-to-header .how-to-title {
+    font-family: Comfortaa !important;
+    color: rgb(54, 54, 54);
+    font-size: 22px;
+    margin: 0px !important;
+    padding: 0px;
+  }
+
+  .how-to-title-bold {
+    font-weight: bold;
+    background: -webkit-linear-gradient(#00aeff, #1e87f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent    
+  }
+
+  .how-to-body {
+    padding-left: 20px;
+    padding-right: 20px;
+    position: relative;
+    top: -10px;
+  }
 
 
 </style>
