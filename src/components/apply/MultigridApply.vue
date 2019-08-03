@@ -2,7 +2,7 @@
   <div>
     <div id="multigrid-apply" style="display: flex; padding: 10px;">
       <SquareGrid style="--gutter: 10px">
-        <div v-for="(img, index) in globalImages.uploadedImages" :key="img.id" class="image-grid-wrap uk-inline uk-box-shadow-medium uk-animation-slide-top-small">
+        <div v-for="(img, index) in globalImages.uploadedImages" :key="img.id" class="image-grid-wrap uk-inline uk-box-shadow-medium uk-animation-fast uk-animation-slide-top-small">
           <!-- image buttons -->
           <div class="uk-text-muted grid-count">{{ index + 1 }}</div>
           <div class="uk-position-bottom-center uk-padding-small">
@@ -79,10 +79,18 @@
 
         UIkit.modal.confirm('<b>Restart?</b> <br> Are you sure you want to remove <b>' + me.globalImages.uploadedImages.length + ' images</b> from queue and restart?')
           .then(function () {
-            me.globalImages.uploadedImages = [];
-            me.globalSessionInfo.compressOnImport = null; 
-            me.globalSessionInfo.appliedWatermark = false;
-            me.globalSessionInfo.appliedWatermarkIndex = null;
+            // revoke all object urls
+            for (let i = 0; i < me.globalImages.uploadedImages.length; i++) {
+              URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL)
+              URL.revokeObjectURL(me.globalImages.uploadedImages[i].thumbnailURL)
+            }
+            // cleanup
+            setTimeout(function(){ 
+              me.globalImages.uploadedImages = [];
+              me.globalSessionInfo.compressOnImport = null; 
+              me.globalSessionInfo.appliedWatermark = false;
+              me.globalSessionInfo.appliedWatermarkIndex = null;
+            }, 200);            
 
         }, function () {
         }); 
@@ -145,8 +153,9 @@
           thumbnail:false,
           progressBar: false,    
           zoom: true,
-          mousewheel: true   ,
-          fullScreen: false       
+          mousewheel: true,
+          fullScreen: false,
+          hash: false 
       });   
 
       // lightgaller keeps its own data in window.. need to update imageIndex 

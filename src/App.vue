@@ -1,8 +1,10 @@
 <template>
-  <div id="app">
+<div id="app">
+  <mobile-coming class="uk-hidden@s"></mobile-coming>
+  <div class="uk-visible@s">
     <div class="uk-offcanvas-content" style="height: 100%">
       <!-- GLOBAL PROGRESS BAR -->
-      <vue-progress-bar></vue-progress-bar>
+      <vue-progress-bar></vue-progress-bar>      
       <!-- GLOBAL NOTIFICATIONS -->  
       <!-- used in UploadHandler to display x of total being loaded to user -->
       <notifications group="loading" width="215px" position="bottom left">
@@ -27,48 +29,203 @@
           </div>
         </template>
       </notifications>
-      <notifications group="loaded" width="215px" position="bottom left">
-      </notifications>  
-      <!-- used in sideBarTemplate apply to display x of total being loaded to user -->
+      <!-- EXPORTING -->
+      <notifications group="exporting" width="215px" position="bottom left">
+        <template slot="body" slot-scope="props">
+          <div class="notification-card">
+            <div class="uk-grid">
+              <div class="uk-width-3-4"> 
+                <a class="title">
+                  {{props.item.title}} <i class="material-icons uk-inline">save_alt</i> 
+                </a>
+                <a class="close" @click="props.close">
+                </a>              
+                <div class="notification-body">Exporting {{props.item.data.length}} images.</div>
+              </div>
+              <div class="uk-width-1-4 uk-padding-remove uk-text-center">
+                <div uk-spinner class="wm-green2"></div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </notifications>      
+      <!-- loaded -->
+      <notifications group="loaded" width="215px" position="bottom left"></notifications>  
+      <!-- used in sideBarTemplate apply to display x of total being applied to user -->
       <notifications group="applying" width="215px" position="bottom left">
         <template slot="body" slot-scope="props">
           <div class="notification-card">
             <div> 
               <a class="title">
                 {{props.item.title}}
-                <span v-html="globalSessionInfo.applyingToWatermarkIndex + 1"></span>
+                <span v-html="globalSessionInfo.counterIndex + 1"></span>
                 <span> of {{props.item.data.length}} </span>
                 <div uk-spinner class="wm-green2" style="float: right"></div>
               </a>
               <a class="close" @click="props.close">
               </a>              
-              <div class="notification-body" v-html="globalImages.uploadedImages[globalSessionInfo.applyingToWatermarkIndex].fileName">
+              <div class="notification-body" v-html="globalImages.uploadedImages[globalSessionInfo.counterIndex].fileName">
               </div>
             </div>
           </div>
         </template>
       </notifications>       
-      
+      <!-- used in exportApply to display x of total being uploaded to firebase -->
+      <notifications group="uploading" width="215px" position="bottom right">
+        <template slot="body" slot-scope="props">
+          <div class="notification-card">
+            <div> 
+              <a class="title">
+                {{props.item.title}}
+                <span v-html="globalSessionInfo.uploadingImageIndex + 1"></span>
+                <span> of {{props.item.data.length}} </span>
+                <div uk-spinner class="wm-green2" style="float: right"></div>
+              </a>
+              <a class="close" @click="props.close">
+              </a>              
+              <div class="notification-body" v-html="globalImages.uploadedImages[globalSessionInfo.uploadingImageIndex].fileName">
+              </div>
+            </div>
+          </div>
+        </template>
+      </notifications>    
+      <notifications group="uploadComplete" width="215px" position="bottom right"></notifications>
+
       <!-- NAVBAR -->
-      <navbar></navbar>
-      
-      <!-- BODY COMPONENTS -->
-      <router-view></router-view>
+      <navbar></navbar>      
+
+      <!-- Suggest maybe using <keep-alive> to limit requests to firestore!! b/c every time you visit it pulls all albums/gallery info :'(     <keep-alive></keep-alive> -->      
+      <!-- BODY COMPONENTS  -->
+        <router-view></router-view>
       <!-- BODY COMPONENTS -->
 
+      <!--Feedback Module ... in App.vue to be readable from any component -->
+      <div id="export-feedback-modal" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body uk-padding-small uk-margin-auto-vertical">
+          <button class="uk-modal-close-default" type="button" uk-close></button>
+            <div class="uk-modal-header">
+                <div class="uk-modal-title uk-text-default uk-text-center">Feedback <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">assignment</i></div>
+            </div>
+            <div class="resize-modal-body">
+                <p style="font-size: 20px;">Your feedback matters!</p>
+                <p>Please take a second to provide feedback so we can make this app the best it can be.</p>
+                <div class="uk-margin">
+                    <textarea class="uk-textarea" rows="3" placeholder="Provide feedback..." v-model="feedbackComment"></textarea>
+                </div>
+                <div class="uk-margin">                
+                </div>                
+                <!-- Rating -->
+                <div class="uk-text-center" style="transform: scale(1.7);"><rate :length="5" value="0" @after-rate="submitRating"/></div>
+                <div class="uk-text-center uk-margin-top">
+                  <span v-if="feedbackRating > 3"><i>Thanks!</i> 😊🎉</span>
+                  <span v-if="feedbackRating <= 3 && feedbackRating > 0">Thank you for the feedback. 👍</span>
+                  <span v-if="feedbackRating === 0"></span>
+                </div>
+            </div>
+            <div class="uk-modal-footer uk-modal-footer-edit uk-text-right"> 
+                <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button> 
+                <button @click="submitFeedback()" class="uk-button uk-button-primary uk-margin-small-left">Submit</button> 
+            </div> 
+        </div>
+      </div>   
 
     </div>
   </div>
+</div>
 </template>
 
 <script>
 import Navbar from './components/Navbar.vue'
+import MobileComing from './components/MobileComing.vue'
+import firebase from 'firebase'
 
 export default {
   name: 'App',
   components: {
-    'navbar': Navbar
-  },  
+    'navbar': Navbar,
+    'mobile-coming': MobileComing
+  },
+  data() {
+    return {
+      feedbackRating: 0,
+      feedbackComment: '',
+    }
+  },
+  methods: {
+    submitFeedback() {
+      var me;
+      me = this;
+
+      // If user is not logged in, create temp account to track their actions
+      if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
+        firebase.auth().signInAnonymously().catch(function(error) {
+          // Handle Errors here.
+          var errorCode = error.code;
+          var errorMessage = error.message;
+          // ...
+        });    
+      }
+
+      // Save mark to firebase                
+      let userId = firebase.auth().currentUser.uid;   
+      let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();       
+
+      var today = new Date();           
+
+      fbRef.set({
+        comment: this.feedbackComment.slice(0, 500),
+        createdOn: today.toISOString().substring(0, 10),
+        rating: this.feedbackRating,
+        userAnonymous: me.globalSessionInfo.currentUser.isAnonymous   
+      }) 
+      .then(function() {
+          // Close Modal
+           UIkit.modal('#export-feedback-modal').hide()
+      })
+      .catch(function(error) {
+          console.error("Error writing feedback: ", error);
+      });  
+      
+    },
+    submitRating(rate) {
+      // This controls happy text under the rating
+      this.feedbackRating = rate;
+      
+      var me;
+      me = this;
+
+      // If user is not logged in, create temp account to track their actions
+      if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
+        firebase.auth().signInAnonymously().catch(function(error) {
+          // Handle Errors here.
+          var errorCode = error.code;
+          var errorMessage = error.message;
+          
+          // ...
+        });    
+      }
+
+      // is user logged in
+      if (firebase.auth().currentUser) {
+        // Save mark to firebase                
+        let userId = firebase.auth().currentUser.uid;   
+        let fbRef = firebase.firestore().collection('feedback').doc(userId).collection('items').doc();
+
+        var today = new Date();
+        fbRef.set({
+            rating: this.feedbackRating,
+            createdOn: today.toISOString().substring(0, 10)
+        })
+        .then(function() {
+            console.log("Rating accepted!");
+        })
+        .catch(function(error) {
+            console.error("Error writing feedback: ", error);
+        });  
+      } 
+
+    },
+  }
 }
 </script>
 
@@ -90,6 +247,7 @@ export default {
   html { 
     overflow-y: scroll; 
     background: #E4E4E4;
+    height: 100%;
   }
 
   /* for lightgallery.js */
@@ -196,6 +354,16 @@ export default {
     background-blend-mode: multiply,multiply;
   }
 
+  .noselect {
+    -webkit-touch-callout: none; /* iOS Safari */
+      -webkit-user-select: none; /* Safari */
+      -khtml-user-select: none; /* Konqueror HTML */
+        -moz-user-select: none; /* Firefox */
+          -ms-user-select: none; /* Internet Explorer/Edge */
+              user-select: none; /* Non-prefixed version, currently
+                                    supported by Chrome and Opera */
+  }  
+
   .li-lo {
     width: auto !important;
     color: rgba(255, 255, 255, 0.8) !important;
@@ -237,6 +405,7 @@ export default {
   }
   
   div[id^="font-picker"] ul.expanded {
+      min-height: 300px;
       max-height: 400px;
   }
 
@@ -272,30 +441,35 @@ export default {
       background: #68CD86;
       border-left-color: #42A85F;
     }
+
+    /* Vue Notification Card */
     .info {
-      background: rgb(255, 255, 255);
-      border-left-color: rgb(109, 109, 109);
-      color: rgb(153, 153, 153);
-      box-shadow: 0 2px 2px 0 rgba(150, 150, 150, 0.14), 0 3px 1px -2px rgba(150, 150, 150, 0.14), 0 1px 5px 0 rgba(150, 150, 150, 0.14);
+      background: rgb(255, 255, 255) !important;
+      color: rgb(63, 63, 63) !important;
     }    
     .notification-card.close {
       display: none;
     }    
+    
+    .notification-card .title {
+      font-size: 14px;
+      color: black;
+      font-weight: bold;
+    }
+
+    .notification-title {
+      font-size: 16px;
+      margin: auto;
+    }
+
+    .notification-card .notification-body {
+      font-size: 10px;
+      color: gray;
+    }
   
-  .notification-card .title {
-    font-size: 14px;
-    color: black;
-    font-weight: bold;
-  }
-
-  .notification-title {
-    font-size: 16px;
-    margin: auto;
-  }
-
-  .notification-card .notification-body {
-    font-size: 10px;
-    color: gray;
+  /* Feedback module */
+  .resize-modal-body {
+    padding: 20px 20px 10px 20px;
   }
 
   /* Colors */
@@ -320,13 +494,11 @@ export default {
     width: 10px;
     height: 10px;
   }
-  .scroller::-webkit-scrollbar-track {
-      opacity: 0;
-  }
+
   .scroller::-webkit-scrollbar-thumb {
       background: rgba(139, 139, 139, 0.466);
-      visibility:hidden;
-      border-radius: 5px;
+      visibility: hidden;
+      border-radius: 5px;      
   }
   .scroller:hover::-webkit-scrollbar-thumb {
       visibility:visible;

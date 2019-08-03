@@ -1,15 +1,6 @@
 <template>
     <div class="design">
-        <div class="uk-hidden@s uk-text-center">
-            <div class="uk-section uk-padding-large">
-                <h4>Mobile is coming soon!</h4>
-                <p style="padding: 0 40px 0 40px">In the meantime, make your browser window larger to use this app.</p>
-            </div>
-            <div class="uk-animation-slide-top-small">
-                <img src="/static/illustrations/iphone_640.png"/>
-            </div>
-        </div>
-        <div class="uk-visible@s">
+        <div>
             <!-- SIDEBAR DESIGN TEMPLATES
             <sidebar-design></sidebar-design> -->
             
@@ -237,8 +228,9 @@
                                     <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" id="form-horizontal-text" ref="fileNameTextBox" autocomplete="off" v-model="markName" type="text" placeholder="Name...">
                                 </div>
                             </li>
-                        </ul>
-                        <button @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Save</b></button>
+                        </ul>                        
+                        <button v-if="isSaving" @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Saving </b> <span uk-spinner="ratio: 0.6"></span></button>
+                        <button v-else @click.prevent="saveSVG" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;"><b>Save</b></button>
                         <p class="uk-margin-remove uk-padding-remove uk-text-small uk-text-muted uk-text-center">
                             <i>Save to My Marks</i>
                             <br><br>
@@ -267,9 +259,9 @@
     import { Grayscale } from 'vue-color'
     import { FontPicker } from 'font-picker'
     import UIkit from 'uikit'
-    import FastAverageColor from 'fast-average-color/dist/index.es6';
-    // import opentype from 'opentype.js'
-
+    import FastAverageColor from 'fast-average-color/dist/index.es6'    
+    import firebase from 'firebase'
+    
     // Import JS Helpers
     import {fit} from '../../assets/js/fitters/fit.js'
     import '../../assets/js/fabricExtensions.js'
@@ -301,6 +293,7 @@
         },
         data() {
             return {
+                isSaving: false,
                 canvasWidth: 0,
                 canvasHeight: 0,
                 colorFill: '#f4c20d',
@@ -521,40 +514,32 @@
                 // if switch from one type to another of same type
                 if (options.target.get('type') === "i-text" && ttt.hidden === false) {
                     // do nothing
-                    console.log('1')
                 } else if (options.target.get('type') === "image" && tit.hidden === false) {
                     // do nothing
-                    console.log('2')
                 }
                 // if switch from one type to another type
                 else if ((options.target.get('type') === "i-text" || options.target.get('type') === "path") && tit.hidden === false) {
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()
-                    console.log('3')
                 } else if (options.target.get('type') === "image" && ttt.hidden === false) {
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()
-                    console.log('4')
                 }
                 // if switch from text or image to non-text or non-image type
                 else if ((options.target.get('type') !== "image" || (options.target.get('type') === "i-text" || options.target.get('type') === "path")) && ttt.hidden === false) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('5')
                 } else if ((options.target.get('type') !== "image" || (options.target.get('type') === "i-text" || options.target.get('type') === "path")) && tit.hidden === false) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('6')
                 }
                 // if switch from non-text or non-image type to text or image type
                 else if ((options.target.get('type') === "i-text" || options.target.get('type') === "path") && ttt.hidden === true) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleTextboxTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('5')
                 } else if (options.target.get('type') === "image" && tit.hidden === true) {
                     // remove div
                     UIkit.toggle({target: me.$refs.toggleImageTools, animation: 'uk-animation-slide-bottom-small'}).toggle()  
-                    console.log('6')
                 }; 
 
 
@@ -680,11 +665,15 @@
             },
             // Save
             saveSVG() {
+
+                var me;
+                me = this;
+
                 // (I dont think this needs to be in mounted() or created() because DOM has already been
                 // registered and by creating design and clicking "save" elements should already be loaded)
 
-                // SVG without default values
-                this.canvasObj.includeDefaultValues = true;
+                // JSON without default values
+                this.canvasObj.includeDefaultValues = false;
 
                 // console.log(this.canvasObj.toSVG())
                 var myJSON = this.canvasObj.toJSON();
@@ -713,41 +702,81 @@
 
                 // check to see if Design is in edit mode by checking name of mark
 
+                // Start Save
+                this.isSaving = true;
 
                 // save to global variable, globalMarks
-                this.globalMarks.savedMarks.push({
-                    "name": this.markName,
-                    "origHeight": document.getElementById('cwrap').offsetHeight,
-                    "origWidth": document.getElementById('cwrap').offsetWidth,
-                    "fontProperties": [], // array
-                    "isLightOrDark": {"isDark": false,
-                                      "isLight": false},
-                    "json": myJSON, // object
-                    "svg": mySVG, // string
-                    "png": myPNG,
-                    "favorite": false,
-                    "watermarkType": this.watermarkType,
-                    "tiledProperties": {
-                        markForTile: this.markForTile,
-                        patternScaleToWidth: this.patternScaleToWidth,
-                        patternAngle: this.patternAngle,
-                        patternOffsetX: this.patternOffsetX,
-                        patternOffsetY: this.patternOffsetY,
-                        patternPadding: this.patternPadding,
-                        patternOpacity: this.patternOpacity,
-                    },
-                    "borderProperties": {
-                        borderOpacity: this.borderOpacity,
-                        borderColor: this.borderColor.hex,
-                        borderType: this.borderType,
-                        borderSize: this.borderSize(),
-                        borderFontSize: this.borderFontSizeSlider.value,
-                        borderOpacity: this.borderOpacitySlider.value/100,
-                        borderTextTop: this.borderTextTop,
-                        borderTextBottom: this.borderTextBottom,
-                        borderTextPosition: this.borderTextPosition,                        
-                    }
-                });
+                var today = new Date();
+                if (this.watermarkType === 'full') {
+                    this.globalMarks.savedMarks.push({
+                        "name": this.markName,
+                        "origHeight": document.getElementById('cwrap').offsetHeight,
+                        "origWidth": document.getElementById('cwrap').offsetWidth,
+                        "fontProperties": [], // array
+                        "isLightOrDark": {"isDark": false,
+                                        "isLight": false},
+                        "json": myJSON, // object
+                        "svg": mySVG, // string
+                        "png": myPNG,
+                        "favorite": false,
+                        "watermarkType": this.watermarkType,
+                        "createdOn": today.toISOString().substring(0, 10),
+                        "documentId": null
+                    });                    
+                } else if (this.watermarkType === 'tiled') {
+                    this.globalMarks.savedMarks.push({
+                        "name": this.markName,
+                        "origHeight": document.getElementById('cwrap').offsetHeight,
+                        "origWidth": document.getElementById('cwrap').offsetWidth,
+                        "fontProperties": [], // array
+                        "isLightOrDark": {"isDark": false,
+                                        "isLight": false},
+                        "json": myJSON, // object
+                        "svg": mySVG, // string
+                        "png": myPNG,
+                        "favorite": false,
+                        "watermarkType": this.watermarkType,
+                        "createdOn": today.toISOString().substring(0, 10),
+                        "documentId": null,
+                        "tiledProperties": {
+                            markForTile: this.markForTile,
+                            patternScaleToWidth: this.patternScaleToWidth,
+                            patternAngle: this.patternAngle,
+                            patternOffsetX: this.patternOffsetX,
+                            patternOffsetY: this.patternOffsetY,
+                            patternPadding: this.patternPadding,
+                            patternOpacity: this.patternOpacity,
+                        }
+                    });                    
+                } else if (this.watermarkType === 'border') {
+                    this.globalMarks.savedMarks.push({
+                        "name": this.markName,
+                        "origHeight": document.getElementById('cwrap').offsetHeight,
+                        "origWidth": document.getElementById('cwrap').offsetWidth,
+                        "fontProperties": [], // array
+                        "isLightOrDark": {"isDark": false,
+                                        "isLight": false},
+                        "json": myJSON, // object
+                        "svg": mySVG, // string
+                        "png": myPNG,
+                        "favorite": false,
+                        "watermarkType": this.watermarkType,
+                        "createdOn": today.toISOString().substring(0, 10),
+                        "documentId": null,
+                        "borderProperties": {
+                            borderOpacity: this.borderOpacity,
+                            borderColor: this.borderColor.hex,
+                            borderType: this.borderType,
+                            borderSize: this.borderSize(),
+                            borderFontSize: this.borderFontSizeSlider.value,
+                            borderOpacity: this.borderOpacitySlider.value/100,
+                            borderTextTop: this.borderTextTop,
+                            borderTextBottom: this.borderTextBottom,
+                            borderTextPosition: this.borderTextPosition,                        
+                        }
+                    });                    
+                }
+
 
                 const pos = this.globalMarks.savedMarks.length - 1
                 
@@ -777,8 +806,6 @@
                         this.globalMarks.savedMarks[pos].isLightOrDark.isDark = false;
                     }
                 
-                    console.log('this.globalMarks.savedMarks[0].isLightOrDark.isDark', this.globalMarks.savedMarks[0].isLightOrDark.isDark)
-                    console.log('this.globalMarks.savedMarks[0].isLightOrDark.isLight', this.globalMarks.savedMarks[0].isLightOrDark.isLight)
                     // The instance is no longer needed.
                     fac.destroy();
 
@@ -794,6 +821,191 @@
                     }
                 }
 
+                //
+                // Firebase|Firestore
+                // 
+
+                /* k, so here's the skinny.. if a user is logged in, firebase is the source of record. I write straight to it
+                and whenever sidetemplates loads (w/ user logged in), it erases all local marks and replaces with cloud marks
+                ps. it already saves locally above but w.e... for logged in it'll just get erased when sidebar loads with cloud marks
+                ... if user is not logged in... business as usual and its all local
+                */
+
+                // is user logged in
+                if (firebase.auth().currentUser) {
+                    // Save mark to firebase                
+                    let userId = firebase.auth().currentUser.uid;   
+                    let wmRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks');       
+                    let storage = firebase.storage()
+                    let docId
+                    /*
+                    function uploadToStorage() {
+                         OPTION 1
+                        // PNG
+                        storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
+                        .then(metadata => {                            
+                            metadata.ref.getDownloadURL().then(url => {
+                                return wmRef.doc(docId).update({png: url})
+                            }).catch(function(error) {
+                                // Handle any errors
+                            });                            
+                        })
+                        // SVG
+                        storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
+                        .then(metadata => {                            
+                            metadata.ref.getDownloadURL().then(url => {
+                                return wmRef.doc(docId).update({svg: url})
+                            }).catch(function(error) {
+                                // Handle any errors
+                            });                            
+                        })  
+                        
+
+                        var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
+                        var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
+                        // wait for both puts to complete, then pass data in array
+                        Promise.all([putPNG, putSVG]).then(metadatas => {
+                            metadatas.forEach(metadata =>{
+                                metadata.ref.getDownloadURL().then(url => {
+                                    if (metadata.metadata.contentType === 'image/png') {
+                                        return wmRef.doc(docId).update({png: url})
+                                    } else {
+                                        return wmRef.doc(docId).update({svg: url})
+                                    }                                    
+                                }).catch(function(error) {
+                                    // Handle any errors
+                                });                            
+                            })
+                            // return me.saveSuccessful()
+                        })
+                       
+                    }
+                    
+                    
+                    async function uploadToStorageAsync() {
+                        var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
+                        var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)       
+                        
+                        const uploadTasks = [putPNG, putSVG].map(task => {
+                            return task
+                        })     
+                        const uploadTasksComplete = await Promise.all(uploadTasks) 
+                        
+                        const getDownloadURLs = uploadTasksComplete.map(item => {
+                            return item.ref.getDownloadURL()
+                        })
+                        const urls = await Promise.all(getDownloadURLs)
+
+                    }
+
+                    wmRef.add(this.globalMarks.savedMarks[pos])
+                    // Create Firestore Document
+                    .then(docRef => {
+                        docRef.update({documentId: docRef.id})
+                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+                        docId = docRef.id
+                        return uploadToStorageAsync()
+                    })   
+                    .catch(function(error) {
+                        console.error("Error writing document: ", error);
+                    });
+                    */ 
+
+                    async function firebaseSaveWM() {
+                        
+                        // 1) Add watermark json to Firestore and get document reference
+                        const addWmToStore = wmRef.add(me.globalMarks.savedMarks[pos]);
+                        const docRef = await addWmToStore;
+                        docRef.update({documentId: docRef.id})
+                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+
+                        // 2) Now that we have docRef, put png and svg in Firebase Storage
+                        const putPNG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.png').putString(myPNG, 'data_url')
+                        const putSVG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.svg').putString(mySVG)       
+
+                        const uploadTasks = [putPNG, putSVG].map(task => {
+                            return task
+                        })     
+                        const uploadTasksComplete = await Promise.all(uploadTasks) 
+                        
+                        // png
+                        const url = await uploadTasksComplete[0].metadata.ref.getDownloadURL()
+                        wmRef.doc(docRef.id).update({png: url})
+
+                        // svg
+                        const url2 = await uploadTasksComplete[1].metadata.ref.getDownloadURL()
+                        wmRef.doc(docRef.id).update({svg: url2})
+
+
+                        /*
+                        const getDownloadURLs = uploadTasksComplete.map(item => {
+                            return item.ref.getDownloadURL()
+                        })
+                        const urls = await Promise.all(getDownloadURLs)
+                        */
+
+                        return me.saveSuccessful()
+
+                    }
+                    firebaseSaveWM() 
+
+                    /*
+                    wmRef.add(this.globalMarks.savedMarks[pos])
+                    // 1. Create Firestore Document
+                    .then(docRef => {
+                        docRef.update({documentId: docRef.id})
+                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+                        docId = docRef.id
+                        return docId
+                    // 2. Put PNG data_url in Firebase Storage
+                    }).then(docId => {
+                        return storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')         
+                    // 3. Grab metadata and generate a downloadURL               
+                    }).then(metadata => {
+                        metadata.ref.getDownloadURL()
+                        // 4. Update Firestore Document with PNG Download URL
+                        .then(url => {
+                            return wmRef.doc(docId).update({png: url})
+                        }).catch(function(error) {
+                            // Handle any errors
+                        });
+                    // 5. Put SVG string in Firebase Storage
+                    }).then(docId => {
+                        return storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)                        
+                    }).then(metadata => {
+                        // 6. Update Firestore Document with SVG Download URL
+                        metadata.ref.getDownloadURL().then(url => {
+                            return wmRef.doc(docId).update({svg: url})
+                        }).catch(function(error) {
+                            // Handle any errors
+                        });                    
+                    return me.saveSuccessful()
+                    })
+                    .catch(function(error) {
+                        console.error("Error writing document: ", error);
+                    });
+                    */
+                } else {
+                    // popup saying you should create account
+                    UIkit.modal.confirm(`                                                
+                        <div class="uk-modal-header">
+                            <div class="uk-modal-title uk-text-default uk-text-center">Create an Account <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">person_add</i></div>
+                        </div>
+                        <div class="resize-modal-body uk-text-center">
+                            <p style="font-size: 16px;">Save watermarks for future use by creating an account.</p>                            
+                            <img style="height: 180px;" src="/img/illustrations/doodles/take_off.svg"/>                                                
+                        </div>
+                        
+                        `)
+                    .then(function () {
+                        me.$router.push('register')
+                    }, function () {
+                        me.saveSuccessful()
+                    });                     
+                }
+            }, 
+            saveSuccessful() {
+
                 // If successful, display success                
                 let saveText = '<b>' + this.globalMarks.savedMarks[this.globalMarks.savedMarks.length - 1].name + '</b> added to <b>My Marks</b> in the Apply mode.'
                 
@@ -802,7 +1014,7 @@
                     text: saveText,
                     group: 'loaded',
                     type: 'info',
-                    duration: 1000
+                    duration: 2000
                 });            
 
                 // Close sidebar
@@ -812,12 +1024,12 @@
                 // the current one
                 UIkit.offcanvas('#offcanvas-flip-2').hide().then(function () {UIkit.offcanvas('#offcanvas-flip-2').$destroy(true)});
                 // document.getElementById("offcanvas-flip").outerHTML = ""; << causes weird sizing issues after save probz cause html is broken after
-                this.$router.push('/apply')
                 
+                this.isSaving = false;
+                this.$router.push('/apply')
 
             },
             pickedFontFamily(fontFamily) {
-                console.log(fontFamily)
                 // variable in pickedFontfamily is straight from font-picker.js
                 // need to set it to this.fontFamily to use when rendering text as path
                 
@@ -1004,6 +1216,11 @@
                 var input = event.target;
                 // Ensure that you have a file before attempting to read it
                 if (input.files && input.files[0]) {
+                    // check for image upload size, prompt user if too big
+                    if (input.files[0].size/1024 > 900) {
+                        UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">warning</i> The logo or image you are uploading is too large. <hr>The max logo upload size is 1mb.<br><i>Your image size: <span style="color: red">' + Math.round(input.files[0].size/1024/1000) + 'mb</span> </i>')
+                        return
+                    }
                     // create a new FileReader to read this image and convert to base64 format
                     var reader = new FileReader();
                     // Define a callback function to run, when FileReader finishes its job
@@ -1090,22 +1307,17 @@
                     });        
 
                     canvas.renderAll();
-                });                
-         
-
-                console.log('should be added')
+                });                         
             },      
             bringToFront() {
                 var activeObj = this.canvasObj.getActiveObject()
                 this.canvasObj.bringToFront(activeObj)
                 this.canvasObj.renderAll();
-                console.log('front front front')
             },
             sendToBack() {
                 var activeObj = this.canvasObj.getActiveObject()
                 this.canvasObj.sendToBack(activeObj)
                 this.canvasObj.renderAll();
-                console.log('back back back')
 
             },                                                      
             // TILED
@@ -1598,8 +1810,6 @@
                     this.textShadow.offsetY = Math.cos(toRadians(this.textShadow360)) * this.textShadowDistance;
                 }
 
-                console.log(this.textShadowDistance)
-
                 var activeObj = this.canvasObj.getActiveObject()
                 if (activeObj != null) {
                     activeObj.setShadow(this.textShadow)
@@ -1740,7 +1950,6 @@
                 var me;
                 me = this;
                 this.canvasObj.getObjects().filter(function(o) {
-                    console.log(o)
                     if (o.get('type') === 'rect') {
                         return o.set('fill', me.borderColor.hex);
                     }
@@ -1864,7 +2073,7 @@
 
     .body-navbar {
         background: #F5F5F5 !important;
-        box-shadow: 0 2px 2px -1px rgba(0,0,0,0.16) !important;
+        box-shadow: 0 2px 2px -1px rgba(0,0,0,0.16) !important;      
     }
 
     .canvasexy {
@@ -1898,7 +2107,6 @@
         padding-top: 10px;
         padding-bottom: 10px;
     }
-
 
     .scroller::-webkit-scrollbar {
         width: 5px;

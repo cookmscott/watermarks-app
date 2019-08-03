@@ -30,8 +30,10 @@ fabric.Image.prototype.toObject = (function (toObject) {
 
 // must use callback if you are doing simpleComposite!
 // compositeBackgroundImage and callback are not required
+// origWidth and origHeight represent original width of WM. newW and newH are image dims being applied to
 function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outputQuality = 1, compositeBackgroundImage, callback) {
 
+  
   
   // NEED TO CHECK HERE >>> MULTIPLE CANVAS' ARE EXPENSIVE AND UNNECESSARY >> SHOULD CONSIDER RE-USING !!!!
 
@@ -42,10 +44,8 @@ function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outpu
   var fitCanvas = new fabric.StaticCanvas(newCanvas);
   fitCanvas.setHeight(newHeight);
   fitCanvas.setWidth(newWidth);
-  
-  console.log(origWidth, origHeight, newWidth, newHeight)
-  console.log('HERE', fitCanvas.lowerCanvasEl)
-  console.log('HERE', fitCanvas)
+  fitCanvas.lowerCanvasEl.width=newWidth
+  fitCanvas.lowerCanvasEl.height=newHeight
 
   // load Fabric JSON to canvas
   // 1) wait for images and json to load to Fabric, then use callback to:
@@ -54,7 +54,6 @@ function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outpu
   fitCanvas.loadFromJSON(json, function() {
     fitCanvas.renderAll.bind(fitCanvas)
     positionElements().then(() => {
-      console.log('finished')
       compositeImages()
     })
     .catch(error => {
@@ -216,7 +215,6 @@ function fit(json, origWidth, origHeight, newWidth, newHeight, outputType, outpu
 }
     
 function compositeImages() {
-  console.log('now compositing')
 
     fitCanvas.renderAll();
     fitCanvas.calcOffset();
@@ -225,6 +223,48 @@ function compositeImages() {
     var cbk  = callback;
 
     if (compositeBackgroundImage) {
+
+
+      //
+      // Using new canvas which respects actual size :) 
+      // 
+      
+      // instantiate Fabric canvas
+      var compositeCanvas = document.createElement('canvas');
+      var ctx = compositeCanvas.getContext('2d');
+      // explicitly set dimensions to make sure there's no funny business when loading Fabric JSON obj
+      compositeCanvas.width=newWidth
+      compositeCanvas.height=newHeight  
+      
+      // Load sources
+      let sources = [];
+      sources = [compositeBackgroundImage, watermark]
+      const images = sources.map(source => new Promise((resolve, reject) => {
+        // Resolve source and img when loaded
+        let img = new Image();
+        img.onerror = () => reject(new Error('Couldn\'t load image'));
+        img.onload = () => resolve(img);
+        img.src = source;
+      }));
+      
+      Promise.all(images)
+      .then(images => {
+        images.forEach(image => {
+          return ctx.drawImage(image, 0, 0);
+        });  
+
+        var watermarkComposite
+        compositeCanvas.toBlob(function(blob) {
+          watermarkComposite = URL.createObjectURL(blob);          
+          return cbk({watermark, watermarkComposite}) 
+        }, 'image/jpeg', outputQuality)         
+      })
+
+      //
+      // Using fabric export.. fitCanvas.lowerCanvasEl has crazy wrong proporitions and you cannot change them
+      //
+
+      /*
       fabric.Image.fromURL(compositeBackgroundImage, function(oImg) {
         oImg.set({ left: 0, top: 0, width: newWidth, height: newHeight});
         fitCanvas.add(oImg);
@@ -237,7 +277,7 @@ function compositeImages() {
         // return cbk({watermark, watermarkComposite}) 
         // !!!!!
 
-        /* BLOB */
+
         var watermarkComposite
         fitCanvas.lowerCanvasEl.toBlob(function(blob) {
           watermarkComposite = URL.createObjectURL(blob);          
@@ -246,6 +286,8 @@ function compositeImages() {
         
                              
       }, { crossOrigin: 'anonymous' });
+      */
+      
     } else if (outputType == 'json') {
       var data = fitCanvas.toJSON();  
       return cbk(data)                    

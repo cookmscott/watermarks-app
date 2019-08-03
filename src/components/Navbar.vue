@@ -1,16 +1,16 @@
   <template>
-  <div v-if="!(['Login','Register'].includes($route.name))" uk-sticky="media: 960" class="uk-navbar-container" style="z-index: 1; position: relative;">
+  <div v-if="!(['Login','Register'].includes($route.name))" uk-sticky="media: 960" class="uk-navbar-container" style="z-index: 2; position: relative;">
     <nav class="main-navbar uk-container uk-container-expand uk-light">
       <div class="uk-navbar">
         <div class="uk-navbar-left">
           <!-- LOGO -->
-          <router-link to="/" class="uk-navbar-item uk-logo  uk-padding-remove">
+          <router-link to="/" class="uk-navbar-item uk-logo uk-padding-remove">
           <div style="width: 162px; float: left;">
               <svg width="100%" height="100%" viewBox="0 0 441 49" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:1.41421;">
                   <g transform="matrix(1,0,0,1,-217.867,-443.326)">
                       <g transform="matrix(4.97792,0,0,5.01892,-1101.74,-1983.69)">
-                          <text x="264.983px" y="492.946px" style="font-family:'Comfortaa-Bold', 'Comfortaa';font-weight:700;font-size:12px;fill:white;">W<tspan x="274.919px " y="492.946px ">a</tspan>termarks</text>
-                          <text x="339.647px" y="492.946px" style="font-family:'Comfortaa-Bold', 'Comfortaa';font-weight:700;font-size:12px;fill:rgb(255,191,0);">.io</text>
+                          <text x="264.983px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:white;">W<tspan x="274.919px " y="492.946px ">a</tspan>termarks</text>
+                          <text x="339.647px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:rgb(255,191,0);">.io</text>
                       </g>
                   </g>
               </svg>
@@ -23,9 +23,9 @@
                 <router-link to="/apply" class="navbar-text">Apply</router-link>
             </li>
             <li>
-              <router-link to="/design" class="navbar-text">Design</router-link>
+              <router-link to="/design" class="navbar-text">Create</router-link>
             </li>
-            <li>
+            <li>              
               <router-link to="/gallery" class="navbar-text">Gallery</router-link>
             </li>
           </ul>
@@ -37,14 +37,26 @@
               <li>
                 <router-link to="/help" class="uk-icon-button uk-icon"  uk-tooltip="title: Help; pos: bottom" style="text-decoration: none;">
                   <i class="material-icons">help_outline</i>
-                </router-link>
-              </li>                         
+                </router-link>               
+              </li>           
+              <div uk-dropdown="pos: left-center; animation: uk-animation-slide-right-small" class="help-dropdown">
+                <div class="uk-width-large">
+                  <ul class="uk-navbar-nav">
+                    <li>
+                      <a class="navbar-text navbar-help-text"><i class="material-icons uk-inline" style="margin-right: 4px;">school</i> Tutorial</a>
+                    </li>
+                    <li>              
+                      <a @click="openFeedback()" class="navbar-text navbar-help-text"><i class="material-icons uk-inline" style="margin-right: 4px;">comment</i> Feedback</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>                             
               <!-- Profile -->
-              <li class="uk-animation-slide-right-small" v-if="globalSessionInfo.user">
+              <li class="uk-animation-slide-right-small" v-if="globalSessionInfo.currentUser.isLoggedIn">
                 <a class="uk-thumb" href="#">
-                  <img class="uk-border-circle" style="box-shadow: 0px 0px 0px 2px rgba(255,255,255,1);" width="36" :src="globalSessionInfo.user.photoURL" uk-tooltip="title: Profile; pos: bottom">
+                  <img class="uk-border-circle" style="box-shadow: 0px 0px 0px 2px rgba(255,255,255,1);" width="36" :src="globalSessionInfo.currentUser.photoURL" uk-tooltip="title: Profile; pos: bottom">
                 </a>
-                <div style="border-radius: 5px; z-index: 100;" uk-dropdown>
+                <div style="border-radius: 5px;" uk-dropdown>
                   <!-- Upgrade Hover Over -->
                   <div class="speech-bubble uk-animation-slide-left-small">                    
                     <div class="features-box">
@@ -82,7 +94,7 @@
 
                   </div>
                   <ul class="uk-nav uk-dropdown-nav dropdown-background">
-                      <li class="wm-green2 uk-margin-bottom-small" style="font-size: 16px;">{{globalSessionInfo.user.displayName}}</li> 
+                      <li class="wm-green2 uk-margin-bottom-small" style="font-size: 16px;">{{globalSessionInfo.currentUser.displayName}}</li> 
                       <li><a href="#"><span class="uk-inline uk-margin-small-right"><i class="material-icons">terrain</i></span>  <b>Upgrade</b></a></li>        
                       <li><a href="#"><span class="uk-inline uk-margin-small-right"><i class="material-icons">settings</i></span>  Settings</a></li>                                                              
                       <li><a @click="logout" href="#"><span class="uk-inline uk-margin-small-right uk-"><i class="material-icons">account_circle</i></span> Logout</a></li>                      
@@ -100,7 +112,7 @@
           </div>
         </div>
       </div>
-    </nav>
+    </nav>          
   </div>
   </template>
 
@@ -128,6 +140,10 @@
               }); 
         }, function () {
         });      
+      },
+      openFeedback() {
+        // feedback module and logic live in App.vue so they can be accessible by all components
+        UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
       }
     }    
   }
@@ -170,6 +186,19 @@
   .shiny:hover {
     background:  rgb(34, 202, 163);
   }  
+
+  .help-dropdown {
+    padding: 0; 
+    width: 260px !important; 
+    background: linear-gradient(90deg, rgba(1,172,254,1) 0%, rgba(1,172,254,1) 80%, rgba(0,212,255,0) 100%);
+    box-shadow: none;
+    border-top-left-radius: 100px;
+    border-bottom-left-radius: 100px;
+  }
+
+  .navbar-help-text:hover {
+    color: white !important;
+  }
 
   @keyframes shadow-pulse
   {

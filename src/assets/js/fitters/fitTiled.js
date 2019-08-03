@@ -65,6 +65,42 @@ function fitTiled(tiledProperties, origWidth, origHeight, newWidth, newHeight, o
     var cbk  = callback;
   
     if (compositeBackgroundImage) {
+      //
+      // Creating new canvas for composite because fitCanvas.lowerCanvasEl has whacky sizes
+      // 
+      
+      // instantiate Fabric canvas
+      var compositeCanvas = document.createElement('canvas');
+      var ctx = compositeCanvas.getContext('2d');
+      // explicitly set dimensions to make sure there's no funny business when loading Fabric JSON obj
+      compositeCanvas.width=newWidth
+      compositeCanvas.height=newHeight  
+      
+      // Load sources
+      let sources = [];
+      sources = [compositeBackgroundImage, watermark]
+      const images = sources.map(source => new Promise((resolve, reject) => {
+        // Resolve source and img when loaded
+        let img = new Image();
+        img.onerror = () => reject(new Error('Couldn\'t load image'));
+        img.onload = () => resolve(img);
+        img.src = source;
+      }));
+      
+      Promise.all(images)
+      .then(images => {
+        images.forEach(image => {
+          return ctx.drawImage(image, 0, 0);
+        });  
+
+        var watermarkComposite
+        compositeCanvas.toBlob(function(blob) {
+          watermarkComposite = URL.createObjectURL(blob);          
+          return cbk({watermark, watermarkComposite}) 
+        }, 'image/jpeg', outputQuality)         
+      })
+
+      /* USING fitCanvas.toDataURL (which uses fabricjs toDataURL class)
       fabric.Image.fromURL(compositeBackgroundImage, function(oImg) {
         oImg.set({ left: 0, top: 0, width: newWidth, height: newHeight}); 
         fitCanvas.add(oImg);
@@ -74,6 +110,7 @@ function fitTiled(tiledProperties, origWidth, origHeight, newWidth, newHeight, o
         var watermarkComposite = fitCanvas.lowerCanvasEl.toDataURL('image/' + outputType, outputQuality)
         return cbk({watermark, watermarkComposite})
       }, { crossOrigin: 'anonymous' });
+      */
     } else if (outputType == 'json') {
       var data = fitCanvas.toJSON();  
       return cbk(data)                    

@@ -132,9 +132,7 @@
                             this.markForTileLightorDark.isLight = false;
                             this.markForTileLightorDark.isDark = false;
                         }
-
-                    console.log(color)
-
+                        
                     fac.destroy();
 
                     }

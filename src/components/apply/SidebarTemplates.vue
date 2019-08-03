@@ -3,12 +3,14 @@
       <h4 id="sidebar-title" class="uk-heading-divider uk-margin-top">
             My Marks
       </h4>
-
-      <ul class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
-        <!-- OK OMG YOUR DONE -->
+      <div v-if="globalSessionInfo.isLoading.templates" class="uk-margin-top uk-text-center">
+        <div class="uk-margin-bottom">Loading...</div>
+        <span class="wm-green2"><div uk-spinner></div></span>
+      </div>       
+      <ul v-else class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
         <!-- ADD NEW MARK BUTTON -->   
         <li v-if="globalMarks.savedMarks.length === 0" class="uk-text-small uk-text-muted"><i>Design a new watermark.</i></li>     
-        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-remove"><i>Choose a watermark:</i></li>     
+        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-bottom"><i>Choose a watermark:</i></li>     
 
         <!-- WATERMARK COMPONENT -->
         <li v-for="(mark, index) in globalMarks.savedMarks" :key="mark.id"> 
@@ -29,8 +31,8 @@
                 <div class="uk-position-bottom uk-overlay uk-overlay-default template-hover-padding">                
 
                   <!-- Menu | Delete -->
-                  <a href="#" class="uk-icon-link uk-float-left uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">expand_more</i></a>
-                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; animation: uk-animation-slide-top-small; duration: 180;" class="uk-padding-remove uk-margin-remove-top">
+                  <a @click.stop class="uk-icon-link uk-float-left uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">expand_more</i></a>
+                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; mode: click" class="uk-padding-remove uk-margin-remove-top">
                       <p class="uk-margin-top">
                         <a @click.stop="removeElement(index)" class="uk-button uk-button-default uk-button-small" style="border-radius: 4px" href="#"><span uk-icon="trash" class="uk-margin-small-top uk-margin-small-bottom">Delete</span></a>
                       </p>
@@ -48,16 +50,29 @@
                   </div>
 
                   <!-- Favorite -->
-                  <a href="#" class="uk-icon-link" uk-tooltip="title: <b>Favorite</b> marks are added to all imported images; pos: bottom" @click.stop="favorite(index)">
+                  <a @click.stop="favorite(index)" class="uk-icon-link" uk-tooltip="title: <b>Favorite</b> marks are added to all imported images; pos: bottom">
                     <i v-if="mark.favorite" class="material-icons" style="color: #f4c20d">star</i>
                     <i v-else class="material-icons">star_border</i>
                   </a>
 
-                  <!-- Color Picker Overlay -->
-                  <a href="#" class="uk-icon-link uk-float-right uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">info_outline</i></a>   
-                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true" class="uk-padding-remove uk-margin-remove">
+                  <!-- Info Dropdown -->
+                  <a @click.stop class="uk-icon-link uk-float-right uk-margin-remove" style="padding-right: 5px;"><i class="material-icons">info_outline</i></a>   
+                    <div uk-dropdown="pos: bottom-justify; boundary: !; boundary-align: true; mode: click" class="uk-padding-remove uk-margin-remove">
                       <div class="uk-text-center uk-margin-small-top uk-text-small" style="min-height: 30px;">   
-                        <b>Type:</b> {{globalMarks.savedMarks[index].watermarkType.toUpperCase()}}
+                        
+                        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-text-small">
+                            <tbody>
+                                <tr>
+                                    <td>Type</td>
+                                    <td>{{globalMarks.savedMarks[index].watermarkType.toUpperCase()}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Date</td>
+                                    <td>{{globalMarks.savedMarks[index].createdOn}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
                       </div>
                     </div>                  
 
@@ -65,18 +80,19 @@
               </div> 
             </div>
           </a>
-        </li>
-                      
+        </li>                    
         <li>
           <a @click="$router.push('/design');" class="uk-margin-top" uk-icon="icon: plus; ratio: 2" uk-tooltip="title: Create New Watermark; pos: bottom"></a>   
         </li> 
-      </ul>
+      </ul>     
     </div>
 </template>
 
 <script>
     import FastAverageColor from 'fast-average-color/dist/index.es6';
     import Vue from 'vue'
+    import firebase from 'firebase'
+
     require('jimp/browser/lib/jimp');
     const Jimp = window.Jimp;
     // import worker from 'workerize-loader!../../assets/js/composite-workers/jimpCompositeWorker.js'
@@ -92,13 +108,18 @@
     export default {
         name: 'sidebar-templates',
         data() {
-          return {            
+          return {       
           }
         },
         methods: {   
           favorite: function(index) {
             var me;
             me = this;             
+
+            if (this.globalSessionInfo.currentUser.isLoggedIn === false) {
+              UIkit.modal.alert('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">star</i> You must have an account to save Favorites! <hr> <span>Already have an account?</span> <router-link to="/login" class="uk-link">Log in.</router-link> <br> <span>Don\'t have an account? </span> <router-link to="/register" class="uk-link">Sign up.</router-link>')
+              return
+            }
 
             if (this.globalMarks.savedMarks[index].favorite) {
               // this is for a user unselecting a favorite
@@ -120,8 +141,7 @@
                 title: 'Favorite Saved! <i class="material-icons uk-inline uk-margin-small-bottom" style="color: #f4c20d">star</i>',
                 text: 'This watermark will now be applied automatically to any photos added.',
                 type: 'info',
-                duration: 5000
-                // warn is just info :| sry lazy
+                duration: 50000                
               });              
             }
           },
@@ -130,8 +150,41 @@
             me = this;
 
             UIkit.modal.confirm('<i class="material-icons uk-inline" style="color: #f4c20d; font-size: 48px;">warning</i> Permanently delete watermark: <b style="color: #f24c4e">' + me.globalMarks.savedMarks[index].name + '</b>?')
-              .then(function () {
-                  me.globalMarks.savedMarks.splice(index, 1);
+              .then(function () {         
+                  // FIREBASE       
+                  // If user logged in, delete from firebase and it will trigger refresh
+                  if (me.globalSessionInfo.currentUser.isLoggedIn) {                
+                    
+                    // Delete from STORAGE
+                    // Get a reference to the storage service, which is used to create references in your storage bucket
+                    var storage = firebase.storage();
+                    // Create a storage reference from our storage service
+                    var storageRef = storage.ref(); 
+                    var userPNGRef = storageRef.child('user/' + me.globalSessionInfo.currentUser.userId + '/watermarks/' + me.globalMarks.savedMarks[index].documentId + '.png')
+                    var userSVGRef = storageRef.child('user/' + me.globalSessionInfo.currentUser.userId + '/watermarks/' + me.globalMarks.savedMarks[index].documentId + '.svg')
+                    
+                    // Delete the file
+                    userPNGRef.delete().then(function() {
+                    }).catch(function(error) {
+                      // Uh-oh, an error occurred!
+                    });
+
+                    // Delete the file
+                    userSVGRef.delete().then(function() {
+                    }).catch(function(error) {
+                      // Uh-oh, an error occurred!
+                    });
+
+                    // Delete from FIRESTORE
+                    let deleteMarkRef = firebase.firestore().collection('watermarks').doc(me.globalSessionInfo.currentUser.userId).collection('marks').doc(me.globalMarks.savedMarks[index].documentId);            
+                      deleteMarkRef.delete().then(function() {
+                    }).catch(function(error) {
+                        alert("Unable to remove watermark: ", error);
+                    });
+                  } else {
+                    me.globalMarks.savedMarks.splice(index, 1);
+                  }
+                  
                   if (index === me.globalSessionInfo.appliedWatermarkIndex) {
                     me.removeWatermarks()
                   }
@@ -151,8 +204,12 @@
               UIkit.modal.confirm('<b>Remove watermark?</b><br>Removing watermark from <b>' + me.globalImages.uploadedImages.length + ' images</b>...')
                 .then(function () {
                   for (let i = 0, len = me.globalImages.uploadedImages.length; i < len; i++) {
-                    Vue.set(me.globalImages.uploadedImages[i], 'watermark', '')
-                    Vue.set(me.globalImages.uploadedImages[i], 'dataURL', '')
+                    // remove dataURL
+                    Vue.set(me.globalImages.uploadedImages[i], 'watermark', '') // dataURL
+                    
+                    // revoke and remove objectURL
+                    URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL);
+                    Vue.set(me.globalImages.uploadedImages[i], 'dataURL', '') // objectURL 
                   }
                   // remove global "has wm" that is used for last minute checks and messaging
                   Vue.set(me.globalSessionInfo, 'appliedWatermark', false)
@@ -163,7 +220,9 @@
              // do nuffin
             }
           }         
-        }
+        },
+        mounted() {          
+       }
     }
 </script>
 

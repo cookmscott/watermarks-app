@@ -78,7 +78,7 @@
                 <a @click="register" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="font-size: 16px; border-radius: 2px;"><b>Create Watermarks.io Account</b></a>
                 <!-- Back to Login -->
                 <div>
-                  <span>Have an account?</span> <router-link to="/login" class="uk-link">Log in.</router-link>
+                  <span>Have an account?&nbsp;</span> <router-link to="/login" class="uk-link">Log in.</router-link>
                 </div>        
               </form>
             </div>
@@ -130,7 +130,7 @@ import firebase from 'firebase'
         firebase.auth().createUserWithEmailAndPassword(this.email, this.password)
           .then(function(){
             // Notify successful
-            UIkit.notification({message: 'Account created.', status: 'success', pos: 'bottom-center'})            
+            UIkit.notification({message: '<i class="material-icons uk-inline wm-green2">how_to_reg</i> Account created.', pos: 'bottom-center'})            
             
             // Send Email verification
             let user = firebase.auth().currentUser;
@@ -148,20 +148,19 @@ import firebase from 'firebase'
                   photoURL: img.src
                 }).then(
                   (s)=> {
-                    console.log(s)
                     // onAuthStateChange in main.js does not capture profile updates, so upon account creation it will not pull back the newly published
                     // displayName and photoURL... so I'm going to set these now
-                    Vue.set(me.globalSessionInfo, 'user', {});
-                    Vue.set(me.globalSessionInfo.user, 'loggedIn', true);
-                    Vue.set(me.globalSessionInfo.user, 'displayName', me.name);
-                    Vue.set(me.globalSessionInfo.user, 'photoURL', img.src);
+                    Vue.set(me.globalSessionInfo, 'currentUser', {});
+                    Vue.set(me.globalSessionInfo.currentUser, 'isLoggedIn', true);                  
+                    Vue.set(me.globalSessionInfo.currentUser, 'displayName', me.name);
+                    Vue.set(me.globalSessionInfo.currentUser, 'photoURL', img.src);
                     // go home
                     me.$router.replace('/apply')
                   }
                 )
               }
             }
-            img.src = me.initialsImg(me.name, 30)              
+            img.src = me.initialsImg(me.name, 40)              
           },
           function(err) {
             UIkit.notification({message: err.message, status: 'danger', pos: 'bottom-center'})
@@ -170,9 +169,9 @@ import firebase from 'firebase'
       },
       initialsImg: function(name, size) {
         name = name || '';
-        size = size || 60;
+        size = size || 40;
         var colours = [
-          "#1FB58F"
+          "#22CAA3"
         ],
         nameSplit = String(name)
         .toUpperCase()
@@ -206,7 +205,6 @@ import firebase from 'firebase'
         context.fillText(initials, size / 2, size / 1.5);
         dataURI = canvas.toDataURL('image/jpeg', 0.90);
         canvas = null;
-        console.log(dataURI)
         return dataURI;
       }      
     }

@@ -5,25 +5,11 @@ import App from './App'
 import router from './router' 
 import firebase from 'firebase'
 
+// Notification
+import Notifications from 'vue-notification'
+Vue.use(Notifications)
+
 Vue.config.productionTip = false
-
-//
-// Firebase Integration
-//
-
-// Initialize Firebase -- OMGSCOTT put in separate configuration file later!
-
-var config = {
-  apiKey: "AIzaSyBQA5ku31G1Knv-V88y5UW6hPYXqSrDv7A",
-  authDomain: "wm-app-3ca35.firebaseapp.com",
-  databaseURL: "https://wm-app-3ca35.firebaseio.com",
-  projectId: "wm-app-3ca35",
-  storageBucket: "wm-app-3ca35.appspot.com",
-  messagingSenderId: "676559300512"
-};
-firebase.initializeApp(config);
-
-// user has Observer object on Auth object which is stored as a ref in globalSessionInfo below
 
 // Global progress bar
 import VueProgressBar from 'vue-progressbar'
@@ -45,26 +31,7 @@ import 'vue-slider-component/theme/default.css'
 
 Vue.component('VueSlider', VueSlider)
 
-// Notification
-import Notifications from 'vue-notification'
-Vue.use(Notifications)
-
-// Creating global variable store, globalImages.variables, as mixin available to all components
-/*
-id: '', 
-fileRef: '', // file from HTML FileList
-dataURL: '', // full size image
-fileName: '',
-fileSize: '',
-properties: {
-  height: '', 
-  width: '',
-  isScaledOnImport: false,
-  aspectRatio: '' // make this computed?
-  isScaled: false, // is image scaled
-}
-*/
-
+// Globals
 let globalImages = getImages();
 let globalMarks = getMarks();
 let globalSessionInfo = getSessionInfo();
@@ -83,6 +50,8 @@ function getMarks() {
 
 function getSessionInfo() {
   return {
+    isLoading: {},
+    currentUser: {}
   }
 }
 
@@ -92,36 +61,68 @@ Vue.mixin({
   },
   methods: {
     testFunction: function() {
-      console.log('test function')
     }
   }
 })
 
+//
+// Firebase Integration
+//
 
-Vue.mixin({
-  created: function () {
-    var myOption = this.$options.myOption
-    if (myOption) {
-      console.log(myOption)
-    }
-  }
-})
+var config = {
+  apiKey: "AIzaSyBQA5ku31G1Knv-V88y5UW6hPYXqSrDv7A",
+  authDomain: "wm-app-3ca35.firebaseapp.com",
+  databaseURL: "https://wm-app-3ca35.firebaseio.com",
+  projectId: "wm-app-3ca35",
+  storageBucket: "wm-app-3ca35.appspot.com",
+  messagingSenderId: "676559300512"
+};
+firebase.initializeApp(config);
 
 // User Info
+// user has Observer object on Auth object which is stored as a ref in globalSessionInfo below
 firebase.auth().onAuthStateChanged(function(){
-  let user = firebase.auth().currentUser;
-  if (user) {
-    Vue.set(globalSessionInfo, 'user', {});
-    Vue.set(globalSessionInfo.user, 'loggedIn', true);
-    Vue.set(globalSessionInfo.user, 'displayName', user.displayName);
-    Vue.set(globalSessionInfo.user, 'photoURL', user.photoURL);
-
+  let currentUser = firebase.auth().currentUser;
+  if (currentUser) {
+      // set user information 
+      currentUser.isAnonymous ? Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false) : Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', true); // treat anonymous users as logged out! they can provide feedback / stats 
+      Vue.set(globalSessionInfo.currentUser, 'userId', currentUser.uid);
+      Vue.set(globalSessionInfo.currentUser, 'displayName', currentUser.displayName);
+      Vue.set(globalSessionInfo.currentUser, 'photoURL', currentUser.photoURL);
+      Vue.set(globalSessionInfo.currentUser, 'isAnonymous', currentUser.isAnonymous);
+      // display spinner
+      Vue.set(globalSessionInfo.isLoading, 'templates', true)
+      // refresh watermarks now that user is logged in
+      refreshWatermarks()
   } else {
-    // No user is signed in.
-    console.log('user not logged in')
-    Vue.set(globalSessionInfo, 'user', null)
+      // No currentUser is signed in.
+      Vue.set(globalSessionInfo, 'currentUser', {})
+      Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false)
+      Vue.set(globalMarks, 'savedMarks', [])
   }
-});
+});  
+
+// keeping wm refresh in main.js to watch statechange and let firestore update
+function refreshWatermarks() {
+  setTimeout(function(){ 
+    // Watch changes in watermarks
+    const userId = globalSessionInfo.currentUser.userId
+    const marksRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks')  
+
+    marksRef.onSnapshot(function(querySnapshot) {
+      // display spinner
+      Vue.set(globalSessionInfo.isLoading, 'templates', true)
+      // remove all marks
+      globalMarks.savedMarks = []
+      // reload all marks
+      querySnapshot.forEach(function(doc) {
+        globalMarks.savedMarks.push(doc.data())
+      });
+      // loading complete
+      Vue.set(globalSessionInfo.isLoading, 'templates', false)      
+    });
+  }, 300);
+}
 
 /* eslint-disable no-new */
 new Vue({
@@ -132,6 +133,9 @@ new Vue({
   data() {
     return {
     }
+  },
+  mounted() {
+    refreshWatermarks()
   }
 })
 

@@ -56,7 +56,7 @@
                 }, function () {
                 }); 
             }, 
-            hoverZoom: function(e) {
+            hoverZoom: function(e) { 
                 var zoomer = e.currentTarget;
                 var offsetX, offsetY, x, y
                 
@@ -64,7 +64,8 @@
                 e.offsetY ? offsetY = e.offsetY : offsetX = e.touches[0].pageX
                 x = offsetX/zoomer.offsetWidth*100
                 y = offsetY/zoomer.offsetHeight*100
-                zoomer.style.backgroundPosition = x + '% ' + y + '%';                
+                zoomer.style.backgroundSize = '160%';
+                zoomer.style.backgroundPosition = x + '% ' + y + '%';       
             }           
         },
         mounted() {     
