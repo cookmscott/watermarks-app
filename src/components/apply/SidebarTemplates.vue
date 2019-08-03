@@ -50,7 +50,7 @@
                   </div>
 
                   <!-- Favorite -->
-                  <a @click.stop="favorite(index)" class="uk-icon-link" uk-tooltip="title: <b>Favorite</b> marks are added to all imported images; pos: bottom">
+                  <a @click.stop="favorite(index)" class="uk-icon-link" uk-tooltip="title: Star your favorite mark!">
                     <i v-if="mark.favorite" class="material-icons" style="color: #f4c20d">star</i>
                     <i v-else class="material-icons">star_border</i>
                   </a>

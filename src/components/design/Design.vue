@@ -57,14 +57,14 @@
                         <div class="uk-navbar-right uk-margin-left">
                             <ul class="uk-navbar-nav">
                             <li>
-                                <button class="uk-button uk-button-primary" v-on:click="openSaveDialogue"><b>Save</b></button>
+                                <button id="designSaveButton" class="uk-button uk-button-primary" v-on:click="openSaveDialogue"><b>Save</b></button>
                             </li>
                             </ul>
                         </div>
                     </nav>
                 </div>
                 <!-- ASPECT RATIOS -->
-                <div v-if="(['full', 'tiled', 'banner', '', null].indexOf(sidebarType) >= 0)" class="uk-flex uk-flex-center uk-text-muted">
+                <div id="aspectRatios" v-if="(['full', 'tiled', 'banner', '', null].indexOf(sidebarType) >= 0)" class="uk-flex uk-flex-center uk-text-muted">
                     <a @click="aspectToggle('16_9')" class="uk-link-text"><div class="aspect_ratios">
                         <i class="material-icons" style="font-size: 32px;">crop_16_9</i>
                         <p class="uk-margin-remove uk-padding-remove uk-text-center" style="font-size: 10px;">16:9</p>
@@ -239,7 +239,7 @@
                     </form>
                 </div>
             </div>
-        </div>
+        </div>            
     </div>
 </template>
 
@@ -337,8 +337,7 @@
                 borderOpacitySlider: 100,
                 borderTextTop: null,
                 borderTextBottom: null,
-                borderTextPosition: null,
-                
+                borderTextPosition: null               
             }
         },
         computed: {

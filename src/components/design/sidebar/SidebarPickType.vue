@@ -1,10 +1,9 @@
 <template>
   <div>
     <div id="tm-sidebar-left" class="tm-sidebar-left scroller uk-text-center">                
-        <h3 class="uk-heading-divider uk-margin-top">Choose type:</h3>           
-
+        <h3 class="uk-heading-divider uk-margin-top">Choose type:</h3>                     
           <a @click="$emit('sidebarClick', 'full')">          
-            <div class="design-type-boxes">
+            <div id="sidebarTypeFull" class="design-type-boxes">
               <div class="uk-text-bold" style="border-bottom: 1px solid whitesmoke; width: 100%; color: #28A5F5; background: #F8F8F8;">
                 Full Editor
               </div>             
@@ -15,7 +14,7 @@
           </a>
          
           <a @click="$emit('sidebarClick', 'tiled')">
-            <div class="design-type-boxes">
+            <div id="sidebarTypeTile" class="design-type-boxes">
               <div class="uk-text-bold" style="border-bottom: 1px solid whitesmoke; width: 100%; color: #EAB126; background: #F8F8F8;">
                 Tile
               </div>             
@@ -26,7 +25,7 @@
           </a>   
          
           <a @click="$emit('sidebarClick', 'border')">
-            <div class="design-type-boxes">
+            <div id="sidebarTypeBorder" class="design-type-boxes">
               <div class="uk-text-bold" style="border-bottom: 1px solid whitesmoke; width: 100%; color: #F24C4E; background: #F8F8F8;">
                 Border
               </div>             

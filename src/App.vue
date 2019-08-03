@@ -127,10 +127,37 @@
                 <button @click="submitFeedback()" class="uk-button uk-button-primary uk-margin-small-left">Submit</button> 
             </div> 
         </div>
-      </div>   
+      </div> 
 
+      <!-- User How-To-Guide Modal -->
+      <div id="how-to-guide" uk-modal>
+        <div class="uk-modal-dialog  uk-margin-auto-vertical">
+
+          <button class="uk-modal-close-default" type="button" uk-close></button>
+
+          <div class="how-to-header uk-text-center uk-margin-medium-bottom">            
+              <p class="how-to-title">How to <span class="how-to-title-bold">Watermark</span><span> Photos</span></p>
+          </div>
+
+          <div class="how-to-body" uk-overflow-auto>
+              <div class="how-to-body">
+                <ul class="uk-tab uk-flex-center" data-uk-tab="{connect:'#my-id'}">
+                  <li><a href="">Step 1</a></li>
+                  <li><a href="">Step 2</a></li>
+                  <li><a href="">Step 3</a></li>
+                </ul>
+                <ul id="my-id" class="uk-switcher uk-margin">
+                  <li>Content 1</li>
+                  <li>Content 2</li>
+                  <li>Content 3</li>
+                </ul>           
+              </div> 
+          </div>
+        </div>
+      </div> 
     </div>
   </div>
+  <v-tour name="designTour" :steps="designSteps"></v-tour>    
 </div>
 </template>
 
@@ -149,7 +176,95 @@ export default {
     return {
       feedbackRating: 0,
       feedbackComment: '',
-    }
+      // Design Tour
+      designSteps: [
+          // 1
+          {
+              target: '#createNav',  // Navbar.vue
+              content: `<strong><p>Let's Create a Watermark!</p></strong>
+              <p>Create your watermarks here. They are saved as templates and used in the Apply mode.</p>`
+          },
+          // 2
+          {
+              target: '#aspectRatios',  // Design.vue
+              content: `<p>Use any aspect ratio. Your watermark will automatically adjust to the aspect ratio of the image it is applied to:</p>
+                        <i class="scale-parent" style="margin: auto;">
+                          <div class="scale-animation">
+                              <div class="scale-text">©LOGO</div>
+                          </div>
+                        </i> `,
+              params: {
+                  placement: 'bottom',               
+              }               
+          },          
+          // 3
+          {
+            target: '#sidebarTypeFull', // SidebarPickType.vue
+            content: `<strong>Full Editor</strong>             
+              <ul class="uk-list uk-list-bullet uk-text-left">
+                  <li>Upload your own logo</li>
+                  <li>Add text</li>
+                  <li>Choose from 200+ fonts</li>
+              </ul>`,
+            params: {
+              placement: 'right',
+              modifiers: {
+                preventOverflow: {
+                  escapeWithReference: true
+                }    
+              }
+            }              
+          },
+          // 4
+          {
+            target: '#sidebarTypeTile', // SidebarPickType.vue
+            content: `<strong>Tile</strong> 
+              <ul class="uk-list uk-list-bullet uk-text-left">
+                  <li>Repeat a logo over an image</li>
+                  <li>Maximum protection!</li>
+              </ul>`,
+            params: {
+              placement: 'right',
+              modifiers: {
+                preventOverflow: {
+                  escapeWithReference: true
+                }    
+              }
+            }
+          },
+          // 5
+          {
+            target: '#sidebarTypeBorder', // SidebarPickType.vue
+            content: `<strong>Border</strong> 
+              <ul class="uk-list uk-list-bullet uk-text-left">
+                <li>Add a border on top of an image</li>
+                <li>Add text below an image</li>
+                <li>🤣 MEME ALL THE THINGS 🤣</li>
+              </ul>`,
+            params: {
+              placement: 'right',
+              modifiers: {
+                preventOverflow: {
+                  escapeWithReference: true
+                }    
+              }
+            }
+          },
+          // 6
+          {
+            target: '#designSaveButton', // Design.vue
+            content: `<p class="uk-margin-large-top"><i class="material-icons uk-inline">save</i> Don't forget to <strong>SAVE</strong> your watermark!</p>`,
+            params: {
+              placement: 'left',
+              modifiers: {
+                preventOverflow: {
+                  escapeWithReference: true
+                }    
+              }
+            }
+          }                        
+      ]       
+    }      
   },
   methods: {
     submitFeedback() {
@@ -223,8 +338,13 @@ export default {
             console.error("Error writing feedback: ", error);
         });  
       } 
+    }
+  },
+  mounted() {
 
-    },
+    // Start Tour
+    this.$tours['designTour'].start()    
+
   }
 }
 </script>
@@ -637,6 +757,79 @@ export default {
     }
   }
 
+
+  /* Scaling Animation */
+  .scale-parent {
+    height: 120px;
+    width: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;  
+  }
+
+
+  .scale-text {
+    font-style: normal;
+    color: white;
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+  }
+
+  .scale-animation {
+      animation: change-aspect 4s infinite;
+      border-radius: 3px;
+      position: relative;
+  }
+
+  @keyframes change-aspect {
+    /* first frame - square (blue) */
+    0% {
+      width: 100px;
+      height: 100px;
+      background: #28a5f5;
+      font-size: 12px;
+    }
+    /* morph 1 - portrait (green) */
+    25% {
+      width: 80px;
+      height: 120px;
+      background: #11bb77;
+      font-size: 10px;
+    }
+    33% {
+      width: 80px;
+      height: 120px;
+      background: #11bb77;
+      font-size: 10px;
+    }
+    /* morph 2 - landscape (yellow) */
+    50% {
+      width: 120px;
+      height: 80px;
+      background: #f4c20d;
+      font-size: 15px;
+    }
+    66% {
+      width: 120px;
+      height: 80px;
+      background: #f4c20d;
+      font-size: 15px;
+    }
+    /* morph 3 - square (blue) */
+    85% {
+      width: 100px;
+      height: 100px;
+      background: #28a5f5;
+      font-size: 12px;
+    }  
+    100% {
+      width: 100px;
+      height: 100px;
+      background: #28a5f5;
+      font-size: 12px;
+    }
+  }  
 
 
 </style>

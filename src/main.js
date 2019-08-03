@@ -9,6 +9,11 @@ import firebase from 'firebase'
 import Notifications from 'vue-notification'
 Vue.use(Notifications)
 
+// Vue Tour
+import VueTour from 'vue-tour'
+require('vue-tour/dist/vue-tour.css')
+Vue.use(VueTour)
+
 Vue.config.productionTip = false
 
 // Global progress bar

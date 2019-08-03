@@ -9,8 +9,8 @@
               <svg width="100%" height="100%" viewBox="0 0 441 49" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:1.41421;">
                   <g transform="matrix(1,0,0,1,-217.867,-443.326)">
                       <g transform="matrix(4.97792,0,0,5.01892,-1101.74,-1983.69)">
-                          <text x="264.983px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:white;">W<tspan x="274.919px " y="492.946px ">a</tspan>termarks</text>
-                          <text x="339.647px" y="492.946px" style="font-family:'Comfortaa';font-weight:700;font-size:12px;fill:rgb(255,191,0);">.io</text>
+                          <text x="264.983px" y="492.946px" font-family="Comfortaa" style="font-size:12px;fill:white;">W<tspan x="274.919px " y="492.946px ">a</tspan>termarks</text>
+                          <text x="339.647px" y="492.946px" font-family="Comfortaa" style="font-size:12px;fill:rgb(255,191,0);">.io</text>
                       </g>
                   </g>
               </svg>
@@ -22,7 +22,7 @@
             <li>
                 <router-link to="/apply" class="navbar-text">Apply</router-link>
             </li>
-            <li>
+            <li id="createNav">
               <router-link to="/design" class="navbar-text">Create</router-link>
             </li>
             <li>              
@@ -43,7 +43,7 @@
                 <div class="uk-width-large">
                   <ul class="uk-navbar-nav">
                     <li>
-                      <a class="navbar-text navbar-help-text"><i class="material-icons uk-inline" style="margin-right: 4px;">school</i> Tutorial</a>
+                      <a @click="openTutorialModal()" class="navbar-text navbar-help-text"><i class="material-icons uk-inline" style="margin-right: 4px;">school</i> Tutorial</a>
                     </li>
                     <li>              
                       <a @click="openFeedback()" class="navbar-text navbar-help-text"><i class="material-icons uk-inline" style="margin-right: 4px;">comment</i> Feedback</a>
@@ -57,7 +57,7 @@
                   <img class="uk-border-circle" style="box-shadow: 0px 0px 0px 2px rgba(255,255,255,1);" width="36" :src="globalSessionInfo.currentUser.photoURL" uk-tooltip="title: Profile; pos: bottom">
                 </a>
                 <div style="border-radius: 5px;" uk-dropdown>
-                  <!-- Upgrade Hover Over -->
+                  <!-- Upgrade Hover Over 
                   <div class="speech-bubble uk-animation-slide-left-small">                    
                     <div class="features-box">
                       <div class="features-box-content">
@@ -93,6 +93,7 @@
                     </div> 
 
                   </div>
+                  -->
                   <ul class="uk-nav uk-dropdown-nav dropdown-background">
                       <li class="wm-green2 uk-margin-bottom-small" style="font-size: 16px;">{{globalSessionInfo.currentUser.displayName}}</li> 
                       <li><a href="#"><span class="uk-inline uk-margin-small-right"><i class="material-icons">terrain</i></span>  <b>Upgrade</b></a></li>        
@@ -144,6 +145,9 @@
       openFeedback() {
         // feedback module and logic live in App.vue so they can be accessible by all components
         UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
+      },
+      openTutorialModal() {
+        UIkit.modal('#how-to-guide').show();
       }
     }    
   }
