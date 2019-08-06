@@ -142,36 +142,36 @@
           <div class="how-to-body" uk-overflow-auto>
               <div class="how-to-body">
                 <ul class="uk-tab uk-flex-center" data-uk-tab="{connect:'#my-id'}">
-                  <li><a href=""><span class="uk-badge">1</span> Create</a></li>
-                  <li><a href=""><span class="uk-badge">2</span> Apply</a></li>
-                  <li><a href=""><span class="uk-badge">3</span> Export</a></li>
+                  <li class="tutorial-step"><a href=""><span class="uk-badge">1</span> Create</a></li>
+                  <li class="tutorial-step"><a href=""><span class="uk-badge">2</span> Apply</a></li>
+                  <li class="tutorial-step"><a href=""><span class="uk-badge">3</span> Export</a></li>
                 </ul>
                 <ul id="my-id" class="uk-switcher uk-margin">
                   <!-- 1) First Tab Content -->
                   <li>
                     <img class="tutorial-image" src="/img/illustrations/tutorial/create_tutorial.png"/>                
-                      <div class="uk-flex uk-margin-top">
-                        <div><i class="material-icons uk-inline">brush</i></div>
-                        <div class="uk-margin-small-left">Watermarks are saved as smart Templates.</div>
-                      </div>
-                      <div class="uk-flex uk-margin-top">
-                        <div><i class="material-icons uk-inline">zoom_out_map</i> </div>
-                        <div class="uk-margin-small-left">Create one. It will automatically resize and position depending on the image(s) it is applied to.</div>
-                      </div>                    
+                    <div class="uk-flex uk-margin-top">
+                      <div><i class="material-icons uk-inline">brush</i></div>
+                      <div class="uk-margin-small-left">Watermarks are saved as smart Templates.</div>
+                    </div>
+                    <div class="uk-flex uk-margin-top">
+                      <div><i class="material-icons uk-inline">zoom_out_map</i> </div>
+                      <div class="uk-margin-small-left">Create one. It will automatically resize and position depending on the image(s) it is applied to.</div>
+                    </div>                    
                   </li>
                   <!-- 2) Second Tab Content -->
                   <li>
                     <img class="tutorial-image" src="/img/illustrations/tutorial/apply_tutorial.png"/>                
-                      <div class="uk-flex uk-margin-top">
-                        <div><i class="material-icons uk-inline">add_a_photo</i></div>
-                        <div class="uk-margin-small-left">Import one or dozens of images</div>
+                    <div class="uk-flex uk-margin-top">
+                      <div><i class="material-icons uk-inline">add_a_photo</i></div>
+                      <div class="uk-margin-small-left">Import one or dozens of images</div>
+                    </div>
+                    <div class="uk-flex uk-margin-top">
+                      <div style="width: 22px">
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" data-icon="stamp" class="svg-inline--fa fa-stamp fa-w-16" role="img" viewBox="0 0 512 512"><path fill="currentColor" d="M32 512h448v-64H32v64zm384-256h-66.56c-16.26 0-29.44-13.18-29.44-29.44v-9.46c0-27.37 8.88-53.41 21.46-77.72 9.11-17.61 12.9-38.39 9.05-60.42-6.77-38.78-38.47-70.7-77.26-77.45C212.62-9.04 160 37.33 160 96c0 14.16 3.12 27.54 8.69 39.58C182.02 164.43 192 194.7 192 226.49v.07c0 16.26-13.18 29.44-29.44 29.44H96c-53.02 0-96 42.98-96 96v32c0 17.67 14.33 32 32 32h448c17.67 0 32-14.33 32-32v-32c0-53.02-42.98-96-96-96z"/></svg>
                       </div>
-                      <div class="uk-flex uk-margin-top">
-                        <div style="width: 22px">
-                          <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" data-icon="stamp" class="svg-inline--fa fa-stamp fa-w-16" role="img" viewBox="0 0 512 512"><path fill="currentColor" d="M32 512h448v-64H32v64zm384-256h-66.56c-16.26 0-29.44-13.18-29.44-29.44v-9.46c0-27.37 8.88-53.41 21.46-77.72 9.11-17.61 12.9-38.39 9.05-60.42-6.77-38.78-38.47-70.7-77.26-77.45C212.62-9.04 160 37.33 160 96c0 14.16 3.12 27.54 8.69 39.58C182.02 164.43 192 194.7 192 226.49v.07c0 16.26-13.18 29.44-29.44 29.44H96c-53.02 0-96 42.98-96 96v32c0 17.67 14.33 32 32 32h448c17.67 0 32-14.33 32-32v-32c0-53.02-42.98-96-96-96z"/></svg>
-                        </div>
-                        <div class="uk-margin-small-left">Choose your saved watermark to apply</div>
-                      </div>                   
+                      <div class="uk-margin-small-left">Choose your saved watermark to apply</div>
+                    </div>                   
                   </li>
                   <!-- 3) Third Tab Content -->
                   <li>
@@ -891,5 +891,9 @@ export default {
     border-top-left-radius: 5px;
     border: 1px solid lightgray;
   }
+
+.uk-tab .uk-active a {
+  border-width:2px;
+}
 
 </style>

@@ -9,7 +9,7 @@
       </div>       
       <ul v-else class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
         <!-- ADD NEW MARK BUTTON -->   
-        <li v-if="globalMarks.savedMarks.length === 0" class="uk-text-small uk-text-muted"><i>Design a new watermark.</i></li>     
+        <li v-if="globalMarks.savedMarks.length === 0" class="uk-text-small uk-text-muted"><i>Create a new watermark.</i></li>     
         <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-bottom"><i>Choose a watermark:</i></li>     
 
         <!-- WATERMARK COMPONENT -->
@@ -80,6 +80,21 @@
               </div> 
             </div>
           </a>
+        </li>
+        <li class="placeholder-container">
+          <div class="uk-text-small uk-text-muted uk-text-left">
+             Example Mark
+          </div>          
+          <div class="placeholder-card">
+            <img src="/img/icons/logo-192.png">
+            <div class="placeholder-overlay">  
+              <p class="uk-padding-small">            
+                <span class="uk-margin">Create your own:</span>
+                <button class="placeholder-button">Click here</button>
+              </p>
+            </div>
+          </div>
+
         </li>                    
         <li>
           <a @click="$router.push('/design');" class="uk-margin-top" uk-icon="icon: plus; ratio: 2" uk-tooltip="title: Create New Watermark; pos: bottom"></a>   
@@ -369,4 +384,69 @@
     -ms-transform: scale(-1, 1);
     transform: scale(-1, 1);
   }
+
+  /* Example placeholder card */
+  .placeholder-container {
+    position: relative;
+  }
+
+  .placeholder-card {
+    width: 100%;
+    height: 100px;
+    border: 2px solid #e5e5e5;
+    box-shadow: inset 0 0 20px #e7e7e7;
+    border-radius: 5px;
+    position: relative
+  }
+
+  .placeholder-card img {
+    width: 20px;
+    height: 20px;
+    position:absolute;
+    bottom:10px;
+    right:10px;    
+    -webkit-filter: grayscale(100%); /* Safari 6.0 - 9.0 */
+    filter: grayscale(100%);
+  }
+
+  .placeholder-container:hover .placeholder-overlay {
+    opacity: 1;
+  }
+
+  .placeholder-overlay {
+    width: 100%;
+    height: 100%;
+    transition: .5s ease;    
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    border-radius: 5px;
+    background-image: radial-gradient(circle 248px at center, #11bb77 0%, #11bb77 47%, #1fb58f 100%);
+    box-shadow: 10px;
+  }
+
+  .placeholder-overlay p {
+    color: white;
+  }
+
+  .placeholder-button {
+    border: none;
+    padding: 6px 12px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 8px 2px;
+    -webkit-transition-duration: 0.4s; /* Safari */
+    transition-duration: 0.4s;
+    cursor: pointer;  
+    background: none;
+    border: 2px solid white;
+    color: white;
+    border-radius: 50px;
+  }
+
+  .placeholder-button:focus {outline: none;}
+  .placeholder-button:hover {background-color: #e7e7e75b;}
 </style>
