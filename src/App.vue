@@ -141,11 +141,11 @@
 
           <div class="how-to-body" uk-overflow-auto>
               <div class="how-to-body">
-                <ul class="uk-tab uk-flex-center" data-uk-tab="{connect:'#my-id'}">
+                <ul class="uk-tab uk-flex-center" uk-switcher>
                   <li class="tutorial-step"><a href=""><span class="uk-badge">1</span> Create</a></li>
                   <li class="tutorial-step"><a href=""><span class="uk-badge">2</span> Apply</a></li>
                   <li class="tutorial-step"><a href=""><span class="uk-badge">3</span> Export</a></li>
-                </ul>
+                </ul>                
                 <ul id="my-id" class="uk-switcher uk-margin">
                   <!-- 1) First Tab Content -->
                   <li>
@@ -157,7 +157,12 @@
                     <div class="uk-flex uk-margin-top">
                       <div><i class="material-icons uk-inline">zoom_out_map</i> </div>
                       <div class="uk-margin-small-left">Create one. It will automatically resize and position depending on the image(s) it is applied to.</div>
-                    </div>                    
+                    </div> 
+                    <hr>  
+                    <div class="uk-text-right">
+                      <button class="uk-button uk-button-default uk-modal-close uk-button-small" type="button">Close</button>                   
+                      <button href="#" uk-switcher-item="next" class="uk-button uk-button-primary uk-button-small uk-margin-small-left">Next</button> 
+                    </div>     
                   </li>
                   <!-- 2) Second Tab Content -->
                   <li>
@@ -171,24 +176,30 @@
                         <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" data-icon="stamp" class="svg-inline--fa fa-stamp fa-w-16" role="img" viewBox="0 0 512 512"><path fill="currentColor" d="M32 512h448v-64H32v64zm384-256h-66.56c-16.26 0-29.44-13.18-29.44-29.44v-9.46c0-27.37 8.88-53.41 21.46-77.72 9.11-17.61 12.9-38.39 9.05-60.42-6.77-38.78-38.47-70.7-77.26-77.45C212.62-9.04 160 37.33 160 96c0 14.16 3.12 27.54 8.69 39.58C182.02 164.43 192 194.7 192 226.49v.07c0 16.26-13.18 29.44-29.44 29.44H96c-53.02 0-96 42.98-96 96v32c0 17.67 14.33 32 32 32h448c17.67 0 32-14.33 32-32v-32c0-53.02-42.98-96-96-96z"/></svg>
                       </div>
                       <div class="uk-margin-small-left">Choose your saved watermark to apply</div>
-                    </div>                   
+                    </div>   
+                    <hr>
+                    <div class="uk-text-right">
+                      <button class="uk-button uk-button-default uk-modal-close uk-button-small" type="button">Close</button> 
+                      <button href="#" uk-switcher-item="next" class="uk-button uk-button-primary uk-button-small uk-margin-small-left">Next</button> 
+                    </div>                                     
                   </li>
                   <!-- 3) Third Tab Content -->
                   <li>
                     EXPORT 🎉
+                    <hr>
+                    <div class="uk-text-right">
+                      <button class="uk-button uk-button-primary uk-modal-close uk-button-small" type="button">Done</button>                       
+                    </div>                     
                   </li>
                 </ul>           
               </div> 
-          </div>
-          <div class="uk-modal-footer uk-modal-footer-edit uk-text-right"> 
-            <button class="uk-button uk-button-default uk-modal-close uk-button-small" type="button">Close</button> 
-            <button @click="submitFeedback()" class="uk-button uk-button-primary uk-button-small uk-margin-small-left">Next</button> 
-          </div>           
+          </div>          
         </div>
       </div> 
     </div>
   </div>
   <v-tour name="designTour" :steps="designSteps"></v-tour>    
+  <div id="bottomRight" style="position: absolute; bottom: 10px; right: 40px"></div>
 </div>
 </template>
 
@@ -211,14 +222,22 @@ export default {
       designSteps: [
           // 1
           {
-              target: '#createNav',  // Navbar.vue
-              content: `<strong><p>Let's Create a Watermark!</p></strong>
-              <p>Create your watermarks here. They are saved as templates and used in the Apply mode.</p>`
+              target: '#bottomRight',  // Navbar.vue
+              content: `<strong><p><i class="material-icons uk-inline wm-yellow">navigation</i> Take a tour!</p></strong>
+              <p>Watermarks are saved as templates and used in the "Apply" mode.</p>`,
+              params: {
+                placement: 'top',                  
+              },
+              modifiers: {
+                arrow: {
+                  enabled: false
+                }
+              }
           },
           // 2
           {
               target: '#aspectRatios',  // Design.vue
-              content: `<p>Use any aspect ratio. Your watermark will automatically adjust to the aspect ratio of the image it is applied to:</p>
+              content: `<p>Use any aspect ratio. Your watermark will automatically adjust it's size and position when used</p>
                         <i class="scale-parent" style="margin: auto;">
                           <div class="scale-animation">
                               <div class="scale-text">©LOGO</div>

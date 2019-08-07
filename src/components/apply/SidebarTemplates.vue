@@ -90,7 +90,7 @@
             <div class="placeholder-overlay">  
               <p class="uk-padding-small">            
                 <span class="uk-margin">Create your own:</span>
-                <button class="placeholder-button">Click here</button>
+                <button @click="$router.push('/design');" class="placeholder-button">Click here</button>
               </p>
             </div>
           </div>

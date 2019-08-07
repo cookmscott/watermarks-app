@@ -1,7 +1,7 @@
 <template>
   <div>
     <div id="tm-sidebar-left" class="tm-sidebar-left scroller uk-text-center">                
-        <h3 class="uk-heading-divider uk-margin-top">Choose type:</h3>                     
+        <h3 class="uk-heading-divider uk-margin-top shimmer">Choose type:</h3>                     
           <a @click="$emit('sidebarClick', 'full')">          
             <div id="sidebarTypeFull" class="design-type-boxes">
               <div class="uk-text-bold" style="border-bottom: 1px solid whitesmoke; width: 100%; color: #28A5F5; background: #F8F8F8;">
@@ -99,4 +99,29 @@
   a {
       text-decoration: none;
   }
+
+  /* Shimmer Text */
+  @-webkit-keyframes shimmer {
+    0% {
+      background-position: -5rem top;
+    }
+    70% {
+      background-position: 50rem top;
+    }
+    100% {
+      background-position: 50rem top;
+    }
+  }  
+
+  .shimmer {
+    background: #222 -webkit-linear-gradient(right, #222 0%, #a2a2a2 50%, #222 100%);
+    background-position: -5rem top;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-animation-name: shimmer;
+    -webkit-animation-duration: 2.4s;
+    -webkit-animation-iteration-count: infinite;
+    -webkit-background-size: 5rem 100%;    
+  }  
 </style>
