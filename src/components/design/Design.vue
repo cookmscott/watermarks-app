@@ -352,6 +352,15 @@
             var me;
             me = this;
 
+            // Ask if user wants to Start Tour            
+            // need to wait for designTour to mount in App.vue
+            setTimeout(function(){
+                if (me.globalMarks.savedMarks.length < 1) {                                        
+                    me.$parent.startDesignTour();
+                }                
+            }, 500);
+            
+
             // Google Fonts            
             let fontPicker = new FontPicker(
                 'AIzaSyDK65JWYanH8gf3UOpXtYXPOzVNlwmc0vw', // Google API key
@@ -572,7 +581,7 @@
             */
             
         }, 
-        methods: {
+        methods: {       
             // Auto Scale 
             getCanvasWidth(event) {
                 if (this.$route.path == "/design" && document.getElementById('cwrap').offsetWidth) {
@@ -830,8 +839,9 @@
                 ... if user is not logged in... business as usual and its all local
                 */
 
-                // is user logged in
-                if (firebase.auth().currentUser) {
+                // is user logged in + exclude anon accounts
+                if (me.globalSessionInfo.currentUser.isLoggedIn) {
+
                     // Save mark to firebase                
                     let userId = firebase.auth().currentUser.uid;   
                     let wmRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks');       

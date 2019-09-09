@@ -96,7 +96,7 @@
 
       <!-- Suggest maybe using <keep-alive> to limit requests to firestore!! b/c every time you visit it pulls all albums/gallery info :'(     <keep-alive></keep-alive> -->      
       <!-- BODY COMPONENTS  -->
-        <router-view></router-view>
+      <router-view></router-view>
       <!-- BODY COMPONENTS -->
 
       <!--Feedback Module ... in App.vue to be readable from any component -->
@@ -185,7 +185,15 @@
                   </li>
                   <!-- 3) Third Tab Content -->
                   <li>
-                    EXPORT 🎉
+                    <img class="tutorial-image" src="/img/illustrations/tutorial/export_tutorial.png"/>    
+                    <div class="uk-flex uk-margin-top">
+                      <div><i class="material-icons uk-inline">photo_size_select_large</i> </div>
+                      <div class="uk-margin-small-left">Rename and/or resize your image(s)</div>
+                    </div>   
+                    <div class="uk-flex uk-margin-top">
+                      <div><i class="material-icons uk-inline">save_alt</i> </div>
+                      <div class="uk-margin-small-left">Export to download 🎉!</div>
+                    </div>                                                                      
                     <hr>
                     <div class="uk-text-right">
                       <button class="uk-button uk-button-primary uk-modal-close uk-button-small" type="button">Done</button>                       
@@ -198,7 +206,7 @@
       </div> 
     </div>
   </div>
-  <v-tour name="designTour" :steps="designSteps"></v-tour>    
+  <v-tour name="designTour" :steps="designSteps" :callbacks="designTourCallbacks"></v-tour>    
   <div id="bottomRight" style="position: absolute; bottom: 10px; right: 40px"></div>
 </div>
 </template>
@@ -218,6 +226,9 @@ export default {
     return {
       feedbackRating: 0,
       feedbackComment: '',
+      designTourCallbacks: {
+        onNextStep: this.myCustomNextStepCallback
+      },      
       // Design Tour
       designSteps: [
           // 1
@@ -237,7 +248,7 @@ export default {
           // 2
           {
               target: '#aspectRatios',  // Design.vue
-              content: `<p>Use any aspect ratio. Your watermark will automatically adjust it's size and position when used</p>
+              content: `<p>Use any aspect ratio. Your watermark will automatically adjust it's size and position when used in Apply mode</p>
                         <i class="scale-parent" style="margin: auto;">
                           <div class="scale-animation">
                               <div class="scale-text">©LOGO</div>
@@ -317,6 +328,13 @@ export default {
     }      
   },
   methods: {
+    myCustomNextStepCallback (currentStep) {
+        // ensure user is on design page 
+        this.$router.push('/design')
+        // ensure sidebar template is showing all modes
+        vmDesign.sidebarType=''
+        // OMGSCOTT this has some issues... setting sidebar back to default sometimes isn't fast enough and tutorial cant find element because its not on dom yet
+    },    
     submitFeedback() {
       var me;
       me = this;
@@ -388,12 +406,18 @@ export default {
             console.error("Error writing feedback: ", error);
         });  
       } 
+    },
+    startDesignTour() {
+      // Start Tour
+      // this.$router.push('/design')
+      //.then(function() {
+        this.$tours['designTour'].start()
+      //});
+      
+      
     }
   },
-  mounted() {
-
-    // Start Tour
-    this.$tours['designTour'].start()    
+  mounted() {    
 
   }
 }
