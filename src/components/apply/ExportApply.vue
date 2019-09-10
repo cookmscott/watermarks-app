@@ -246,31 +246,36 @@
         
       },
       exportImagesStart() {
-        var me;
-        me = this;
+        if (this.globalSessionInfo.currentUser.isLoggedIn) {
+          var me;
+          me = this;
 
-        // Effectively using this as "status" and also for button control
-        this.exportText = 'Exporting'
+          // Effectively using this as "status" and also for button control
+          this.exportText = 'Exporting'
 
-        // Progress Bar Start
-        this.startProgress()  
-    
-        // delaying export process to give vue time to change DOM
-        setTimeout(() => { 
+          // Progress Bar Start
+          this.startProgress()  
+      
+          // delaying export process to give vue time to change DOM
+          setTimeout(() => { 
 
-          // resize if selected    
-          if (this.maxXY && !(this.compressOnImport)) {
-            this.resizeAllImages()
-          } else {
-            console.log('HERE AQUIIIII')
-            this.exportImagesProcess()
-          } 
-          
-        }, 100)
+            // resize if selected    
+            if (this.maxXY && !(this.compressOnImport)) {
+              this.resizeAllImages()
+            } else {
+              console.log('HERE AQUIIIII')
+              this.exportImagesProcess()
+            } 
+            
+          }, 100)
 
-        // Start Upload
-        if (this.uploadToCloud) {
-          this.uploadImageProcess()
+          // Start Upload
+          if (this.uploadToCloud) {
+            this.uploadImageProcess()
+          }
+        } else {
+          // IF USER NOT LOGGED IN (below)
+          UIkit.modal('#register-modal', {bgClose:false, bgEsc:false}).show();      
         }
       },
       uploadImageProcess() {
@@ -639,10 +644,7 @@
       uploadToCloudToggleFunc() {   
         let me;
         me = this;         
-        
-        
 
-        
         if (this.globalSessionInfo.currentUser.isLoggedIn) {
           // Update toggle to true or false
           this.uploadToCloud = (this.uploadToCloud === false) ? true : false;

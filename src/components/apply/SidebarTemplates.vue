@@ -10,9 +10,23 @@
       <ul v-else class="uk-grid-small uk-child-width-1-1 uk-child-width-1-1@s uk-text-center uk-padding-none" uk-sortable="handle: .uk-card" uk-grid>
         <!-- ADD NEW MARK BUTTON -->   
         <li v-if="globalMarks.savedMarks.length === 0" class="uk-text-small uk-text-muted"><i>Create a new watermark.</i></li>     
-        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-bottom"><i>Choose a watermark:</i></li>     
-
+        <!-- CREATE NEW MARK PLACEHOLDER -->
+        <li v-if="globalMarks.savedMarks.length === 0" class="placeholder-container">
+          <div class="uk-text-small uk-text-muted uk-text-left">
+             Example Mark
+          </div>          
+          <div class="placeholder-card">
+            <img src="/img/icons/logo-192.png">
+            <div class="placeholder-overlay">  
+              <p class="uk-padding-small">            
+                <span class="uk-margin">Create your own:</span>
+                <button @click="$router.push('/design');" class="placeholder-button">Click here</button>
+              </p>
+            </div>
+          </div>
+        </li> 
         <!-- WATERMARK COMPONENT -->
+        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-bottom"><i>Choose a watermark:</i></li>     
         <li v-for="(mark, index) in globalMarks.savedMarks" :key="mark.id"> 
           <!-- using globalSessionInfo so this can be set by selectedId change or on import via a favorite without triggering the watcher and re-running -->
           <div v-bind:class="['uk-text-small', 'uk-text-muted', 'uk-text-left', {'selected-bold': (index === globalSessionInfo.appliedWatermarkIndex)}]">
@@ -80,22 +94,7 @@
               </div> 
             </div>
           </a>
-        </li>
-        <li class="placeholder-container">
-          <div class="uk-text-small uk-text-muted uk-text-left">
-             Example Mark
-          </div>          
-          <div class="placeholder-card">
-            <img src="/img/icons/logo-192.png">
-            <div class="placeholder-overlay">  
-              <p class="uk-padding-small">            
-                <span class="uk-margin">Create your own:</span>
-                <button @click="$router.push('/design');" class="placeholder-button">Click here</button>
-              </p>
-            </div>
-          </div>
-
-        </li>                    
+        </li>                   
         <li>
           <a @click="$router.push('/design');" class="uk-margin-top" uk-icon="icon: plus; ratio: 2" uk-tooltip="title: Create New Watermark; pos: bottom"></a>   
         </li> 

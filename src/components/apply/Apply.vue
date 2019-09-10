@@ -22,7 +22,8 @@
                 <span class="uk-text-small uk-text-muted uk-italics"><i>Images ready for Export.</i></span>
             </ul>
           </div>          
-          <div class="uk-navbar-right">
+          <div class="uk-navbar-right">            
+          <button v-if="globalImages.uploadedImages.length > 0" @click="$parent.restart()" class="uk-button uk-button-default uk-text-muted uk-text-capitalize uk-margin-right" style="border-radius: 20px;"><i>Restart</i></button>            
             <ul class="uk-navbar-nav">
               <li>
                 <button class="uk-button uk-button-primary" uk-toggle="target: #offcanvas-flip" :disabled="globalImages.uploadedImages === undefined || globalImages.uploadedImages == 0"><b>Export</b></button>

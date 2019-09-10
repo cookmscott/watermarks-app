@@ -203,9 +203,22 @@
               </div> 
           </div>          
         </div>
-      </div> 
+      </div>
+
+      <!-- User How-To-Guide Modal -->
+      <div id="register-modal" uk-modal>
+        <div class="uk-modal-dialog uk-margin-auto-vertical">
+
+          <!-- <button class="uk-modal-close-default" type="button" uk-close></button> -->
+
+            <register></register> 
+                 
+        </div>
+      </div>      
+
     </div>
   </div>
+
   <v-tour name="designTour" :steps="designSteps" :callbacks="designTourCallbacks"></v-tour>    
   <div id="bottomRight" style="position: absolute; bottom: 10px; right: 40px"></div>
 </div>
@@ -215,12 +228,14 @@
 import Navbar from './components/Navbar.vue'
 import MobileComing from './components/MobileComing.vue'
 import firebase from 'firebase'
+import Register from './components/account/Register.vue'
 
 export default {
   name: 'App',
   components: {
     'navbar': Navbar,
-    'mobile-coming': MobileComing
+    'mobile-coming': MobileComing,
+    'register': Register
   },
   data() {
     return {
@@ -412,10 +427,30 @@ export default {
       // this.$router.push('/design')
       //.then(function() {
         this.$tours['designTour'].start()
-      //});
-      
-      
-    }
+      //});  
+    },
+    restart: function() {
+      var me;
+      me = this;
+
+      UIkit.modal.confirm('<b>Restart?</b> <br> Are you sure you want to remove <b>' + me.globalImages.uploadedImages.length + ' images</b> from queue and restart?')
+        .then(function () {
+          // revoke all object urls
+          for (let i = 0; i < me.globalImages.uploadedImages.length; i++) {
+            URL.revokeObjectURL(me.globalImages.uploadedImages[i].dataURL)
+            URL.revokeObjectURL(me.globalImages.uploadedImages[i].thumbnailURL)
+          }
+          // cleanup
+          setTimeout(function(){ 
+            me.globalImages.uploadedImages = [];
+            me.globalSessionInfo.compressOnImport = null; 
+            me.globalSessionInfo.appliedWatermark = false;
+            me.globalSessionInfo.appliedWatermarkIndex = null;
+          }, 200);            
+
+      }, function () {
+      }); 
+    },
   },
   mounted() {    
 

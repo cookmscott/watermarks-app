@@ -996,6 +996,7 @@
                     */
                 } else {
                     // popup saying you should create account
+                    //
                     UIkit.modal.confirm(`                                                
                         <div class="uk-modal-header">
                             <div class="uk-modal-title uk-text-default uk-text-center">Create an Account <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">person_add</i></div>
@@ -2007,9 +2008,9 @@
         4:5      |        0.8
         16:9     |       0.5625
     */
-    .cwrap_16_9 {
-        height: 36vw;
-        width: 64vw;
+    .cwrap_16_9 { /* 36/64 */
+        height: 31.5vw;
+        width: 56vw;  
         margin: 5vmin auto;
         margin-top: 6px;
     }

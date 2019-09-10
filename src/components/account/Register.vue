@@ -1,5 +1,5 @@
 <template>
-  <div id="register-background" class="li-lo-background">
+  <div id="register-background" class="li-lo-background" ref="registerComponent">  
     <router-link to="/apply" class="logo">
       <div style="width: 200px; float: left;">
           <svg width="100%" height="100%" viewBox="0 0 441 49" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:1.41421;">
@@ -12,42 +12,11 @@
           </svg>
       </div>
     </router-link>  
-    <router-link to="/apply" class="exit-button"><i class="material-icons" style="font-size: 50px;">close</i></router-link>
+    <router-link to="/apply" class="exit-button uk-modal-close-default"><i class="material-icons" style="font-size: 50px;">close</i></router-link>
     <div class="uk-container">
       <div class="uk-grid uk-flex-center">
-        <!-- Register Box -->
-        <div style="z-index: 40;">
-          <div class="features-box">
-            <div class="features-box-content">
-              <legend class="uk-legend uk-text-center">Account Features</legend>
-              <hr>
-              <div class="uk-grid-collapse uk-grid uk-margin-top" uk-grid="">
-                  <div class="uk-width-auto uk-first-column"><i class="material-icons wm-green2">check_circle_outline</i></div>
-                  <div class="uk-width-expand uk-margin-small-left">
-                    <b>Quick and free sign-up</b>
-                    <br><span class="uk-text-small">Enter your email address to create an account</span>
-                  </div>
-              </div> 
-              <div class="uk-grid-collapse uk-grid uk-margin-top" uk-grid="">
-                  <div class="uk-width-auto uk-first-column"><i class="material-icons wm-green2">check_circle_outline</i></div>
-                  <div class="uk-width-expand uk-margin-small-left">
-                    <b>Save watermarks</b>
-                    <br><span class="uk-text-small">Watermarks will be saved to the cloud for future use</span>
-                  </div>
-              </div> 
-              <div class="uk-grid-collapse uk-grid uk-margin-top" uk-grid="">
-                  <div class="uk-width-auto uk-first-column"><i class="material-icons wm-green2">check_circle_outline</i></div>
-                  <div class="uk-width-expand uk-margin-small-left">
-                    <b>Share photos</b>
-                    <br><span class="uk-text-small">Send photos via link or social media</span>
-                  </div>
-              </div> 
-              <hr>                                                    
-            </div>
-          </div> 
-        </div>
         <!-- Register Box -->  
-        <div class="uk-padding-large-left" style="z-index: 40;">
+        <div style="z-index: 40;">
           <div class="register-box">
             <div class="register-box-form">
               <form v-on:keyup.enter="register" class="uk-form-stacked uk-margin-medium uk-margin-remove">
@@ -78,12 +47,45 @@
                 <a @click="register" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="font-size: 16px; border-radius: 2px;"><b>Create Watermarks.io Account</b></a>
                 <!-- Back to Login -->
                 <div>
-                  <span>Have an account?&nbsp;</span> <router-link to="/login" class="uk-link">Log in.</router-link>
+                  <!-- Register shows as modal at times. Login is an actual route, so choosing to go to it, make sure you close
+                  if a modal by including uk-modal-close-default -->
+                  <span>Have an account?&nbsp;</span> <router-link to="/login" class="uk-link uk-modal-close">Log in.</router-link>
                 </div>        
               </form>
             </div>
           </div> 
         </div>
+        <!-- Register Features -->
+        <div v-show="featureShow" class="uk-padding-large-left" style="z-index: 40;">
+          <div class="features-box">
+            <div class="features-box-content">
+              <legend class="uk-legend uk-text-center">Account Features</legend>
+              <hr>
+              <div class="uk-grid-collapse uk-grid uk-margin-top" uk-grid="">
+                  <div class="uk-width-auto uk-first-column"><i class="material-icons wm-green2">check_circle_outline</i></div>
+                  <div class="uk-width-expand uk-margin-small-left">
+                    <b>Quick and free sign-up</b>
+                    <br><span class="uk-text-small">Enter your email address to create an account</span>
+                  </div>
+              </div> 
+              <div class="uk-grid-collapse uk-grid uk-margin-top" uk-grid="">
+                  <div class="uk-width-auto uk-first-column"><i class="material-icons wm-green2">check_circle_outline</i></div>
+                  <div class="uk-width-expand uk-margin-small-left">
+                    <b>Save watermarks</b>
+                    <br><span class="uk-text-small">Watermarks will be saved to the cloud for future use</span>
+                  </div>
+              </div> 
+              <div class="uk-grid-collapse uk-grid uk-margin-top" uk-grid="">
+                  <div class="uk-width-auto uk-first-column"><i class="material-icons wm-green2">check_circle_outline</i></div>
+                  <div class="uk-width-expand uk-margin-small-left">
+                    <b>Share photos</b>
+                    <br><span class="uk-text-small">Send photos via link or social media</span>
+                  </div>
+              </div> 
+              <hr>                                                    
+            </div>
+          </div> 
+        </div>        
       </div>       
     </div>
     <!-- Floating Rotating Squares -->
@@ -98,7 +100,7 @@
       <li></li>
       <li></li>
       <li></li>
-    </ul>    
+    </ul>   
   </div>
 </template>
 
@@ -113,7 +115,8 @@ import firebase from 'firebase'
         email: '',
         name: '',
         password: '',
-        passwordConfirm: ''
+        passwordConfirm: '',
+        featureShow: true
       }
     },
     methods: {
@@ -207,6 +210,12 @@ import firebase from 'firebase'
         canvas = null;
         return dataURI;
       }      
+    },
+    mounted() {
+      let componentWidth = this.$refs.registerComponent.clientWidth
+      if(componentWidth <= 600) {
+        this.featureShow=false;
+      }
     }
   }
 </script>
