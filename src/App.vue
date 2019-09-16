@@ -208,14 +208,10 @@
       <!-- User How-To-Guide Modal -->
       <div id="register-modal" uk-modal>
         <div class="uk-modal-dialog uk-margin-auto-vertical">
-
           <!-- <button class="uk-modal-close-default" type="button" uk-close></button> -->
-
-            <register></register> 
-                 
+          <register v-bind:showFeatures="false"></register>        
         </div>
       </div>      
-
     </div>
   </div>
 
@@ -973,5 +969,6 @@ export default {
 .uk-tab .uk-active a {
   border-width:2px;
 }
+
 
 </style>

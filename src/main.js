@@ -88,17 +88,26 @@ firebase.initializeApp(config);
 // user has Observer object on Auth object which is stored as a ref in globalSessionInfo below
 firebase.auth().onAuthStateChanged(function(){
   let currentUser = firebase.auth().currentUser;
+  // logged in
   if (currentUser) {
-      // set user information 
-      currentUser.isAnonymous ? Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false) : Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', true); // treat anonymous users as logged out! they can provide feedback / stats 
-      Vue.set(globalSessionInfo.currentUser, 'userId', currentUser.uid);
-      Vue.set(globalSessionInfo.currentUser, 'displayName', currentUser.displayName);
-      Vue.set(globalSessionInfo.currentUser, 'photoURL', currentUser.photoURL);
-      Vue.set(globalSessionInfo.currentUser, 'isAnonymous', currentUser.isAnonymous);
-      // display spinner
-      Vue.set(globalSessionInfo.isLoading, 'templates', true)
-      // refresh watermarks now that user is logged in
-      refreshWatermarks()
+      if (currentUser.isAnonymous) {        
+        Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', false) // treat anonymous users as logged out! they can provide feedback / stats 
+        Vue.set(globalSessionInfo.currentUser, 'isAnonymous', currentUser.isAnonymous);
+      } else {
+        // set user information 
+        Vue.set(globalSessionInfo.currentUser, 'isLoggedIn', true);
+        Vue.set(globalSessionInfo.currentUser, 'isAnonymous', currentUser.isAnonymous);
+        Vue.set(globalSessionInfo.currentUser, 'userId', currentUser.uid);
+        Vue.set(globalSessionInfo.currentUser, 'displayName', currentUser.displayName);
+        Vue.set(globalSessionInfo.currentUser, 'photoURL', currentUser.photoURL);
+        // display spinner
+        Vue.set(globalSessionInfo.isLoading, 'templates', true)
+        // refresh watermarks now that user is logged in
+        let userId = currentUser.uid
+        refreshWatermarks(userId)
+      }
+
+  // logged out
   } else {
       // No currentUser is signed in.
       Vue.set(globalSessionInfo, 'currentUser', {})
@@ -108,25 +117,26 @@ firebase.auth().onAuthStateChanged(function(){
 });  
 
 // keeping wm refresh in main.js to watch statechange and let firestore update
-function refreshWatermarks() {
-  setTimeout(function(){ 
-    // Watch changes in watermarks
-    const userId = globalSessionInfo.currentUser.userId
-    const marksRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks')  
+function refreshWatermarks(userId) {
+  console.log('im in refreshWatermarks()!!!')
+  // display spinner
+  Vue.set(globalSessionInfo.isLoading, 'templates', true)    
 
-    marksRef.onSnapshot(function(querySnapshot) {
-      // display spinner
-      Vue.set(globalSessionInfo.isLoading, 'templates', true)
-      // remove all marks
-      globalMarks.savedMarks = []
-      // reload all marks
-      querySnapshot.forEach(function(doc) {
-        globalMarks.savedMarks.push(doc.data())
-      });
-      // loading complete
-      Vue.set(globalSessionInfo.isLoading, 'templates', false)      
+  // Watch changes in watermarks
+  console.log('aqui')
+  const marksRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks')  
+
+  marksRef.onSnapshot(function(querySnapshot) {
+    // remove all marks
+    globalMarks.savedMarks = []
+    // reload all marks
+    querySnapshot.forEach(function(doc) {
+      globalMarks.savedMarks.push(doc.data())
     });
-  }, 300);
+    // loading complete
+    Vue.set(globalSessionInfo.isLoading, 'templates', false)      
+  });
+
 }
 
 /* eslint-disable no-new */

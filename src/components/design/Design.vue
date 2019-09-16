@@ -847,79 +847,7 @@
                     let wmRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks');       
                     let storage = firebase.storage()
                     let docId
-                    /*
-                    function uploadToStorage() {
-                         OPTION 1
-                        // PNG
-                        storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
-                        .then(metadata => {                            
-                            metadata.ref.getDownloadURL().then(url => {
-                                return wmRef.doc(docId).update({png: url})
-                            }).catch(function(error) {
-                                // Handle any errors
-                            });                            
-                        })
-                        // SVG
-                        storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
-                        .then(metadata => {                            
-                            metadata.ref.getDownloadURL().then(url => {
-                                return wmRef.doc(docId).update({svg: url})
-                            }).catch(function(error) {
-                                // Handle any errors
-                            });                            
-                        })  
-                        
-
-                        var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
-                        var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)
-                        // wait for both puts to complete, then pass data in array
-                        Promise.all([putPNG, putSVG]).then(metadatas => {
-                            metadatas.forEach(metadata =>{
-                                metadata.ref.getDownloadURL().then(url => {
-                                    if (metadata.metadata.contentType === 'image/png') {
-                                        return wmRef.doc(docId).update({png: url})
-                                    } else {
-                                        return wmRef.doc(docId).update({svg: url})
-                                    }                                    
-                                }).catch(function(error) {
-                                    // Handle any errors
-                                });                            
-                            })
-                            // return me.saveSuccessful()
-                        })
-                       
-                    }
                     
-                    
-                    async function uploadToStorageAsync() {
-                        var putPNG = storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')
-                        var putSVG = storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)       
-                        
-                        const uploadTasks = [putPNG, putSVG].map(task => {
-                            return task
-                        })     
-                        const uploadTasksComplete = await Promise.all(uploadTasks) 
-                        
-                        const getDownloadURLs = uploadTasksComplete.map(item => {
-                            return item.ref.getDownloadURL()
-                        })
-                        const urls = await Promise.all(getDownloadURLs)
-
-                    }
-
-                    wmRef.add(this.globalMarks.savedMarks[pos])
-                    // Create Firestore Document
-                    .then(docRef => {
-                        docRef.update({documentId: docRef.id})
-                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
-                        docId = docRef.id
-                        return uploadToStorageAsync()
-                    })   
-                    .catch(function(error) {
-                        console.error("Error writing document: ", error);
-                    });
-                    */ 
-
                     async function firebaseSaveWM() {
                         
                         // 1) Add watermark json to Firestore and get document reference
@@ -945,55 +873,9 @@
                         const url2 = await uploadTasksComplete[1].metadata.ref.getDownloadURL()
                         wmRef.doc(docRef.id).update({svg: url2})
 
-
-                        /*
-                        const getDownloadURLs = uploadTasksComplete.map(item => {
-                            return item.ref.getDownloadURL()
-                        })
-                        const urls = await Promise.all(getDownloadURLs)
-                        */
-
                         return me.saveSuccessful()
-
                     }
                     firebaseSaveWM() 
-
-                    /*
-                    wmRef.add(this.globalMarks.savedMarks[pos])
-                    // 1. Create Firestore Document
-                    .then(docRef => {
-                        docRef.update({documentId: docRef.id})
-                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
-                        docId = docRef.id
-                        return docId
-                    // 2. Put PNG data_url in Firebase Storage
-                    }).then(docId => {
-                        return storage.ref('user/' + userId + '/watermarks/' + docId + '.png').putString(myPNG, 'data_url')         
-                    // 3. Grab metadata and generate a downloadURL               
-                    }).then(metadata => {
-                        metadata.ref.getDownloadURL()
-                        // 4. Update Firestore Document with PNG Download URL
-                        .then(url => {
-                            return wmRef.doc(docId).update({png: url})
-                        }).catch(function(error) {
-                            // Handle any errors
-                        });
-                    // 5. Put SVG string in Firebase Storage
-                    }).then(docId => {
-                        return storage.ref('user/' + userId + '/watermarks/' + docId + '.svg').putString(mySVG)                        
-                    }).then(metadata => {
-                        // 6. Update Firestore Document with SVG Download URL
-                        metadata.ref.getDownloadURL().then(url => {
-                            return wmRef.doc(docId).update({svg: url})
-                        }).catch(function(error) {
-                            // Handle any errors
-                        });                    
-                    return me.saveSuccessful()
-                    })
-                    .catch(function(error) {
-                        console.error("Error writing document: ", error);
-                    });
-                    */
                 } else {
                     // popup saying you should create account
                     //
