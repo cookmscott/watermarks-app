@@ -876,9 +876,14 @@
                         return me.saveSuccessful()
                     }
                     firebaseSaveWM() 
-                } else {
+                } else { 
+
+                    me.saveSuccessful()
+                    
                     // popup saying you should create account
                     //
+                    
+                    /* If you want to prompt user to login here... 
                     UIkit.modal.confirm(`                                                
                         <div class="uk-modal-header">
                             <div class="uk-modal-title uk-text-default uk-text-center">Create an Account <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">person_add</i></div>
@@ -893,7 +898,8 @@
                         me.$router.push('register')
                     }, function () {
                         me.saveSuccessful()
-                    });                     
+                    }); 
+                    */                    
                 }
             }, 
             saveSuccessful() {

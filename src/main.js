@@ -87,7 +87,9 @@ firebase.initializeApp(config);
 // User Info
 // user has Observer object on Auth object which is stored as a ref in globalSessionInfo below
 firebase.auth().onAuthStateChanged(function(){
+  
   let currentUser = firebase.auth().currentUser;
+  
   // logged in
   if (currentUser) {
       if (currentUser.isAnonymous) {        
@@ -118,12 +120,10 @@ firebase.auth().onAuthStateChanged(function(){
 
 // keeping wm refresh in main.js to watch statechange and let firestore update
 function refreshWatermarks(userId) {
-  console.log('im in refreshWatermarks()!!!')
   // display spinner
   Vue.set(globalSessionInfo.isLoading, 'templates', true)    
 
   // Watch changes in watermarks
-  console.log('aqui')
   const marksRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks')  
 
   marksRef.onSnapshot(function(querySnapshot) {
@@ -150,7 +150,8 @@ new Vue({
     }
   },
   mounted() {
-    refreshWatermarks()
+    // if user logged in, refresh templates every time app is reloaded
+    if (this.globalSessionInfo.currentUser.isLoggedIn) {currentUserrefreshWatermarks()}
   }
 })
 

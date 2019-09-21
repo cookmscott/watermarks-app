@@ -133,12 +133,16 @@
       </div>        
       -->
 
+      <!-- No Watermark Applied -->
+      <p v-show="!(globalSessionInfo.appliedWatermark)" style="color: rgb(244, 194, 13, 0.6)" class="uk-margin-remove uk-padding-remove uk-text-small uk-text-center">
+        Psst: no watermark choosen!
+      </p>
       <!-- Export Multi -->
-      <a v-if="globalImages.uploadedImages.length > 1" @click.prevent="exportImagesStart" class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;" :disabled="exportText === 'Exporting'">
+      <a v-if="globalImages.uploadedImages.length > 1" @click.prevent="exportImagesStart" class="uk-button uk-button-danger uk-margin-bottom uk-width-1-1" style="border-radius: 2px;" :disabled="exportText === 'Exporting'">
         <b>{{ exportText }} &nbsp; <span v-if="exportText === 'Exporting'" uk-spinner="ratio: 0.6"></span></b>
       </a>
       <!-- Export Single -->
-      <a v-else @click="singleImageDownload" id="single-image"  class="uk-button uk-button-danger uk-margin uk-width-1-1" style="border-radius: 2px;">
+      <a v-else @click="singleImageDownload" id="single-image"  class="uk-button uk-button-danger uk-margin-bottom uk-width-1-1" style="border-radius: 2px;">
         <b>{{ exportText }}</b>
       </a>   
       <!-- Queue Count Footer -->
@@ -263,7 +267,6 @@
             if (this.maxXY && !(this.compressOnImport)) {
               this.resizeAllImages()
             } else {
-              console.log('HERE AQUIIIII')
               this.exportImagesProcess()
             } 
             
@@ -306,7 +309,7 @@
             images: []
         }).then(function(docRef) {
           albumRefDocId = docRef.id
-          console.log("Album created with ID: ", docRef.id);
+            console.log("Album created with ID: ", docRef.id);
           // Now that Firestore album is created... start Storage upload
           uploadIterator()             
         })
@@ -661,6 +664,30 @@
         }
         
       }      
+    },
+    mounted() {    
+      var me;
+      me = this; 
+      console.log('mounted called')
+      this.$root.$once('eventBusStartExport', () => {
+        console.log('EVENT BUS CALLED TOP')
+        // Close modal
+        UIkit.modal('#register-modal').hide()
+        // Start export once user has been created and marks have been pulled back from firestore
+        // check every 600 secs that user is created, then remove check
+        var repeatCheck = setInterval(function() {
+          console.log('CHECKING OMG')
+          if (me.globalSessionInfo.currentUser.isLoggedIn) {
+            console.log('inside setInterval, the currentuser logged in? ', me.globalSessionInfo.currentUser.isLoggedIn)
+            clearInterval(repeatCheck);
+            // had to add beforeDestroy and turn event listener off because it was getting triggered more than once
+            me.exportImagesStart()            
+          }
+        }, 600);        
+      });
+    },  
+    beforeDestroy() {
+      this.$root.$off('eventBusStartExport') // had to add this because emit was being triggered more than once for some reason (causing multiple exports)
     },
     filters: {  
       addExtension: function (value) {

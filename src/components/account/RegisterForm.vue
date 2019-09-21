@@ -58,6 +58,7 @@ import firebase from 'firebase'
       register: function() {
         var me;
         me = this;
+
         // check if passwords match
         if (this.password != this.passwordConfirm) {
           UIkit.notification({message: 'Passwords must be the same', status: 'danger', pos: 'bottom-center'})
@@ -78,24 +79,32 @@ import firebase from 'firebase'
             
             // If user just created an account, save their watermark
             if (me.globalMarks.savedMarks.length > 0) {
+              var tempSavedMarks = me.globalMarks.savedMarks
+              /* save wm's to variable because when new user is created function refreshWatermarks() is called 
+              which clears all watermarks and refreshes them... so in this case:
+              1.) user creates new account
+              2.) after account created, onAuthStateChanged() fires which clears out local wm's
+              2.1) there's nothing in firestore yet so wm local will get updated to blank
+              3) we upload all wm's saved in variable 
+              4) uploading to this users account will trigger marksRef.onSnapshot which will download firestore wm locally */
               
               async function firebaseSaveWM() {
                 // Save mark to firebase                
                 let wmRef = firebase.firestore().collection('watermarks').doc(userId).collection('marks'); 
                 let storage = firebase.storage(); console.log(storage)                 
-                let numMarks = Array.apply(null, {length: me.globalMarks.savedMarks.length}).map(Number.call, Number) //makes simple array [0,1,2,...]
+                let numMarks = Array.apply(null, {length: tempSavedMarks.length}).map(Number.call, Number) //makes simple array [0,1,2,...]
                 
                 for (const pos of numMarks) {
-                  console.log('currently saving watermark: ', me.globalMarks.savedMarks[pos].name )
+                  console.log('currently saving watermark: ', tempSavedMarks[pos].name )
                   // 1) Add watermark json to Firestore and get document reference
-                  const addWmToStore = wmRef.add(me.globalMarks.savedMarks[pos]);
+                  const addWmToStore = wmRef.add(tempSavedMarks[pos]);
                   const docRef = await addWmToStore;
                   docRef.update({documentId: docRef.id})
-                  me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+                  tempSavedMarks[pos].documentId = docRef.id; 
 
                   // 2) Now that we have docRef, put png and svg in Firebase Storage
-                  const putPNG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.png').putString(me.globalMarks.savedMarks[pos].png, 'data_url')
-                  const putSVG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.svg').putString(me.globalMarks.savedMarks[pos].svg)       
+                  const putPNG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.png').putString(tempSavedMarks[pos].png, 'data_url')
+                  const putSVG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.svg').putString(tempSavedMarks[pos].svg)       
 
                   const uploadTasks = [putPNG, putSVG].map(task => {
                       return task
@@ -114,8 +123,12 @@ import firebase from 'firebase'
               firebaseSaveWM() 
             }
             
-            // Check if images need to export since user created account OMGSCOTT
-
+            // Start export if user created account after prompt from clicking "Export"
+            console.log('above emit')
+            if (me.$parent.registerSource==='export') {
+              console.log('parent said export so do bus stuff')
+              me.$root.$emit('eventBusStartExport');
+            }
 
             // Send Email verification
             // let user = firebase.auth().currentUser;
@@ -188,7 +201,7 @@ import firebase from 'firebase'
         context.textAlign = "center";
         context.fillStyle = "#FFF";
         context.fillText(initials, size / 2, size / 1.5);
-        dataURI = canvas.toDataURL('image/jpeg', 0.90);
+        dataURI = canvas.toDataURL('image/jpeg', 0.70);
         canvas = null;
         return dataURI;
       }      

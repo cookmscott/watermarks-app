@@ -18,7 +18,7 @@
         <!-- Register Form -->
         <register-form></register-form>       
         <!-- Register Features -->
-        <div v-show="showFeatures" class="uk-padding-large-left uk-margin-large-top" style="z-index: 40;">
+        <div v-if="registerSource === 'default'" class="uk-padding-large-left uk-margin-large-top" style="z-index: 40;">
           <div class="features-box">
             <div class="features-box-content">
               <legend class="uk-legend uk-text-center">Account Features</legend>
@@ -73,9 +73,9 @@ import RegisterForm from './RegisterForm.vue'
   export default {
     name: 'Homepage',
     props:{
-      showFeatures: {
-        type: Boolean,
-        default: true
+      registerSource: {
+        type: String,
+        default: 'default'
       }    
     },
     components: {

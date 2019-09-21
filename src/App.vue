@@ -205,11 +205,10 @@
         </div>
       </div>
 
-      <!-- User How-To-Guide Modal -->
+      <!-- Register Modal -->
       <div id="register-modal" uk-modal>
         <div class="uk-modal-dialog uk-margin-auto-vertical">
-          <!-- <button class="uk-modal-close-default" type="button" uk-close></button> -->
-          <register v-bind:showFeatures="false"></register>        
+          <register v-bind:registerSource="'export'"></register>        
         </div>
       </div>      
     </div>
@@ -246,7 +245,7 @@ export default {
           {
               target: '#bottomRight',  // Navbar.vue
               content: `<strong><p><i class="material-icons uk-inline wm-yellow">navigation</i> Take a tour!</p></strong>
-              <p>Watermarks are saved as templates and used in the "Apply" mode.</p>`,
+              <p>You will create and save your watermarks in the CREATE mode.</p>`,
               params: {
                 placement: 'top',                  
               },
@@ -275,8 +274,7 @@ export default {
             content: `<strong>Full Editor</strong>             
               <ul class="uk-list uk-list-bullet uk-text-left">
                   <li>Upload your own logo</li>
-                  <li>Add text</li>
-                  <li>Choose from 200+ fonts</li>
+                  <li>Add text (200+ fonts)</li>
               </ul>`,
             params: {
               placement: 'right',

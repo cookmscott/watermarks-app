@@ -26,7 +26,7 @@
           </div>
         </li> 
         <!-- WATERMARK COMPONENT -->
-        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-bottom"><i>Choose a watermark:</i></li>     
+        <li v-else-if="globalSessionInfo.appliedWatermarkIndex === null || (typeof globalSessionInfo.appliedWatermarkIndex === 'undefined')" class="uk-text-small uk-text-muted uk-margin-small-bottom"><i>Choose a watermark:</i></li>     
         <li v-for="(mark, index) in globalMarks.savedMarks" :key="mark.id"> 
           <!-- using globalSessionInfo so this can be set by selectedId change or on import via a favorite without triggering the watcher and re-running -->
           <div v-bind:class="['uk-text-small', 'uk-text-muted', 'uk-text-left', {'selected-bold': (index === globalSessionInfo.appliedWatermarkIndex)}]">
