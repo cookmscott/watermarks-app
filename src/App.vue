@@ -152,11 +152,11 @@
                     <img class="tutorial-image" src="/img/illustrations/tutorial/create_tutorial.png"/>                
                     <div class="uk-flex uk-margin-top">
                       <div><i class="material-icons uk-inline">brush</i></div>
-                      <div class="uk-margin-small-left">Watermarks are saved as smart Templates.</div>
+                      <div class="uk-margin-small-left">Watermarks are saved as <i>smart</i> Templates.</div>
                     </div>
                     <div class="uk-flex uk-margin-top">
                       <div><i class="material-icons uk-inline">zoom_out_map</i> </div>
-                      <div class="uk-margin-small-left">Create one. It will automatically resize and position depending on the image(s) it is applied to.</div>
+                      <div class="uk-margin-small-left">Create one. It will automatically resize and position to the image it is applied to.</div>
                     </div> 
                     <hr>  
                     <div class="uk-text-right">
@@ -245,7 +245,8 @@ export default {
           {
               target: '#bottomRight',  // Navbar.vue
               content: `<strong><p><i class="material-icons uk-inline wm-yellow">navigation</i> Take a tour!</p></strong>
-              <p>You will create and save your watermarks in the CREATE mode.</p>`,
+              <p>You will <u>create and save</u> your watermarks in the CREATE mode.</p>
+              <p>They will act like <u>templates</u> and can be applied to any size photo.</p>`,
               params: {
                 placement: 'top',                  
               },
@@ -258,7 +259,7 @@ export default {
           // 2
           {
               target: '#aspectRatios',  // Design.vue
-              content: `<p>Use any aspect ratio. Your watermark will automatically adjust it's size and position when used in Apply mode</p>
+              content: `<p>Use any aspect ratio. Your <u>smart</u> watermark will automatically adjust it's size and position when used in Apply mode</p>
                         <i class="scale-parent" style="margin: auto;">
                           <div class="scale-animation">
                               <div class="scale-text">©LOGO</div>

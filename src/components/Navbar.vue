@@ -50,7 +50,7 @@
                     </li>
                   </ul>
                 </div>
-              </div>                             
+              </div>                                              
               <!-- Profile -->
               <li class="uk-animation-slide-right-small" v-if="globalSessionInfo.currentUser.isLoggedIn">
                 <a class="uk-thumb" href="#">

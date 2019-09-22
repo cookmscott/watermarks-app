@@ -201,7 +201,7 @@ import firebase from 'firebase'
         context.textAlign = "center";
         context.fillStyle = "#FFF";
         context.fillText(initials, size / 2, size / 1.5);
-        dataURI = canvas.toDataURL('image/jpeg', 0.70);
+        dataURI = canvas.toDataURL('image/png', 0.90);
         canvas = null;
         return dataURI;
       }      
