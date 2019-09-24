@@ -56,8 +56,9 @@
                 <a class="uk-thumb" href="#">
                   <img class="uk-border-circle" style="box-shadow: 0px 0px 0px 2px rgba(255,255,255,1);" width="36" :src="globalSessionInfo.currentUser.photoURL" uk-tooltip="title: Profile; pos: bottom">
                 </a>
+                <!-- Upgrade Hover Over 
                 <div style="border-radius: 5px;" uk-dropdown>
-                  <!-- Upgrade Hover Over 
+                
                   <div class="speech-bubble uk-animation-slide-left-small">                    
                     <div class="features-box">
                       <div class="features-box-content">
@@ -91,17 +92,28 @@
                         </div>                                       
                       </div>
                     </div> 
-
-                  </div>
-                  -->
+                  </div>                  
                   <ul class="uk-nav uk-dropdown-nav dropdown-background">
                       <li class="wm-green2 uk-margin-bottom-small" style="font-size: 16px;">{{globalSessionInfo.currentUser.displayName}}</li> 
                       <li><a href="#"><span class="uk-inline uk-margin-small-right"><i class="material-icons">terrain</i></span>  <b>Upgrade</b></a></li>        
                       <li><a href="#"><span class="uk-inline uk-margin-small-right"><i class="material-icons">settings</i></span>  Settings</a></li>                                                              
                       <li><a @click="logout" href="#"><span class="uk-inline uk-margin-small-right uk-"><i class="material-icons">account_circle</i></span> Logout</a></li>                      
                       <li style="height: 40px;"></li>             
-                  </ul>                                  
-                </div>
+                  </ul>                       
+                  </div> --> 
+                  <!-- SIMPLE LOGOUT dropdown -->
+                  <div class="logout-dropdown uk-padding-remove" style="min-width: 130px;" uk-dropdown>
+                    <div @click="logout" class="logout-button uk-text-center" style="min-height: 30px;">                         
+                      <table class="uk-table uk-text-small uk-padding-remove uk-margin-remove">
+                          <tbody>
+                              <tr>
+                                  <td>Logout</td>
+                                  <td><i class="material-icons uk-inline">exit_to_app</i></td>
+                              </tr>                              
+                          </tbody>
+                      </table>
+                    </div>
+                  </div>                    
               </li>  
               <!-- Login -->  
               <li v-else>
@@ -202,6 +214,21 @@
 
   .navbar-help-text:hover {
     color: white !important;
+  }
+
+  .logout-dropdown {
+    border-radius: 4px;
+  }
+
+  .logout-button {
+    cursor: pointer;
+  }
+
+  .logout-button:hover {
+    background: rgb(58, 58, 58) !important;  
+    border-radius: 4px;
+    color: white;
+    font-weight: bold; 
   }
 
   @keyframes shadow-pulse
