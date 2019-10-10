@@ -17,14 +17,6 @@ Vue.use(VueTour)
 // Google Fonts
 var WebFont = require('webfontloader');
 
-
-import * as fonts from "./assets/js/addGoogleFonts.js"
-fonts.append({
-  'Ropa Sans': ['400', '400italic']
-  , 'Source Sans Pro': true
-  , 'Raleway': 400  
-})
-
 Vue.config.productionTip = false
 
 // Global progress bar
