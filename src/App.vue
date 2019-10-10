@@ -224,6 +224,7 @@ import Navbar from './components/Navbar.vue'
 import MobileComing from './components/MobileComing.vue'
 import firebase from 'firebase'
 import Register from './components/account/Register.vue'
+import { FontPicker } from 'font-picker'
 
 export default {
   name: 'App',

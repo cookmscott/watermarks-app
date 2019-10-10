@@ -14,6 +14,17 @@ import VueTour from 'vue-tour'
 require('vue-tour/dist/vue-tour.css')
 Vue.use(VueTour)
 
+// Google Fonts
+var WebFont = require('webfontloader');
+
+
+import * as fonts from "./assets/js/addGoogleFonts.js"
+fonts.append({
+  'Ropa Sans': ['400', '400italic']
+  , 'Source Sans Pro': true
+  , 'Raleway': 400  
+})
+
 Vue.config.productionTip = false
 
 // Global progress bar
@@ -133,11 +144,31 @@ function refreshWatermarks(userId) {
     querySnapshot.forEach(function(doc) {
       globalMarks.savedMarks.push(doc.data())
     });
-    // loading complete
+    // loading complete (below)
     Vue.set(globalSessionInfo.isLoading, 'templates', false)      
-  });
-
+    loadFonts() // this will duplicate google fonts html tags in header each time it runs
+  })
 }
+
+function loadFonts() {
+  var fontList = []
+  // add all fonts to list (some marks have more than one font)
+  globalMarks.savedMarks.forEach(tempMark => {
+    tempMark.fontProperties.forEach(font => {
+      fontList.push(font.fontFamily)
+    })
+  })
+  
+  // use google's webfontloader to load fontList
+  WebFont.load({
+    google: {
+      families: fontList
+    }
+  })  
+}
+
+
+
 
 /* eslint-disable no-new */
 new Vue({
