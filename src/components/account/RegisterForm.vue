@@ -72,8 +72,6 @@ import firebase from 'firebase'
             const user = data.user
             const userId = user.uid;
 
-            console.log(userId)
-
             // Notify successful
             UIkit.notification({message: '<i class="material-icons uk-inline wm-green2">how_to_reg</i> Account created.', pos: 'bottom-center'})            
             
@@ -95,7 +93,6 @@ import firebase from 'firebase'
                 let numMarks = Array.apply(null, {length: tempSavedMarks.length}).map(Number.call, Number) //makes simple array [0,1,2,...]
                 
                 for (const pos of numMarks) {
-                  console.log('currently saving watermark: ', tempSavedMarks[pos].name )
                   // 1) Add watermark json to Firestore and get document reference
                   const addWmToStore = wmRef.add(tempSavedMarks[pos]);
                   const docRef = await addWmToStore;
@@ -124,9 +121,7 @@ import firebase from 'firebase'
             }
             
             // Start export if user created account after prompt from clicking "Export"
-            console.log('above emit')
             if (me.$parent.registerSource==='export') {
-              console.log('parent said export so do bus stuff')
               me.$root.$emit('eventBusStartExport');
             }
 

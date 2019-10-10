@@ -668,17 +668,13 @@
     mounted() {    
       var me;
       me = this; 
-      console.log('mounted called')
       this.$root.$once('eventBusStartExport', () => {
-        console.log('EVENT BUS CALLED TOP')
         // Close modal
         UIkit.modal('#register-modal').hide()
         // Start export once user has been created and marks have been pulled back from firestore
         // check every 600 secs that user is created, then remove check
         var repeatCheck = setInterval(function() {
-          console.log('CHECKING OMG')
           if (me.globalSessionInfo.currentUser.isLoggedIn) {
-            console.log('inside setInterval, the currentuser logged in? ', me.globalSessionInfo.currentUser.isLoggedIn)
             clearInterval(repeatCheck);
             // had to add beforeDestroy and turn event listener off because it was getting triggered more than once
             me.exportImagesStart()            

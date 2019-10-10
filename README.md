@@ -29,6 +29,12 @@ npm run lint
 See [Configuration Reference](https://cli.vuejs.org/config/).
 
 # Deployment
+Checks...
+```
+- remove all console.log()
+
+```
+
 ```
 npm run build
 [to test: serve -s dist]
