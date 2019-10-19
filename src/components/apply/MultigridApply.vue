@@ -26,7 +26,7 @@
     </div>
     <!-- Restart Button -->
     <div class="uk-text-center uk-text-small uk-padding-small">
-      <button @click="$parent.restart()" class="uk-button uk-button-default uk-button-small uk-text-muted uk-text-capitalize" style="border-radius: 20px;"><i>Restart</i></button>
+      <button @click="$parent.$parent.restart()" class="uk-button uk-button-default uk-button-small uk-text-muted uk-text-capitalize" style="border-radius: 20px;"><i>Restart</i></button>
     </div>
   </div>
 </template>

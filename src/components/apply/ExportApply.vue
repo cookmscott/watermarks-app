@@ -565,8 +565,8 @@
       },
       promptFeedback() {
         // Ask for feedback for 1 in 5 users
-        let randLikely = Math.floor(Math.random() * 3);
-        let randUnlikely = Math.floor(Math.random() * 20);
+        let randLikely = Math.floor(Math.random() * 3); // 1 in 3
+        let randUnlikely = Math.floor(Math.random() * 10); // 1 in 10
 
         // use "openFeedbackModal" to openFeedbackModal
         if (this.globalSessionInfo.currentUser.isLoggedIn) {
@@ -576,14 +576,9 @@
           } else {
             return
           }          
-        } else {
-          // user has an account (dont pester)
-          if (randLikely === 1) {
-            UIkit.modal('#export-feedback-modal', {bgClose:false, bgEsc:false}).show();    
-          } else {
-            return            
-          }             
         }
+
+        // do not take feedback from anon users :/ i'd like to but it makes firebase sloppy
         
       },
       startProgress () {

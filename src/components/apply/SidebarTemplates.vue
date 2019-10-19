@@ -153,7 +153,7 @@
               this.$notify({
                 group: 'loaded',
                 title: 'Favorite Saved! <i class="material-icons uk-inline uk-margin-small-bottom" style="color: #f4c20d">star</i>',
-                text: 'This watermark will now be applied automatically to any photos added.',
+                text: 'Everyone has a favorite!',
                 type: 'info',
                 duration: 50000                
               });              

@@ -920,8 +920,12 @@
                 // need to do a hard delete of the element because somehow vue + uikit 
                 // keep making new instances of the offscreen instead of hiding and showing 
                 // the current one
-                UIkit.offcanvas('#offcanvas-flip-2').hide().then(function () {UIkit.offcanvas('#offcanvas-flip-2').$destroy(true)});
-                // document.getElementById("offcanvas-flip").outerHTML = ""; << causes weird sizing issues after save probz cause html is broken after
+                // check that element exists because sometimes it doesn't (vue is annoying)
+                try {
+                    UIkit.offcanvas('#offcanvas-flip-2').hide().then(function () {UIkit.offcanvas('#offcanvas-flip-2').$destroy(true)});
+                } catch(error) {
+                    //OMGSCOTT call firebase for log
+                }
                 
                 this.isSaving = false;
                 this.$router.push('/apply')

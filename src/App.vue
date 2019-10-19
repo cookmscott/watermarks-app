@@ -442,14 +442,17 @@ export default {
             me.globalSessionInfo.compressOnImport = null; 
             me.globalSessionInfo.appliedWatermark = false;
             me.globalSessionInfo.appliedWatermarkIndex = null;
-          }, 200);            
+          }, 200);              
 
       }, function () {
       }); 
     },
   },
   mounted() {    
-
+    // when app loads
+    gtag('event', 'load', {
+      'event_category':'app'
+    });
   }
 }
 </script>
