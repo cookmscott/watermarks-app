@@ -31,7 +31,7 @@
           </ul>
         </div>
         <div class="uk-navbar-right">
-          <div class="uk-navbar-item">
+          <div class="uk-navbar-item uk-padding-remove-right">
             <ul class="uk-grid-small uk-grid">
               <!-- Help -->
               <li>
@@ -120,6 +120,9 @@
                 <router-link to="/login" class="uk-icon-button li-lo">
                   <span class="li-lo-text">Login</span>
                 </router-link>
+                <router-link to="/register" class="uk-icon-button li-lo uk-margin-small-left uk-text-bold">
+                  <span class="li-lo-text">Sign Up</span>
+                </router-link>                
               </li>                                        
             </ul>
           </div>

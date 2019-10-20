@@ -40,8 +40,8 @@
               <div class="uk-grid-collapse uk-grid uk-margin-top" uk-grid="">
                   <div class="uk-width-auto uk-first-column"><i class="material-icons wm-green2">check_circle_outline</i></div>
                   <div class="uk-width-expand uk-margin-small-left">
-                    <b>Share photos</b>
-                    <br><span class="uk-text-small">Send photos via link or social media</span>
+                    <b>Resize Photos</b>
+                    <br><span class="uk-text-small">Resize 100's of photos at once, all online</span>
                   </div>
               </div> 
               <hr>                                                    

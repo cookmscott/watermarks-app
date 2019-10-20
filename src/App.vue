@@ -210,7 +210,7 @@
         <div class="uk-modal-dialog uk-margin-auto-vertical">
           <register v-bind:registerSource="'export'"></register>        
         </div>
-      </div>      
+      </div>   
     </div>
   </div>
 
@@ -346,6 +346,27 @@ export default {
         vmDesign.sidebarType=''
         // OMGSCOTT this has some issues... setting sidebar back to default sometimes isn't fast enough and tutorial cant find element because its not on dom yet
     },    
+    recordError(err, desc) {
+        // prompt user something went wrong 
+        UIkit.modal.alert(`                  
+            <div class="uk-grid-collapse uk-child-width-expand@s" uk-grid>
+                <div class="uk-text-center">
+                    <img class="uk-margin-top" src="/img/illustrations/doodles/error_doodle_small.png"/>
+                </div>
+                <div>
+                    <h3 class="wm-red"><i class="material-icons uk-inline" style="color: #f4c20d; font-size: 28px;">warning</i> ERROR</h3>
+                    <p class="uk-padding-remove uk-margin-remove uk-text-small"><b>${desc}</b> 
+                    This has been reported to the team. Please try again later.</p>
+                </div>              
+            </div>                        
+        `)                    
+
+        // report exception to ga
+        gtag('event', 'exception', {
+            'description': '[ERROR] '+ desc + '... ' + err,
+            'fatal': false
+        });    
+    },
     submitFeedback() {
       var me;
       me = this;

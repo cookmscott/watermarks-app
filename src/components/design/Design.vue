@@ -677,7 +677,7 @@
                 var me;
                 me = this;
 
-                // (I dont think this needs to be in mounted() or created() because DOM has already been
+                // (This does not need to be in mounted() or created() because DOM has already been
                 // registered and by creating design and clicking "save" elements should already be loaded)
 
                 // JSON without default values
@@ -708,9 +708,11 @@
                     return
                 }
 
-                // check to see if Design is in edit mode by checking name of mark
-
+                //
                 // Start Save
+                // 
+
+            
                 this.isSaving = true;
 
                 // save to global variable, globalMarks
@@ -800,28 +802,24 @@
                 }
 
                 // calculate if mark is light or dark for preview background rendering
-                    const fac = new FastAverageColor();
-                    const color = fac.getColor(document.getElementById('canvas'));
+                const fac = new FastAverageColor();
+                const color = fac.getColor(document.getElementById('canvas'));
 
-                    if (color.isDark) {
-                        this.globalMarks.savedMarks[pos].isLightOrDark.isDark = true;
-                        this.globalMarks.savedMarks[pos].isLightOrDark.isLight = false;
-                    } else if (color.isLight) {
-                        this.globalMarks.savedMarks[pos].isLightOrDark.isLight = true;
-                        this.globalMarks.savedMarks[pos].isLightOrDark.isDark = false;
-                    } else {
-                        this.globalMarks.savedMarks[pos].isLightOrDark.isLight = false;
-                        this.globalMarks.savedMarks[pos].isLightOrDark.isDark = false;
-                    }
-                
-                    // The instance is no longer needed.
-                    fac.destroy();
+                if (color.isDark) {
+                    this.globalMarks.savedMarks[pos].isLightOrDark.isDark = true;
+                    this.globalMarks.savedMarks[pos].isLightOrDark.isLight = false;
+                } else if (color.isLight) {
+                    this.globalMarks.savedMarks[pos].isLightOrDark.isLight = true;
+                    this.globalMarks.savedMarks[pos].isLightOrDark.isDark = false;
+                } else {
+                    this.globalMarks.savedMarks[pos].isLightOrDark.isLight = false;
+                    this.globalMarks.savedMarks[pos].isLightOrDark.isDark = false;
+                }
+            
+                // The instance is no longer needed.
+                fac.destroy();
 
-                //
-                // Download font used on Canvas to prep for rendering to path 
-                //
-
-                // find all font names used
+                // Get all fonts used in watermark.. they will be loaded on app started using webfontloader.js
                 var objs = this.canvasObj.getObjects()
                 for (let i = 0; i < objs.length; i++) {
                     if (objs[i].fontFamily) {
@@ -849,58 +847,44 @@
                     let docId
                     
                     async function firebaseSaveWM() {
-                        
-                        // 1) Add watermark json to Firestore and get document reference
-                        const addWmToStore = wmRef.add(me.globalMarks.savedMarks[pos]);
-                        const docRef = await addWmToStore;
-                        docRef.update({documentId: docRef.id})
-                        me.globalMarks.savedMarks[pos].documentId = docRef.id; 
+                        let savedMarkTemp = me.globalMarks.savedMarks[pos]                         
 
-                        // 2) Now that we have docRef, put png and svg in Firebase Storage
-                        const putPNG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.png').putString(myPNG, 'data_url')
-                        const putSVG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.svg').putString(mySVG)       
+                        // 1) Add watermark json to Firestore and get document reference                                                  
+                        try {
+                            const docRef = await wmRef.add(savedMarkTemp)
+                            docRef.update({documentId: docRef.id})
+                            me.globalMarks.savedMarks[pos].documentId = docRef.id;  
+                            
+                             console.log('here2')
 
-                        const uploadTasks = [putPNG, putSVG].map(task => {
-                            return task
-                        })     
-                        const uploadTasksComplete = await Promise.all(uploadTasks) 
-                        
-                        // png
-                        const url = await uploadTasksComplete[0].metadata.ref.getDownloadURL()
-                        wmRef.doc(docRef.id).update({png: url})
+                            // 2) Now that we have docRef, put png and svg in Firebase Storage
+                            const putPNG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.png').putString(myPNG, 'data_url')
+                            const putSVG = storage.ref('user/' + userId + '/watermarks/' + docRef.id + '.svg').putString(myPNG) // fb only takes strings       
 
-                        // svg
-                        const url2 = await uploadTasksComplete[1].metadata.ref.getDownloadURL()
-                        wmRef.doc(docRef.id).update({svg: url2})
+                            const uploadTasks = [putPNG, putSVG].map(task => {
+                                return task
+                            })     
+                            const uploadTasksComplete = await Promise.all(uploadTasks) 
+                            
+                            // png
+                            const url = await uploadTasksComplete[0].metadata.ref.getDownloadURL()
+                            wmRef.doc(docRef.id).update({png: url})
 
-                        return me.saveSuccessful()
+                            // svg
+                            const url2 = await uploadTasksComplete[1].metadata.ref.getDownloadURL()
+                            wmRef.doc(docRef.id).update({svg: url2})
+
+                            return me.saveSuccessful()                            
+                        } catch(err) {
+                            var desc = 'Issue saving watermark to cloud.'
+                            return me.$parent.recordError(err, desc)
+                        }                        
                     }
                     firebaseSaveWM() 
                 } else { 
-
-                    me.saveSuccessful()
-                    
-                    // popup saying you should create account
-                    //
-                    
-                    /* If you want to prompt user to login here... 
-                    UIkit.modal.confirm(`                                                
-                        <div class="uk-modal-header">
-                            <div class="uk-modal-title uk-text-default uk-text-center">Create an Account <i class="material-icons" style="font-size: 36px; vertical-align: middle; color: #11bb77">person_add</i></div>
-                        </div>
-                        <div class="resize-modal-body uk-text-center">
-                            <p style="font-size: 16px;">Save watermarks for future use by creating an account.</p>                            
-                            <img style="height: 180px;" src="/img/illustrations/doodles/take_off.svg"/>                                                
-                        </div>
-                        
-                        `)
-                    .then(function () {
-                        me.$router.push('register')
-                    }, function () {
-                        me.saveSuccessful()
-                    }); 
-                    */                    
+                    me.saveSuccessful()                   
                 }
+                
             }, 
             saveSuccessful() {
 
@@ -923,7 +907,7 @@
                 // check that element exists because sometimes it doesn't (vue is annoying)
                 try {
                     UIkit.offcanvas('#offcanvas-flip-2').hide().then(function () {UIkit.offcanvas('#offcanvas-flip-2').$destroy(true)});
-                } catch(error) {
+                } catch(err) {
                     //OMGSCOTT call firebase for log
                 }
                 
@@ -1206,9 +1190,9 @@
                         mb: false,
                         ml: false,
                         mr: false
-                    });        
-
-                    canvas.renderAll();
+                    });    
+                       
+                    canvasScoped.renderAll();
                 });                         
             },      
             bringToFront() {
