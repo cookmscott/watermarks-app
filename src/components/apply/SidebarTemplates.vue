@@ -105,7 +105,7 @@
 <script>
     import FastAverageColor from 'fast-average-color/dist/index.es6';
     import Vue from 'vue'
-    import firebase from 'firebase'
+    import firebase from 'firebase/app'
 
     require('jimp/browser/lib/jimp');
     const Jimp = window.Jimp;

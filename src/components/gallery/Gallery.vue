@@ -130,7 +130,7 @@ import Vue from 'vue'
 import SidebarGallery from './SidebarGallery.vue'
 import TimelineGallery from './TimelineGallery.vue'
 
-import firebase from 'firebase'
+import firebase from 'firebase/app'
 import imagesLoaded from 'imagesloaded'
 
 import 'lightgallery.js';

@@ -162,7 +162,7 @@
   import JSZip from 'jszip'
   import vueSlider from 'vue-slider-component'  
   import UIkit from 'uikit'
-  import firebase from 'firebase'
+  import firebase from 'firebase/app'
   import rate from 'vue-rate';  
   Vue.use(rate)
 

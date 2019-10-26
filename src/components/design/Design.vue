@@ -260,7 +260,7 @@
     import { FontPicker } from 'font-picker'
     import UIkit from 'uikit'
     import FastAverageColor from 'fast-average-color/dist/index.es6'    
-    import firebase from 'firebase'
+    import firebase from 'firebase/app'
     
     // Import JS Helpers
     import {fit} from '../../assets/js/fitters/fit.js'

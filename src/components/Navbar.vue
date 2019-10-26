@@ -102,16 +102,13 @@
                   </ul>                       
                   </div> --> 
                   <!-- SIMPLE LOGOUT dropdown -->
-                  <div class="logout-dropdown uk-padding-remove" style="min-width: 130px;" uk-dropdown>
-                    <div @click="logout" class="logout-button uk-text-center" style="min-height: 30px;">                         
-                      <table class="uk-table uk-text-small uk-padding-remove uk-margin-remove">
-                          <tbody>
-                              <tr>
-                                  <td>Logout</td>
-                                  <td><i class="material-icons uk-inline">exit_to_app</i></td>
-                              </tr>                              
-                          </tbody>
-                      </table>
+                  <div class="logout-dropdown uk-padding-small" style="min-width: 180px;" uk-dropdown="mode: click">
+                    <div class="logout-dropdown">       
+                      <div class="account-header">                  
+                        <div class="uk-text-small"><span class="uk-inline wm-green2 uk-margin-small-right"><i class="material-icons">account_circle</i></span> <b>{{globalSessionInfo.currentUser.displayName}}</b></div>                      
+                        <div class="uk-text-small uk-text-center uk-margin-left-small"><b>{{globalMarks.savedMarks.length}}</b> saved mark(s)</div>      
+                      </div>                                      
+                        <button @click="logout" class="uk-button uk-button-hollow uk-width-1-1" style="border-radius: 2px;">Logout <i class="material-icons uk-inline">exit_to_app</i></button>                      
                     </div>
                   </div>                    
               </li>  
@@ -133,7 +130,7 @@
   </template>
 
   <script>
-  import firebase from 'firebase'
+  import firebase from 'firebase/app'
 
   export default {
     name: 'Navbar',
@@ -223,16 +220,54 @@
     border-radius: 4px;
   }
 
-  .logout-button {
-    cursor: pointer;
-  }
-
-  .logout-button:hover {
-    background: rgb(58, 58, 58) !important;  
+  .account-header {
+    padding: 10px;
+    background: rgb(235, 235, 235);
+    margin-bottom: 12px;
     border-radius: 4px;
-    color: white;
-    font-weight: bold; 
-  }
+  };
+
+.logout-button {
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+    -webkit-box-direction: normal;
+    pointer-events: all;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-block;
+    height: 36px;
+    min-width: 36px;
+    outline: 0;
+    overflow: hidden;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-radius: 4px;
+    box-shadow: none;
+    color: #1e88e5;
+    line-height: 36px;
+    background: 0;
+    padding: 0 8px;
+    border: 0;
+    margin: 0 -8px 0 16px;
+    transition: background .2s,box-shadow .2s,color .2s,-webkit-box-shadow .2s;
+}
+
+.logout-button:hover {
+    transition: background .2s,box-shadow .2s,color .2s,-webkit-box-shadow .2s;
+    background: #e8f0fe;
+    border: 0;
+}
+
+.logout-button:focus:active {
+    transition: background .2s,box-shadow .2s,color .2s,-webkit-box-shadow .2s;
+    background: #e8f0fe;
+    box-shadow: 0 1px 2px 0 rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.15);
+    border: 0;
+}
+
 
   @keyframes shadow-pulse
   {

@@ -222,7 +222,7 @@
 <script>
 import Navbar from './components/Navbar.vue'
 import MobileComing from './components/MobileComing.vue'
-import firebase from 'firebase'
+import firebase from 'firebase/app'
 import Register from './components/account/Register.vue'
 import { FontPicker } from 'font-picker'
 
@@ -583,6 +583,16 @@ export default {
       background-color: #0f7ae5;
       color: #fff;
   }
+
+  .uk-button-hollow {
+      border: 1px solid rgb(235, 235, 235);
+      background: none;
+      text-transform: none;
+  }
+  .uk-button-hollow:focus, .uk-button-hollow:hover {
+    border: 1px solid rgb(245, 245, 245);
+    background-color: rgb(235, 235, 235);      
+  }  
 
   .uk-notification-message {
     border-radius: 4px;

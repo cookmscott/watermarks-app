@@ -3,7 +3,10 @@
 import Vue from 'vue'
 import App from './App'
 import router from './router' 
-import firebase from 'firebase'
+import firebase from 'firebase/app'
+import 'firebase/auth';
+import 'firebase/firestore';
+import 'firebase/storage';
 
 // Notification
 import Notifications from 'vue-notification'
@@ -79,7 +82,7 @@ Vue.mixin({
 
 var config = {
   apiKey: "AIzaSyBQA5ku31G1Knv-V88y5UW6hPYXqSrDv7A",
-  authDomain: "wm-app-3ca35.firebaseapp.com",
+  authDomain: "app.watermarks.io",
   databaseURL: "https://wm-app-3ca35.firebaseio.com",
   projectId: "wm-app-3ca35",
   storageBucket: "wm-app-3ca35.appspot.com",
