@@ -16,18 +16,18 @@
     <div class="uk-container">
       <div class="uk-position-center login-box">
         <div class="login-box-form">
-          <form v-on:keyup.enter="login" class="uk-form-stacked uk-margin-medium">
+          <form v-on:keyup.enter="login" class="uk-form-stacked uk-margin-small-bottom">
             <legend class="uk-legend uk-text-center">Welcome Back!</legend>
             <!-- EMAIL -->
             <div class="uk-margin">
-              <label class="uk-form-label" for="form-horizontal-text">Email</label>
+              <label class="uk-form-label" for="form-horizontal-text-email">Email</label>
               <div class="uk-form-controls form-label">
-                <input v-model="email" autocomplete="email" class="uk-input uk-form-expand" id="form-horizontal-text" type="text">
+                <input v-model="email" autocomplete="email" class="uk-input uk-form-expand" id="form-horizontal-text-email" type="text">
               </div>  
               <!-- PASSWORD -->   
-              <label class="uk-form-label uk-margin-top" for="form-horizontal-text">Password</label>
+              <label class="uk-form-label uk-margin-top" for="form-horizontal-text-password">Password</label>
               <div class="uk-form-controls">
-                <input v-model="password" autocomplete="current-password" class="uk-input uk-form-expand" id="form-horizontal-text" type="password">
+                <input v-model="password" autocomplete="current-password" class="uk-input uk-form-expand" id="form-horizontal-text-password" type="password">
               </div> 
               <span class="uk-link uk-text uk-text-small uk-text-muted"><i>Forgot your password?</i></span>                                  
             </div> 

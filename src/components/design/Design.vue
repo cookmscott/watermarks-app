@@ -40,7 +40,7 @@
                                     <div uk-drop="mode: click">                                    
                                         <sketch-picker v-model="colorBorder"/>
                                         <form class="object-edit-card">
-                                            <label class="uk-form-label uk-text-small uk-text-bold" for="form-horizontal-text">Border Width: {{ borderWidth }}</label>
+                                            <label class="uk-form-label uk-text-small uk-text-bold">Border Width: {{ borderWidth }}</label>
                                             <input class="uk-range" type="range" min="0" max="10" step="0.2" v-model.number="borderWidth" style="width:220px"/>
                                         </form>
                                     </div>
@@ -106,14 +106,14 @@
                                         </div>                                        
                                         <div class="uk-margin-left uk-width-expand">
                                             <form class="uk-form-stacked">
-                                                <label class="uk-form-label uk-text-small uk-text-bold" for="form-horizontal-text">Distance: {{ textShadowDistance }}</label> 
+                                                <label class="uk-form-label uk-text-small uk-text-bold">Distance: {{ textShadowDistance }}</label> 
                                                 <input class="uk-range" type="range" min="0" max="20" step="1" v-model.number="textShadowDistance" style="width:160px"/>   
-                                                <label class="uk-form-label uk-text-small uk-text-bold" for="form-horizontal-text">Blur Amount: {{ textShadowBlur }}</label> 
+                                                <label class="uk-form-label uk-text-small uk-text-bold">Blur Amount: {{ textShadowBlur }}</label> 
                                                 <input class="uk-range" type="range" min="0" max="15" step="1" v-model.number="textShadowBlur" style="width:160px"/>  
                                             </form>                                  
                                         </div>                                           
                                         <div class="uk-width-1-1 uk-margin-small-top" style="border-bottom: 1px solid gainsboro; width: 100%; margin-bottom: 10px;">
-                                            <label class="uk-form-label" for="form-horizontal-text">Shadow Color:</label>
+                                            <label class="uk-form-label">Shadow Color:</label>
                                             </div>
                                             <grayscale-picker class="uk-padding-remove" v-model="textShadowColor"/>                               
                                         
@@ -131,7 +131,7 @@
                                 <div uk-drop="mode: click" style="z-index: 999">                                    
                                     <sketch-picker v-model="colorBorder"/>
                                     <form class="object-edit-card">
-                                        <label class="uk-form-label uk-text-small uk-text-bold" for="form-horizontal-text">Border Width: {{ borderWidth }}</label>
+                                        <label class="uk-form-label uk-text-small uk-text-bold">Border Width: {{ borderWidth }}</label>
                                         <input class="uk-range" type="range" min="0" max="10" step="0.2" v-model.number="borderWidth" style="width:220px"/>
                                     </form>
                                 </div>                         
@@ -171,9 +171,9 @@
                                         </div>
                                         <div>
                                             <form class="uk-form-stacked">
-                                                <label class="uk-form-label uk-text-small uk-text-bold" for="form-horizontal-text">Distance: {{ textShadowDistance }}</label> 
+                                                <label class="uk-form-label uk-text-small uk-text-bold">Distance: {{ textShadowDistance }}</label> 
                                                 <input class="uk-range" type="range" min="0" max="20" step="1" v-model.number="textShadowDistance" style="width:160px"/>   
-                                                <label class="uk-form-label uk-text-small uk-text-bold" for="form-horizontal-text">Blur Amount: {{ textShadowBlur }}</label> 
+                                                <label class="uk-form-label uk-text-small uk-text-bold">Blur Amount: {{ textShadowBlur }}</label> 
                                                 <input class="uk-range" type="range" min="0" max="15" step="1" v-model.number="textShadowBlur" style="width:160px"/>  
                                             </form>                                  
                                         </div>   
@@ -225,7 +225,7 @@
                             <hr>
                             <label class="uk-form-label uk-text-muted" for="form-stacked-text">Descriptive Name:</label>                  
                                 <div class="uk-form-controls">
-                                    <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" id="form-horizontal-text" ref="fileNameTextBox" autocomplete="off" v-model="markName" type="text" placeholder="Name...">
+                                    <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" ref="fileNameTextBox" autocomplete="off" v-model="markName" type="text" placeholder="Name...">
                                 </div>
                             </li>
                         </ul>                        

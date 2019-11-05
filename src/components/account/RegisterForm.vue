@@ -2,23 +2,23 @@
   <div style="z-index: 40;">
     <div class="register-box">
       <div class="register-box-form">
-        <form v-on:keyup.enter="register" class="uk-form-stacked uk-margin-medium uk-margin-remove">
+        <form v-on:keyup.enter="register" class="uk-form-stacked uk-margin-remove">
           <legend class="uk-legend uk-text-center">Create an account</legend>
           <!-- EMAIL -->
           <div class="uk-margin">
-            <label class="uk-form-label uk-margin-top" for="form-horizontal-text">Email</label>
+            <label class="uk-form-label uk-margin-top" for="form-horizontal-text-email2">Email</label>
             <div class="uk-form-controls form-label">
-              <input autocomplete="email" v-model="email" class="uk-input uk-form-expand" id="form-horizontal-text" type="text">
+              <input autocomplete="email" v-model="email" class="uk-input uk-form-expand" id="form-horizontal-text-email2" type="text">
             </div>  
             <!-- FULL NAME -->
-            <label class="uk-form-label uk-margin-top" for="form-horizontal-text">Full name</label>
+            <label class="uk-form-label uk-margin-top" for="form-horizontal-text-full-name">Full name</label>
             <div class="uk-form-controls form-label">
-              <input autocomplete="name" v-model="name" class="uk-input uk-form-expand" id="form-horizontal-text" type="text">
+              <input autocomplete="name" v-model="name" class="uk-input uk-form-expand" id="form-horizontal-text-full-name" type="text">
             </div>                   
             <!-- PASSWORD -->   
-            <label class="uk-form-label uk-margin-top" for="form-horizontal-text">Password</label>
+            <label class="uk-form-label uk-margin-top" for="form-horizontal-text-password2">Password</label>
             <div class="uk-form-controls">
-              <input v-model="password" class="uk-input uk-form-expand" id="form-horizontal-text" type="password">
+              <input v-model="password" class="uk-input uk-form-expand" id="form-horizontal-text-password2" type="password">
             </div>   
             <!-- CONFRIM PASSWORD  
             <label class="uk-form-label uk-margin-top" for="form-horizontal-text">Confirm password</label>

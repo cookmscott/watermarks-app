@@ -36,11 +36,11 @@
                                 <a id="somethingelse" class="uk-accordion-title resize-accordian-title" href="#">Advanced</a>
                                 <div class="uk-accordion-content">
                                     <div class="uk-form-controls uk-form-width-small uk-margin">
-                                        <label class="uk-form-label" for="form-horizontal-text">Custom Size (px):</label>
-                                        <input v-model="maxXY" class="uk-input" id="form-horizontal-text" type="text" placeholder="...px">
+                                        <label class="uk-form-label" for="form-horizontal-text-maxxy">Custom Size (px):</label>
+                                        <input v-model="maxXY" class="uk-input" id="form-horizontal-text-maxxy" type="text" placeholder="...px">
                                     </div>                                
                                     <div style="margin-bottom: 20px;">
-                                        <label class="uk-form-label" for="form-horizontal-text">Export Quality:</label>
+                                        <label class="uk-form-label">Export Quality:</label>
                                         <div class="uk-flex">
                                             <div class="uk-width-2-3 uk-margin-auto-vertical">
                                                 <vue-slider ref="vueSlider" v-bind="imageQuality" v-model="imageQuality" :tooltip="'none'"></vue-slider>

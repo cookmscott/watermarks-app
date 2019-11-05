@@ -19,6 +19,7 @@ Vue.use(Router)
 Vue.use(ToggleButton)
 
 export default new Router({
+  mode: 'history',
   routes: [
     {
       path: '/',

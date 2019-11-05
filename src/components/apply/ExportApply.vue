@@ -13,9 +13,9 @@
             <toggle-button class="uk-float-right " v-model="renameSlider" color="#2dde98" :disabled="true" :height="16" :width="40" :sync="true" :labels="true"/>
             <label class="uk-form-label uk-text-muted" for="form-stacked-text">File Name:</label>                  
             <div class="uk-form-controls">
-                <input class="uk-input uk-form-small" id="form-horizontal-text" ref="fileNameTextBox" autocomplete="off" v-model="choosenFileName" type="text" placeholder="File Name...">
+                <input class="uk-input uk-form-small" ref="fileNameTextBox" autocomplete="off" v-model="choosenFileName" type="text" placeholder="File Name...">
             </div>
-            <label class="uk-form-label uk-margin-left uk-margin-small-top uk-margin-bottom" for="form-horizontal-text"><i><span class="uk-text-muted">Ex:</span> {{ formattedFileNameExample }}</i></label>
+            <label class="uk-form-label uk-margin-left uk-margin-small-top uk-margin-bottom"><i><span class="uk-text-muted">Ex:</span> {{ formattedFileNameExample }}</i></label>
             <label class="uk-form-label uk-text-muted" for="form-stacked-text">Snippets (click to add)</label>
             <table class="uk-table uk-table-small uk-table-hover uk-width-3-3 uk-text-small uk-text-muted uk-margin-remove" style="border: 1px solid rgba(255,255,255,.2);">
                 <tbody>                        
@@ -39,7 +39,7 @@
             </table>
             <label class="uk-form-label uk-text-muted uk-margin-top" for="form-stacked-text">Folder Name:</label>                  
             <div class="uk-form-controls">
-                <input class="uk-input uk-form-small" id="form-horizontal-text" autocomplete="off" v-model="choosenFolderName" type="text" placeholder="Watermark Photos">
+                <input class="uk-input uk-form-small" autocomplete="off" v-model="choosenFolderName" type="text" placeholder="Watermark Photos">
             </div>            
           </div>
           <hr>
@@ -52,7 +52,7 @@
             <div v-else class="resizeAccordian"> 
               <!-- PRESET -->
               <div class="uk-margin">
-                <label class="uk-form-label uk-text-muted" for="form-horizontal-text">Preset:</label>
+                <label class="uk-form-label uk-text-muted">Preset:</label>
                 <div class="">
                     <select v-model="maxXY" style="width: 210px; background-color: #393939;" class="uk-select uk-form-small">
                         <option value="400">400px - Mobile</option>
@@ -64,10 +64,10 @@
               </div>              
               <!-- SIZE -->
               <div class="uk-margin">
-                <label class="uk-form-label uk-text-muted" for="form-horizontal-text">Longest Side:</label>
+                <label class="uk-form-label uk-text-muted">Longest Side:</label>
                 <div class="uk-flex">
                   <div class="uk-form-controls">
-                    <input v-model="maxXY" class="uk-input uk-form-small" id="form-horizontal-text" type="text" placeholder="... px">
+                    <input v-model="maxXY" class="uk-input uk-form-small" type="text" placeholder="... px">
                   </div>
                   <div class="uk-form-controls uk-margin-small-left uk-margin-auto-vertical">
                     <a @click.prevent href="#" style="color: gray;" uk-icon="question"></a>
@@ -77,7 +77,7 @@
               </div>
               <!-- QUALITY -->
               <div class="uk-margin">
-                <label class="uk-form-label" for="form-horizontal-text">Quality:</label>
+                <label class="uk-form-label">Quality:</label>
                 <div class="uk-flex">
                   <div class="uk-width-2-3 uk-margin-auto-vertical">
                     <vue-slider ref="vueSlider" v-model="qualityValueSlider" :tooltip="'none'"></vue-slider>
@@ -128,7 +128,7 @@
       <div v-show="uploadToCloud">
         <label class="uk-form-label uk-text-muted uk-margin-top" for="form-stacked-text">Album Name:</label>                  
         <div class="uk-form-controls">
-            <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" id="form-horizontal-text" autocomplete="off" v-model="choosenAlbumName" type="text" placeholder="Untitled">            
+            <input :class="['uk-input uk-form-small', {'highlight-red': highlightRed}]" autocomplete="off" v-model="choosenAlbumName" type="text" placeholder="Untitled">            
         </div>
       </div>        
       -->
