@@ -1655,7 +1655,7 @@
         },
         created() {        
         },
-        watch: {
+        watch: {         
             // Canvas Object Modifications
             // object fill color
             'colorFill': function() {

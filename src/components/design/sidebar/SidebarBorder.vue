@@ -4,7 +4,7 @@
         <a class="back-button uk-link-text" v-on:click="$emit('sidebarClick', '')"><i class="material-icons">arrow_back</i></a>           
         <div class="uk-text-bold header">
             <span>Border</span>
-            <span class="uk-text-muted uk-text-small uk-float-right"><i>beta</i></span>
+            <span class="uk-text-muted uk-text-small uk-float-right"><i>BETA</i></span>
         </div> 
 
         <form>
@@ -23,12 +23,12 @@
                             </a>
                             <a :class="['border-type', {'file-type-active': this.borderType === 'top'}]" @click="borderTypeChoosen('top')" uk-tooltip="title: Add border on top of image; pos: right; delay: 400;">
                             <div class="four-px-padding">
-                                <img src="/img/illustrations/border_types/border-bottom.svg" width="70px">
+                                <img src="/img/illustrations/border_types/border-top.svg" width="70px">
                             </div>
                             </a>
                             <a :class="['border-type', {'file-type-active': this.borderType === 'all-sides'}]" @click="borderTypeChoosen('all-sides')" uk-tooltip="title: Add border to all sides of image; pos: right; delay: 400;">
                             <div class="four-px-padding">
-                                <img src="/img/illustrations/border_types/border-bottom.svg" width="70px">
+                                <img src="/img/illustrations/border_types/border-all.svg" width="70px">
                             </div>
                             </a>              
                         </div>

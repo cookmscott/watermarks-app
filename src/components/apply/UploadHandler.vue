@@ -43,7 +43,7 @@
                                         <label class="uk-form-label">Export Quality:</label>
                                         <div class="uk-flex">
                                             <div class="uk-width-2-3 uk-margin-auto-vertical">
-                                                <vue-slider ref="vueSlider" v-bind="imageQuality" v-model="imageQuality" :tooltip="'none'"></vue-slider>
+                                                <vue-slider ref="vueSlider" v-model="imageQuality" :tooltip="'none'"></vue-slider>
                                             </div>
                                             <div class="uk-width-1-3 uk-margin-left">
                                                 <input class="uk-input uk-form-width-xsmall uk-form-small" type="text" v-model="imageQuality"><span>%</span>

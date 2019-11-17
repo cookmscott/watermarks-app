@@ -340,11 +340,7 @@ export default {
   },
   methods: {
     myCustomNextStepCallback (currentStep) {
-        // ensure user is on design page 
-        this.$router.push('/design')
-        // ensure sidebar template is showing all modes
-        vmDesign.sidebarType=''
-        // OMGSCOTT this has some issues... setting sidebar back to default sometimes isn't fast enough and tutorial cant find element because its not on dom yet
+        // can use this area whenever something on tour is clicked
     },    
     recordError(err, desc) {
         // prompt user something went wrong 
@@ -474,6 +470,15 @@ export default {
     gtag('event', 'load', {
       'event_category':'app'
     });
+    
+    // Navigation Gaurds
+    this.$router.beforeEach((to, from, next) => {      
+      if (from.name === 'Design') {
+        // close tour modal
+        this.$tours['designTour'].stop()
+      }
+      next()
+    })
   }
 }
 </script>
